@@ -189,6 +189,36 @@ describe('the call record', () => {
     expect(forwardHeaders()).toEqual({});
   });
 
+  it('rolls identical reads up into one event, one per trace the caller sent', async () => {
+    const recorder = createRecorder();
+    const app = express();
+    const events = createFlihubEvents({ publish: recorder.publish });
+    installFrontDoor(app, events);
+    app.use('/api', (_req, res) => {
+      res.json({ success: true, forward: forwardHeaders() });
+    });
+    const server = await listening(app);
+    const poll = (headers: Record<string, string> = {}) =>
+      request(server)
+        .get('/api/config')
+        .set({ 'x-fli-principal': 'app:flistudio-updates', ...headers });
+    const forwarded = new Set<string>();
+    for (let i = 0; i < 20; i++) {
+      forwarded.add((await poll()).body.forward['x-fli-trace']);
+    }
+    await poll({ 'x-fli-trace': 'trace-1' });
+    await poll({ 'x-fli-trace': 'trace-1' });
+    await events.flush();
+    expect(recorder.events.map((e) => [e.tool, e.kind, e.count])).toEqual([
+      ['config.get', 'read', 20],
+      ['config.get', 'read', 2],
+    ]);
+    expect(recorder.events[1]?.ids?.trace).toBe('trace-1');
+    // Each call still has its own trace to send on; the event carries the first one's.
+    expect(forwarded.size).toBe(20);
+    expect(forwarded.has(recorder.events[0]!.ids!.trace!)).toBe(true);
+  });
+
   it('serves the manifest it checks against', async () => {
     const { app, recorder } = await kit();
     const res = await request(app).get('/api/openrpc.json');

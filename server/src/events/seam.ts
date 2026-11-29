@@ -18,6 +18,7 @@ import express, {
 import {
   PRINCIPAL_HEADER,
   PrincipalName,
+  TRACE_HEADER,
   callHeaders,
   createObserver,
   readCallIds,
@@ -73,6 +74,15 @@ function idsOf(route: Route, req: Request): Input {
   return input;
 }
 
+/**
+ * The ids the caller sent. `readCallIds` makes a trace when none arrived; handed to the observer it
+ * would look like the caller's own and keep identical reads from rolling up, so it is left out.
+ */
+function inboundIds(headers: IncomingHttpHeaders) {
+  const { trace, ...caller } = readCallIds(headers);
+  return trace === headers[TRACE_HEADER] ? { trace, ...caller } : caller;
+}
+
 /** Literal segments before `:params`, so `/projects/resolve` is not read as `/projects/:code`. */
 const specificity = (path: string): string =>
   path
@@ -120,7 +130,7 @@ export function createFlihubEvents(
 
   const note = (how: 'called' | 'refused') => (verb: string, input: unknown, req: Request) => {
     const principal = decidePrincipal(req.headers);
-    const ids = observer[how](verb, input, principal, readCallIds(req.headers));
+    const ids = observer[how](verb, input, principal, inboundIds(req.headers));
     return { principal, ids };
   };
   const record = note('called');
