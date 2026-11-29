@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.71.0",
-    "@flivideo/core": "github:flivideo/fli-core#v0.48.0",
+    "@flivideo/core": "github:flivideo/fli-core#v0.48.1",
     "adm-zip": "^0.5.16",
     "chokidar": "^3.6.0",
     "cors": "^2.8.5",
