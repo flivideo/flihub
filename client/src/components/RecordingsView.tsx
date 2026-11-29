@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useRef, useEffect, useCallback, type ReactNode } from 'react';
 import { transcriptBadge, transcriptQuality, highQualityLanded } from '../utils/transcriptHealth';
 import { toast } from 'sonner';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   useRecordings,
   useMoveToSafe,
@@ -51,6 +51,7 @@ import { SegmentUndoButton, useRecordingDelete } from './shared/RecordingDelete'
 import { segmentsInChapter } from '../utils/segmentLanding';
 import { API_URL } from '../config';
 import { NoRecordingsState } from './shared/NoRecordingsState';
+import { usePolledQuery } from '../hooks/usePolledQuery';
 
 // FR-41: Group info with active/safe/parked file counts and total duration
 interface ChapterGroup {
@@ -143,19 +144,18 @@ function TranscriptionBadge({
 }) {
   const queryClient = useQueryClient();
 
-  const { data } = useQuery<TranscriptionStatusResponse>({
+  const { data } = usePolledQuery<TranscriptionStatusResponse>({
     queryKey: QUERY_KEYS.transcriptionStatus(filename),
-    queryFn: async () => {
+    queryFn: async (init) => {
       const res = await fetch(
-        `${API_URL}/api/transcriptions/status/${encodeURIComponent(filename)}`
+        `${API_URL}/api/transcriptions/status/${encodeURIComponent(filename)}`,
+        init
       );
       return res.json();
     },
-    refetchInterval: (query) => {
-      const d = query.state.data;
-      // Poll while transcription is in progress, or while a high-quality pass is still on its way
-      return d?.status === 'queued' || d?.status === 'transcribing' || d?.pass2Pending ? 10000 : false;
-    },
+    // Poll while transcription is in progress, or while a high-quality pass is still on its way
+    pollMs: (d) =>
+      d?.status === 'queued' || d?.status === 'transcribing' || d?.pass2Pending ? 10000 : false,
   });
 
   // Redo transcript: say plainly when the high-quality pass has landed

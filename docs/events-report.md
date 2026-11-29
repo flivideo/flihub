@@ -4,7 +4,7 @@
 - `@flivideo/core` 0.42.0 → 0.48.0 (client, server, shared).
 - One route table (`server/src/events/routeTable.ts`) and one middleware in front of all routes (`events/seam.ts`): decides the caller, calls `observer.called`, then the fence and handlers run as before. `/api/rpc` records in the door.
 - Manifest `api/openrpc.json`, made from the table, served at `GET /api/openrpc.json`; `npm run api` / `api:check` (also a test, so inside `npm test`, and in `.githooks/pre-push`, switched on by `npm install`). `announce` after the port opens.
-- The screen sends `human:ui` (`client/src/utils/screenPrincipal.ts`); no name or a bad one → `agent:anonymous`.
+- The screen sends `human:ui` (`client/src/utils/screenPrincipal.ts`), and `app:flihub-ui` for its own timed reads (`client/src/hooks/usePolledQuery.ts`; use it, not `refetchInterval`); no name or a bad one → `agent:anonymous`.
 - FliTools and FliStudio calls carry `x-fli-trace` / `x-fli-on-behalf-of`; a queued transcription keeps its own caller's.
 
 ## Coverage

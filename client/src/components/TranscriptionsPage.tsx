@@ -1,7 +1,7 @@
 // FR-30: Transcription monitoring page
 // FR-52: Added TranscriptionProgressBar for project-wide status
 import { useEffect, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { getSocket } from '../hooks/useSocket';
 import { OpenFolderButton } from './shared';
 import { TranscriptModal } from './TranscriptModal';
@@ -11,6 +11,7 @@ import { API_URL } from '../config';
 import { formatDuration, formatFileSize } from '../utils/formatting';
 import { useConfig } from '../hooks/useApi';
 import type { TranscriptionsResponse, QueryTranscript } from '../../../shared/types';
+import { usePolledQuery } from '../hooks/usePolledQuery';
 
 export function TranscriptionsPage() {
   const queryClient = useQueryClient();
@@ -22,25 +23,28 @@ export function TranscriptionsPage() {
   const activeProject = config?.activeProject;
 
   // Fetch transcription state (jobs)
-  const { data, refetch } = useQuery<TranscriptionsResponse>({
+  const { data, refetch } = usePolledQuery<TranscriptionsResponse>({
     queryKey: QUERY_KEYS.transcriptions,
-    queryFn: async () => {
-      const res = await fetch(`${API_URL}/api/transcriptions`);
+    queryFn: async (init) => {
+      const res = await fetch(`${API_URL}/api/transcriptions`, init);
       return res.json();
     },
-    refetchInterval: 5000, // Fallback polling
+    pollMs: 5000, // Fallback polling
   });
 
   // Fetch transcript files for active project
-  const { data: transcriptsData } = useQuery<{ success: boolean; transcripts: QueryTranscript[] }>({
+  const { data: transcriptsData } = usePolledQuery<{
+    success: boolean;
+    transcripts: QueryTranscript[];
+  }>({
     queryKey: ['project-transcripts', activeProject],
-    queryFn: async () => {
+    queryFn: async (init) => {
       if (!activeProject) return { success: true, transcripts: [] };
-      const res = await fetch(`${API_URL}/api/query/projects/${activeProject}/transcripts`);
+      const res = await fetch(`${API_URL}/api/query/projects/${activeProject}/transcripts`, init);
       return res.json();
     },
     enabled: !!activeProject,
-    refetchInterval: 10000, // Refresh every 10s
+    pollMs: 10000, // Refresh every 10s
   });
 
   // Listen for socket events

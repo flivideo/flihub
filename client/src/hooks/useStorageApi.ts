@@ -19,21 +19,23 @@ import type {
   StorageMutationResponse,
   StorageActivityResponse,
 } from '../../../shared/types';
+import { usePolledQuery } from './usePolledQuery';
 
 export function useStorageTree(projectCode: string | null | undefined) {
-  return useQuery({
+  return usePolledQuery({
     queryKey: QUERY_KEYS.storageTree(projectCode ?? ''),
     enabled: Boolean(projectCode),
-    queryFn: async (): Promise<StorageTreeResponse> => {
+    queryFn: async (init): Promise<StorageTreeResponse> => {
       const res = await fetch(
         `${API_URL}/api/projects/${encodeURIComponent(projectCode!)}/storage-tree`,
+        init,
       );
       if (!res.ok) {
         throw new Error(`Storage API error: ${res.status} ${res.statusText}`);
       }
       return (await res.json()) as StorageTreeResponse;
     },
-    refetchInterval: 30000,
+    pollMs: 30000,
   });
 }
 

@@ -30,7 +30,8 @@ import { ROUTES, isVerbRoute, type Route } from './routeTable.js';
 export const UNNAMED = 'agent:anonymous';
 
 /**
- * Who is calling: the name sent in `x-fli-principal` (the screen sends `human:ui`), else anonymous.
+ * Who is calling: the name sent in `x-fli-principal` (the screen sends `human:ui`, and
+ * `app:flihub-ui` for what it reads on a timer), else anonymous.
  * SELF-DECLARED: any local process can send `human:ui`. Requiring the screen token for `human:*` waits
  * for `control.json`; until then the manifest says so (`x-principal-proof`).
  */

@@ -14,6 +14,7 @@ import type {
 } from '../../../shared/types';
 import { QUERY_KEYS } from '../constants/queryKeys';
 import { fetchApi } from './useApi';
+import { usePolledQuery } from './usePolledQuery';
 
 // FR-14: Get recordings in target directory
 // FR-95: Response now includes total size fields
@@ -238,10 +239,11 @@ export function useRenameChapter() {
 
 // FR-50: Get recent renames for undo functionality (NFR-66: using shared RecentRename type)
 export function useRecentRenames() {
-  return useQuery({
+  return usePolledQuery({
     queryKey: QUERY_KEYS.recentRenames,
-    queryFn: () => fetchApi<{ renames: RecentRename[] }>('/api/recordings/recent-renames'),
-    refetchInterval: 30000, // Refresh every 30 seconds to update ages
+    queryFn: (init) =>
+      fetchApi<{ renames: RecentRename[] }>('/api/recordings/recent-renames', init),
+    pollMs: 30000, // Refresh every 30 seconds to update ages
   });
 }
 

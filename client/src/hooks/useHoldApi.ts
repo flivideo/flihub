@@ -3,15 +3,19 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { HoldStatus, HoldOperationResult } from '../../../shared/types';
 import { QUERY_KEYS } from '../constants/queryKeys';
 import { fetchApi } from './useApi';
+import { usePolledQuery } from './usePolledQuery';
 
 // B064: Global SSD mount check — used by header indicator, no project code needed
 export function useSsdStatus() {
-  return useQuery({
+  return usePolledQuery({
     queryKey: ['ssd-status'],
-    queryFn: () =>
-      fetchApi<{ success: boolean; ssdMounted: boolean; configured: boolean }>('/api/projects/ssd-status'),
+    queryFn: (init) =>
+      fetchApi<{ success: boolean; ssdMounted: boolean; configured: boolean }>(
+        '/api/projects/ssd-status',
+        init
+      ),
     staleTime: 30_000,
-    refetchInterval: 60_000, // Refresh every minute — drive might be plugged/unplugged
+    pollMs: 60_000, // Refresh every minute — drive might be plugged/unplugged
   });
 }
 

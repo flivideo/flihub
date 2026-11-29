@@ -9,6 +9,7 @@ import type {
 } from '../../../shared/types';
 
 import { API_URL } from '../config';
+import { usePolledQuery } from './usePolledQuery';
 
 const API_BASE = `${API_URL}/api`;
 
@@ -81,13 +82,13 @@ export function useCreateEditFolder() {
 
 // FR-126: Get manifest status for an edit folder
 export function useManifestStatus(folder: EditFolderKey) {
-  return useQuery<ManifestStatusResponse>({
+  return usePolledQuery<ManifestStatusResponse>({
     queryKey: ['manifest-status', folder],
-    queryFn: async () => {
-      const res = await fetch(`${API_BASE}/export/manifest-status/${folder}`);
+    queryFn: async (init) => {
+      const res = await fetch(`${API_BASE}/export/manifest-status/${folder}`, init);
       return res.json();
     },
-    refetchInterval: 5000, // Poll every 5 seconds
+    pollMs: 5000, // Poll every 5 seconds
   });
 }
 

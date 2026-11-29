@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import type { DiskSizeData, TrashSummaryResponse } from '../../../shared/types';
 import { QUERY_KEYS } from '../constants/queryKeys';
 import { fetchApi } from './useApi';
+import { usePolledQuery } from './usePolledQuery';
 
 // B062: Scan all projects — mutation because it's a heavy on-demand operation
 export function useDiskScanAll() {
@@ -33,11 +34,12 @@ export function useDiskScanAll() {
 // Refetched after every trash action (see invalidations) and every 15s as a backstop for
 // writers FliHub does not see (Finder, another app).
 export function useTrashSummary(code: string | null) {
-  return useQuery({
+  return usePolledQuery({
     queryKey: QUERY_KEYS.trashSummary(code ?? ''),
-    queryFn: () => fetchApi<TrashSummaryResponse>(`/api/projects/${encodeURIComponent(code!)}/trash`),
+    queryFn: (init) =>
+      fetchApi<TrashSummaryResponse>(`/api/projects/${encodeURIComponent(code!)}/trash`, init),
     enabled: Boolean(code),
-    refetchInterval: 15_000,
+    pollMs: 15_000,
     refetchOnWindowFocus: true,
   });
 }

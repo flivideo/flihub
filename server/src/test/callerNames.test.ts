@@ -103,6 +103,38 @@ describe('FliHub names itself', () => {
     expect(recorder.events.map((e) => e.principal)).toEqual(['human:ui']);
   });
 
+  it('takes the screen’s timer name on a read, and it stays a read', async () => {
+    const recorder = createRecorder();
+    const server = await build(recorder.publish);
+    await request(server)
+      .get('/api/recordings')
+      .set('x-fli-principal', principalFor('poller', 'flihub'));
+    await flushEvents();
+    expect(recorder.events.map((e) => [e.principal, e.kind])).toEqual([['app:flihub-ui', 'read']]);
+  });
+
+  it.each([
+    '/api/transcriptions',
+    '/api/transcriptions/status/a.mov',
+    '/api/query/projects/b01/transcripts',
+    '/api/recordings/recent-renames',
+    '/api/projects/ssd-status',
+    '/api/projects/b01/trash',
+    '/api/projects/b01/storage-tree',
+  ])('records the polled %s as a read by app:flihub-ui', async (path) => {
+    const recorder = createRecorder();
+    const app = express();
+    installFrontDoor(app, createFlihubEvents({ publish: recorder.publish }));
+    app.get(/.*/, (_req, res) => {
+      res.json({});
+    });
+    await request(await listening(app))
+      .get(path)
+      .set('x-fli-principal', 'app:flihub-ui');
+    await flushEvents();
+    expect(recorder.events.map((e) => [e.principal, e.kind])).toEqual([['app:flihub-ui', 'read']]);
+  });
+
   it('names both what it submits and what it polls FliTools for', async () => {
     const sent: [string, string][] = [];
     const client = createFlitoolsClient({
