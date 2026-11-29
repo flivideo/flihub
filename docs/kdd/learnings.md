@@ -7,6 +7,15 @@ what you learned → what to do about it.
 
 ---
 
+## 2026-11-29
+
+- **[events] An Express `Router` used as middleware answers `OPTIONS` itself** when the path matches a route,
+  before CORS sees the preflight. A matching-only router must skip `OPTIONS`.
+- **[events] `request(app)` in supertest can be answered by a different program.** It binds a wildcard port per
+  request; macOS may pick one another process holds on `127.0.0.1`, which then replies (seen: a 404 `not found`
+  this app never sends). A likely cause of the stray server-test failures. Await a server bound to `127.0.0.1`
+  and hand supertest that (`test/helpers.listen.ts`). `listen(0, host)` is async: not awaiting it brings the bug back.
+
 ## 2026-09-22
 
 - **[hub-layout] Vitest runs the STALE `shared/*.js`, while the running server (tsx) runs the `.ts`

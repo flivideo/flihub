@@ -24,6 +24,14 @@ Overmind, live-instrument and refusal rules are in `CLAUDE.md`; they are not rep
   `TRASH_FOLDER` are owned by `@flivideo/core` (github.com/flivideo/fli-core). FliHub reads them and writes none of
   them. Cite fli-core; don't restate it.
 
+## Call recording (every route is a verb)
+
+- A new or changed route needs its row in `server/src/events/routeTable.ts`, then `npm run api`
+  (`test/routeTable.test.ts` and `npm run api:check` fail otherwise). A row says the verb, effect and, for ids only,
+  where to read them. `star` there is declared, not enforced.
+- `installFrontDoor` (`events/seam.ts`) must stay ahead of every router. Don't add middleware that refuses before it.
+- A call to another Fli app spreads `forwardHeaders()` into its headers.
+
 ## Tooling
 
 - Use npm workspaces; `package-lock.json` is the only lockfile.
