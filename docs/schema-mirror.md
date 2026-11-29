@@ -3,7 +3,7 @@
 > Generated from the code, not written about it. Do not hand-edit — every line below is anchored to a `file:line` and is re-derived on every run. `verify_mirror.py` fails when this page no longer matches its JSON. To record a gap the extractor cannot find, use `docs/schema-mirror.known-gaps.json`.
 
 - **stack** `typescript` · **extractor** `extract_typescript.py`
-- **commit** `58d6711d03f8` · **generated** 2026-11-29T02:50:28+00:00
+- **commit** `653cd42f0549` · **generated** 2026-11-29T03:12:08+00:00
 - **scope** include `*.ts`, `*.tsx` · exclude `*.test.ts`, `*.test.tsx`, `*.spec.ts`, `*.spec.tsx`, `*.stories.tsx`, `*.config.ts`, `*/test/*`, `*/tests/*`, `*/__tests__/*`, `*/e2e/*`, `*/__mocks__/*`, `*/fixtures/*`, `*.d.ts`, `*/dist/*`, `*/build/*`, `*/out/*`
 - **zod bound** in 3 file(s) by a direct import, 0 through a re-export, 0 by call shape only
 
@@ -113,8 +113,8 @@ Top-level entries by file, with the line each is declared on. Search the page fo
 - `server/src/config/env.ts` — `envSchema` :5
 - `server/src/door/describe.ts` — `DoorIdentity` :71
 - `server/src/door/router.ts` — `DoorDeps` :6
-- `server/src/events/routeTable.ts` — `Method` (set) :10 · `Effect` (set) :11 · `ID_PATTERNS` (set) :14 · `Route` :26 · `NotVerb` :40
-- `server/src/events/seam.ts` — `CallContext` :34 · `FlihubEvents` :72
+- `server/src/events/routeTable.ts` — `Method` (set) :10 · `Effect` (set) :11 · `ID_PATTERNS` (set) :14 · `Route` :28 · `NotVerb` :42
+- `server/src/events/seam.ts` — `CallContext` :38 · `FlihubEvents` :76
 - `server/src/routes/assets.ts` — `IMAGE_EXTENSIONS` (set) :30
 - `server/src/routes/index.ts` — `RecentRename` :59
 - `server/src/routes/projects.ts` — `priority (membership)` (set) :148
@@ -180,7 +180,7 @@ These constructs are outside what this extractor reads **on every run, in every 
 **469** top-level declarations counted = **406** mirrored + **3** listed as gaps + **60** declared but not read.
 
 Counted: every top-level interface, enum, class and type alias (exported or not) and every exported constant, in the files in scope.
-Not counted, as not schema-bearing: 5 functions, 4 function types, 35 literal constants.
+Not counted, as not schema-bearing: 5 functions, 4 function types, 36 literal constants.
 
 | file | declared | mirrored | gaps | not read |
 |---|---|---|---|---|
@@ -661,7 +661,7 @@ The ONE route table: every web route FliHub answers, named as a verb (plan §4 F
 | `destructive` | `server/src/events/routeTable.ts:11` |
 | `external-side-effect` | `server/src/events/routeTable.ts:11` |
 
-### `server/src/events/routeTable.ID_PATTERNS` — `server/src/events/routeTable.ts:14-20`
+### `server/src/events/routeTable.ID_PATTERNS` — `server/src/events/routeTable.ts:14-22`
 
 *`as const` object keys `ID_PATTERNS`, typed from by `keyof typeof ID_PATTERNS` - a single declaring symbol*
 
@@ -670,8 +670,8 @@ The ONE route table: every web route FliHub answers, named as a verb (plan §4 F
 | `brand` | `server/src/events/routeTable.ts:15` |
 | `project` | `server/src/events/routeTable.ts:16` |
 | `code` | `server/src/events/routeTable.ts:17` |
-| `video` | `server/src/events/routeTable.ts:18` |
-| `id` | `server/src/events/routeTable.ts:19` |
+| `video` | `server/src/events/routeTable.ts:19` |
+| `id` | `server/src/events/routeTable.ts:21` |
 
 ### `server/src/scripts/scanProjects.DiscrepancyType` — `server/src/scripts/scanProjects.ts:30`
 
@@ -3216,44 +3216,44 @@ WatcherManager centralizes all file system watchers.
 | `identity` | `DoorIdentity → server/src/door/describe.DoorIdentity` | — | `server/src/door/router.ts:9` |  |
 | `context` | `() => Promise<{ brand: string; project: string } \| null>` | — | `server/src/door/router.ts:11` | The brand + project FliHub is pointed at, or null. |
 
-### `server/src/events/routeTable.Route` — interface — `server/src/events/routeTable.ts:26-37`
+### `server/src/events/routeTable.Route` — interface — `server/src/events/routeTable.ts:28-39`
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `method` | `Method → server/src/events/routeTable.Method` | — | `server/src/events/routeTable.ts:27` |  |
-| `path` | `string` | — | `server/src/events/routeTable.ts:29` | The full Express path. |
-| `verb` | `string` | — | `server/src/events/routeTable.ts:30` |  |
-| `effect` | `Effect → server/src/events/routeTable.Effect` | — | `server/src/events/routeTable.ts:31` |  |
-| `description` | `string` | — | `server/src/events/routeTable.ts:32` |  |
-| `ids` | `?: Partial<Record<IdName, IdSource>> → server/src/events/routeTable.IdName, server/src/events/routeTable.IdSource` | — | `server/src/events/routeTable.ts:33` |  |
-| `star` | `?: true` | — | `server/src/events/routeTable.ts:34` |  |
-| `door` | `?: true` | — | `server/src/events/routeTable.ts:36` | `POST /api/rpc`: the verb is in the body, and the door records it. |
+| `method` | `Method → server/src/events/routeTable.Method` | — | `server/src/events/routeTable.ts:29` |  |
+| `path` | `string` | — | `server/src/events/routeTable.ts:31` | The full Express path. |
+| `verb` | `string` | — | `server/src/events/routeTable.ts:32` |  |
+| `effect` | `Effect → server/src/events/routeTable.Effect` | — | `server/src/events/routeTable.ts:33` |  |
+| `description` | `string` | — | `server/src/events/routeTable.ts:34` |  |
+| `ids` | `?: Partial<Record<IdName, IdSource>> → server/src/events/routeTable.IdName, server/src/events/routeTable.IdSource` | — | `server/src/events/routeTable.ts:35` |  |
+| `star` | `?: true` | — | `server/src/events/routeTable.ts:36` |  |
+| `door` | `?: true` | — | `server/src/events/routeTable.ts:38` | `POST /api/rpc`: the verb is in the body, and the door records it. |
 
-### `server/src/events/routeTable.NotVerb` — interface — `server/src/events/routeTable.ts:40-45`
+### `server/src/events/routeTable.NotVerb` — interface — `server/src/events/routeTable.ts:42-47`
 
 A route that is not a verb, and so is not recorded: bytes, developer pages, the mic tick.
 
 | field | type | default | at |
 |---|---|---|---|
-| `method` | `Method → server/src/events/routeTable.Method` | — | `server/src/events/routeTable.ts:41` |
-| `path` | `string` | — | `server/src/events/routeTable.ts:42` |
-| `verb` | `null` | — | `server/src/events/routeTable.ts:43` |
-| `why` | `string` | — | `server/src/events/routeTable.ts:44` |
+| `method` | `Method → server/src/events/routeTable.Method` | — | `server/src/events/routeTable.ts:43` |
+| `path` | `string` | — | `server/src/events/routeTable.ts:44` |
+| `verb` | `null` | — | `server/src/events/routeTable.ts:45` |
+| `why` | `string` | — | `server/src/events/routeTable.ts:46` |
 
-### `server/src/events/seam.CallContext` — interface — `server/src/events/seam.ts:34-37`
+### `server/src/events/seam.CallContext` — interface — `server/src/events/seam.ts:38-41`
 
 | field | type | default | at |
 |---|---|---|---|
-| `principal` | `string` | — | `server/src/events/seam.ts:35` |
-| `ids` | `ReturnType<typeof readCallIds> → readCallIds (@flivideo/core)` | — | `server/src/events/seam.ts:36` |
+| `principal` | `string` | — | `server/src/events/seam.ts:39` |
+| `ids` | `ReturnType<typeof readCallIds> → readCallIds (@flivideo/core)` | — | `server/src/events/seam.ts:40` |
 
-### `server/src/events/seam.FlihubEvents` — interface — `server/src/events/seam.ts:72-78`
+### `server/src/events/seam.FlihubEvents` — interface — `server/src/events/seam.ts:76-82`
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `record` | `(verb: string, input: unknown, req: Request): CallContext` | — | `server/src/events/seam.ts:74` | Record one call. Returns who made it and its ids. |
-| `middleware` | `RequestHandler → RequestHandler (express)` | — | `server/src/events/seam.ts:76` | Records the call a request is, then runs the rest of the request under it. |
-| `flush` | `(): Promise<boolean>` | — | `server/src/events/seam.ts:77` |  |
+| `record` | `(verb: string, input: unknown, req: Request): CallContext` | — | `server/src/events/seam.ts:78` | Record one call. Returns who made it and its ids. |
+| `middleware` | `RequestHandler → RequestHandler (express)` | — | `server/src/events/seam.ts:80` | Records the call a request is, then runs the rest of the request under it. |
+| `flush` | `(): Promise<boolean>` | — | `server/src/events/seam.ts:81` |  |
 
 ### `server/src/routes/index.RecentRename` — interface — `server/src/routes/index.ts:59-68`
 
@@ -5619,17 +5619,17 @@ The census found these top-level declarations and the extractor did not mirror t
 
 | family | count | declarations |
 |---|---|---|
-| array constant | 13 | `client/src/constants/stages.STAGE_ORDER` `client/src/constants/stages.ts:73`<br>`client/src/hooks/useBrollApi.BROLL_QUERY_KEY` `client/src/hooks/useBrollApi.ts:12`<br>`client/src/hooks/useOpenContextApi.OPEN_CONTEXT_KEY` `client/src/hooks/useOpenContextApi.ts:8`<br>`client/src/hooks/useSetsApi.SETS_QUERY_KEY` `client/src/hooks/useSetsApi.ts:12`<br>`client/src/utils/micGrading.SHORT_TERM_GREEN` `client/src/utils/micGrading.ts:38`<br>`server/src/config/configManager.DEFAULT_FILE_EXTENSIONS` `server/src/config/configManager.ts:18`<br>`server/src/events/routeTable.ROUTES` `server/src/events/routeTable.ts:76`<br>`server/src/utils/holdUtils.HOLD_EXCLUDES` `server/src/utils/holdUtils.ts:10`<br>`shared/apiRegistry.API_ENDPOINTS` `shared/apiRegistry.ts:38`<br>`shared/contextSchemas.REFUSAL_CODES` `shared/contextSchemas.ts:36`<br>`shared/naming.RECORDING_EXTENSIONS` `shared/naming.ts:21`<br>`shared/types.DEFAULT_PROJECT_STAGES` `shared/types.ts:333`<br>`shared/types.DEFAULT_TAGS` `shared/types.ts:294` |
+| array constant | 13 | `client/src/constants/stages.STAGE_ORDER` `client/src/constants/stages.ts:73`<br>`client/src/hooks/useBrollApi.BROLL_QUERY_KEY` `client/src/hooks/useBrollApi.ts:12`<br>`client/src/hooks/useOpenContextApi.OPEN_CONTEXT_KEY` `client/src/hooks/useOpenContextApi.ts:8`<br>`client/src/hooks/useSetsApi.SETS_QUERY_KEY` `client/src/hooks/useSetsApi.ts:12`<br>`client/src/utils/micGrading.SHORT_TERM_GREEN` `client/src/utils/micGrading.ts:38`<br>`server/src/config/configManager.DEFAULT_FILE_EXTENSIONS` `server/src/config/configManager.ts:18`<br>`server/src/events/routeTable.ROUTES` `server/src/events/routeTable.ts:78`<br>`server/src/utils/holdUtils.HOLD_EXCLUDES` `server/src/utils/holdUtils.ts:10`<br>`shared/apiRegistry.API_ENDPOINTS` `shared/apiRegistry.ts:38`<br>`shared/contextSchemas.REFUSAL_CODES` `shared/contextSchemas.ts:36`<br>`shared/naming.RECORDING_EXTENSIONS` `shared/naming.ts:21`<br>`shared/types.DEFAULT_PROJECT_STAGES` `shared/types.ts:333`<br>`shared/types.DEFAULT_TAGS` `shared/types.ts:294` |
 | object constant | 13 | `client/src/components/shared/ShipsSelector.SHIPS_LABEL` `client/src/components/shared/ShipsSelector.tsx:17`<br>`client/src/constants/queryKeys.QUERY_KEYS` `client/src/constants/queryKeys.ts:5`<br>`client/src/constants/stages.STAGE_DISPLAY` `client/src/constants/stages.ts:4`<br>`server/src/config/configManager.DEFAULT_DISK_THRESHOLDS` `server/src/config/configManager.ts:7`<br>`server/src/config/env.env` `server/src/config/env.ts:25`<br>`server/src/config/logger.log` `server/src/config/logger.ts:20`<br>`server/src/door/describe.CAPABILITIES` `server/src/door/describe.ts:32`<br>`server/src/utils/formatters.STATUS` `server/src/utils/formatters.ts:151`<br>`shared/constants.FILE_SIZE` `shared/constants.ts:6`<br>`shared/constants.WATCHER` `shared/constants.ts:14`<br>`shared/naming.NAMING_RULES` `shared/naming.ts:48`<br>`shared/naming.PATTERNS` `shared/naming.ts:87`<br>`shared/types.STAGE_LABELS` `shared/types.ts:346` |
 | const built by a call (helper or non-zod call) | 11 | `client/src/config.API_URL` `client/src/config.ts:14`<br>`client/src/hooks/useStorageApi.useArchiveProject` `client/src/hooks/useStorageApi.ts:79`<br>`client/src/hooks/useStorageApi.useHeldArchiveProject` `client/src/hooks/useStorageApi.ts:83`<br>`client/src/hooks/useStorageApi.useHoldProject` `client/src/hooks/useStorageApi.ts:77`<br>`client/src/hooks/useStorageApi.useRestoreHeld` `client/src/hooks/useStorageApi.ts:78`<br>`client/src/hooks/useStorageApi.useUnarchiveProject` `client/src/hooks/useStorageApi.ts:80`<br>`client/src/hooks/useVideoPlayback.SPEED_STORAGE_KEY` `client/src/hooks/useVideoPlayback.ts:15`<br>`client/src/hooks/useVideoPlayback.speedMemory` `client/src/hooks/useVideoPlayback.ts:19`<br>`server/src/config/logger.logger` `server/src/config/logger.ts:5`<br>`server/src/utils/brollRegister.DEFAULT_CONTROL_JSON` `server/src/utils/brollRegister.ts:52`<br>`server/src/utils/poemWuiUtils.BUNDLED_BRAND_CONFIG` `server/src/utils/poemWuiUtils.ts:11` |
 | class | 9 | `client/src/hooks/useConfigApi.BrandConfigSaveError` `client/src/hooks/useConfigApi.ts:92`<br>`client/src/utils/micTrajectory.TrajectoryTracker` `client/src/utils/micTrajectory.ts:69`<br>`server/src/WatcherManager.WatcherManager` `server/src/WatcherManager.ts:29`<br>`server/src/middleware/errorHandler.AppError` `server/src/middleware/errorHandler.ts:15`<br>`server/src/utils/flitoolsClient.FlitoolsError` `server/src/utils/flitoolsClient.ts:46`<br>`server/src/utils/managedBrandConfig.BrandWriteRefusedError` `server/src/utils/managedBrandConfig.ts:66`<br>`server/src/utils/managedBrandConfig.ChangedElsewhereError` `server/src/utils/managedBrandConfig.ts:54`<br>`server/src/utils/segmentOps.SegmentOpFailed` `server/src/utils/segmentOps.ts:522`<br>`server/src/utils/segmentOps.SegmentOpRefused` `server/src/utils/segmentOps.ts:79` |
-| utility-type alias (`Pick` / `Omit` / `Record` / generic instance) | 5 | `client/src/components/MicCheckSnapshot.Analyser` `client/src/components/MicCheckSnapshot.tsx:34`<br>`server/src/events/routeTable.Extra` `server/src/events/routeTable.ts:47`<br>`server/src/events/seam.Input` `server/src/events/seam.ts:52`<br>`server/src/routes/miccheck.IO` `server/src/routes/miccheck.ts:32`<br>`server/src/utils/openContext.ContextController` `server/src/utils/openContext.ts:281` |
+| utility-type alias (`Pick` / `Omit` / `Record` / generic instance) | 5 | `client/src/components/MicCheckSnapshot.Analyser` `client/src/components/MicCheckSnapshot.tsx:34`<br>`server/src/events/routeTable.Extra` `server/src/events/routeTable.ts:49`<br>`server/src/events/seam.Input` `server/src/events/seam.ts:56`<br>`server/src/routes/miccheck.IO` `server/src/routes/miccheck.ts:32`<br>`server/src/utils/openContext.ContextController` `server/src/utils/openContext.ts:281` |
 | union of named or mixed types | 4 | `client/src/App.ConfigFocusSection` `client/src/App.tsx:88`<br>`client/src/hooks/useShiftHover.LegacyImageData` `client/src/hooks/useShiftHover.ts:25`<br>`server/src/utils/openContext.LaunchResult` `server/src/utils/openContext.ts:62`<br>`shared/types.ProjectStageOverride` `shared/types.ts:329` |
 | alias of another value (`X = Y`) | 1 | `client/src/hooks/useVideoPlayback.SPEED_PRESETS` `client/src/hooks/useVideoPlayback.ts:13` |
 | constant (other form) | 1 | `client/src/hooks/useVideoAspect.DEFAULT_ASPECT` `client/src/hooks/useVideoAspect.ts:12` |
 | derived type (`keyof typeof`, indexed access, `typeof`) | 1 | `server/src/config/env.Env` `server/src/config/env.ts:33` |
 | generic type alias | 1 | `server/src/utils/aspectCheck.Same` `server/src/utils/aspectCheck.ts:14` |
-| template-literal type or union | 1 | `server/src/events/routeTable.IdSource` `server/src/events/routeTable.ts:24` |
+| template-literal type or union | 1 | `server/src/events/routeTable.IdSource` `server/src/events/routeTable.ts:26` |
 
 ## Findings — changes needed in the target application
 

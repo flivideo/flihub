@@ -770,7 +770,7 @@
         "gaps": 0,
         "mirrored": 2,
         "not_read": 1,
-        "not_schema_bearing": 3
+        "not_schema_bearing": 4
       },
       "server/src/middleware/errorHandler.ts": {
         "declared": 1,
@@ -1126,11 +1126,11 @@
     "gaps": 3,
     "mirrored": 406,
     "not_read": 60,
-    "not_schema_bearing": 44,
+    "not_schema_bearing": 45,
     "not_schema_bearing_by_family": {
       "function": 5,
       "function type": 4,
-      "literal constant": 35
+      "literal constant": 36
     }
   },
   "closed_sets": [
@@ -2850,7 +2850,7 @@
     },
     {
       "anchor": {
-        "end_line": 20,
+        "end_line": 22,
         "file": "server/src/events/routeTable.ts",
         "line": 14
       },
@@ -2882,14 +2882,14 @@
         {
           "anchor": {
             "file": "server/src/events/routeTable.ts",
-            "line": 18
+            "line": 19
           },
           "value": "video"
         },
         {
           "anchor": {
             "file": "server/src/events/routeTable.ts",
-            "line": 19
+            "line": 21
           },
           "value": "id"
         }
@@ -5915,7 +5915,7 @@
       "target": "server/src/utils/segmentOps.op.mode (membership)"
     }
   ],
-  "generated": "2026-11-29T02:50:28+00:00",
+  "generated": "2026-11-29T03:12:08+00:00",
   "ignored_derived": [
     {
       "anchor": {
@@ -15035,9 +15035,9 @@
     },
     {
       "anchor": {
-        "end_line": 37,
+        "end_line": 39,
         "file": "server/src/events/routeTable.ts",
-        "line": 26
+        "line": 28
       },
       "bases": [],
       "doc": null,
@@ -15046,7 +15046,7 @@
         {
           "anchor": {
             "file": "server/src/events/routeTable.ts",
-            "line": 27
+            "line": 29
           },
           "default": null,
           "name": "method",
@@ -15055,7 +15055,7 @@
         {
           "anchor": {
             "file": "server/src/events/routeTable.ts",
-            "line": 29
+            "line": 31
           },
           "default": null,
           "doc": "The full Express path.",
@@ -15065,7 +15065,7 @@
         {
           "anchor": {
             "file": "server/src/events/routeTable.ts",
-            "line": 30
+            "line": 32
           },
           "default": null,
           "name": "verb",
@@ -15074,7 +15074,7 @@
         {
           "anchor": {
             "file": "server/src/events/routeTable.ts",
-            "line": 31
+            "line": 33
           },
           "default": null,
           "name": "effect",
@@ -15083,7 +15083,7 @@
         {
           "anchor": {
             "file": "server/src/events/routeTable.ts",
-            "line": 32
+            "line": 34
           },
           "default": null,
           "name": "description",
@@ -15092,7 +15092,7 @@
         {
           "anchor": {
             "file": "server/src/events/routeTable.ts",
-            "line": 33
+            "line": 35
           },
           "default": null,
           "name": "ids",
@@ -15101,7 +15101,7 @@
         {
           "anchor": {
             "file": "server/src/events/routeTable.ts",
-            "line": 34
+            "line": 36
           },
           "default": null,
           "name": "star",
@@ -15110,7 +15110,7 @@
         {
           "anchor": {
             "file": "server/src/events/routeTable.ts",
-            "line": 36
+            "line": 38
           },
           "default": null,
           "doc": "`POST /api/rpc`: the verb is in the body, and the door records it.",
@@ -15124,9 +15124,9 @@
     },
     {
       "anchor": {
-        "end_line": 45,
+        "end_line": 47,
         "file": "server/src/events/routeTable.ts",
-        "line": 40
+        "line": 42
       },
       "bases": [],
       "doc": "A route that is not a verb, and so is not recorded: bytes, developer pages, the mic tick.",
@@ -15135,7 +15135,7 @@
         {
           "anchor": {
             "file": "server/src/events/routeTable.ts",
-            "line": 41
+            "line": 43
           },
           "default": null,
           "name": "method",
@@ -15144,7 +15144,7 @@
         {
           "anchor": {
             "file": "server/src/events/routeTable.ts",
-            "line": 42
+            "line": 44
           },
           "default": null,
           "name": "path",
@@ -15153,7 +15153,7 @@
         {
           "anchor": {
             "file": "server/src/events/routeTable.ts",
-            "line": 43
+            "line": 45
           },
           "default": null,
           "name": "verb",
@@ -15162,7 +15162,7 @@
         {
           "anchor": {
             "file": "server/src/events/routeTable.ts",
-            "line": 44
+            "line": 46
           },
           "default": null,
           "name": "why",
@@ -15175,9 +15175,9 @@
     },
     {
       "anchor": {
-        "end_line": 37,
+        "end_line": 41,
         "file": "server/src/events/seam.ts",
-        "line": 34
+        "line": 38
       },
       "bases": [],
       "doc": null,
@@ -15186,7 +15186,7 @@
         {
           "anchor": {
             "file": "server/src/events/seam.ts",
-            "line": 35
+            "line": 39
           },
           "default": null,
           "name": "principal",
@@ -15195,7 +15195,7 @@
         {
           "anchor": {
             "file": "server/src/events/seam.ts",
-            "line": 36
+            "line": 40
           },
           "default": null,
           "name": "ids",
@@ -15208,9 +15208,9 @@
     },
     {
       "anchor": {
-        "end_line": 78,
+        "end_line": 82,
         "file": "server/src/events/seam.ts",
-        "line": 72
+        "line": 76
       },
       "bases": [],
       "doc": null,
@@ -15219,7 +15219,7 @@
         {
           "anchor": {
             "file": "server/src/events/seam.ts",
-            "line": 74
+            "line": 78
           },
           "default": null,
           "doc": "Record one call. Returns who made it and its ids.",
@@ -15229,7 +15229,7 @@
         {
           "anchor": {
             "file": "server/src/events/seam.ts",
-            "line": 76
+            "line": 80
           },
           "default": null,
           "doc": "Records the call a request is, then runs the rest of the request under it.",
@@ -15239,7 +15239,7 @@
         {
           "anchor": {
             "file": "server/src/events/seam.ts",
-            "line": 77
+            "line": 81
           },
           "default": null,
           "name": "flush",
@@ -29249,7 +29249,7 @@
     }
   ],
   "target": {
-    "commit": "58d6711d03f8dcfa57cdb92a9732052c148031e0",
+    "commit": "653cd42f05494d571ce44b14ea701f067cc2cfe5",
     "root": "..",
     "stack": "typescript"
   },
@@ -29545,7 +29545,7 @@
       "census": true,
       "family": "utility-type alias (`Pick` / `Omit` / `Record` / generic instance)",
       "looked_at": [
-        "server/src/events/routeTable.ts:47"
+        "server/src/events/routeTable.ts:49"
       ],
       "reason": "declared but not read: utility-type alias (`Pick` / `Omit` / `Record` / generic instance). The extractor saw the declaration and did not mirror it; nothing else about it appears on this page.",
       "subject": "`server/src/events/routeTable.Extra` - declared but not read"
@@ -29554,7 +29554,7 @@
       "census": true,
       "family": "template-literal type or union",
       "looked_at": [
-        "server/src/events/routeTable.ts:24"
+        "server/src/events/routeTable.ts:26"
       ],
       "reason": "declared but not read: template-literal type or union. The extractor saw the declaration and did not mirror it; nothing else about it appears on this page.",
       "subject": "`server/src/events/routeTable.IdSource` - declared but not read"
@@ -29563,7 +29563,7 @@
       "census": true,
       "family": "array constant",
       "looked_at": [
-        "server/src/events/routeTable.ts:76"
+        "server/src/events/routeTable.ts:78"
       ],
       "reason": "declared but not read: array constant. The extractor saw the declaration and did not mirror it; nothing else about it appears on this page.",
       "subject": "`server/src/events/routeTable.ROUTES` - declared but not read"
@@ -29572,7 +29572,7 @@
       "census": true,
       "family": "utility-type alias (`Pick` / `Omit` / `Record` / generic instance)",
       "looked_at": [
-        "server/src/events/seam.ts:52"
+        "server/src/events/seam.ts:56"
       ],
       "reason": "declared but not read: utility-type alias (`Pick` / `Omit` / `Record` / generic instance). The extractor saw the declaration and did not mirror it; nothing else about it appears on this page.",
       "subject": "`server/src/events/seam.Input` - declared but not read"
