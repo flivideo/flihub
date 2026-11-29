@@ -12,11 +12,13 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
-    "test:coverage": "vitest --coverage"
+    "test:coverage": "vitest --coverage",
+    "api": "tsx src/scripts/api.ts",
+    "api:check": "tsx src/scripts/api.ts --check"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.71.0",
-    "@flivideo/core": "github:flivideo/fli-core#v0.42.0",
+    "@flivideo/core": "github:flivideo/fli-core#v0.48.0",
     "adm-zip": "^0.5.16",
     "chokidar": "^3.6.0",
     "cors": "^2.8.5",
