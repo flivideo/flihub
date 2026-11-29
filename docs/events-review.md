@@ -28,10 +28,7 @@ Reviewed `fde7d80` against `origin/main`.
   times out instead of getting ECONNREFUSED. That comes from this Mac's network; the branch doesn't touch `loopback.ts`.
   `api:check` ✓, typecheck ✓.
 
-## Must-fix
-None.
-
-## Should-fix
+## Should-fix (must-fix: none)
 1. `server/src/events/seam.ts:27`: any local process can send `human:ui` and be recorded as David, which goes against D7 ("human only
    with proof"). Fix: accept `human:*` only with the screen token once `control.json` exists. Until then, flag such calls as
    self-declared in the report.
