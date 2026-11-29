@@ -15,6 +15,7 @@ import { checkTakeSoundHoles, enqueueSoundCheck } from './utils/soundHoles.js';
 import { isLoopbackOrigin, listenLoopback } from './utils/loopback.js';
 import { announce } from '@flivideo/core';
 import { createFlihubEvents, installFrontDoor } from './events/seam.js';
+import { flushOnRestart } from './events/flushOnRestart.js';
 import { expandPath } from './utils/pathUtils.js';
 import { createRoutes } from './routes/index.js';
 import { createAssetRoutes } from './routes/assets.js';
@@ -498,6 +499,8 @@ function gracefulShutdown(signal: string) {
 // Handle both SIGINT (Ctrl+C) and SIGTERM (nodemon restart)
 process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+// SIGUSR2 is nodemon's restart signal
+flushOnRestart(events);
 
 // Global error handlers to catch crashes and log them
 process.on('uncaughtException', (err) => {

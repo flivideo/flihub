@@ -20,6 +20,7 @@
     "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
     "api": "npm run api -w server",
     "api:check": "npm run api:check -w server",
+    "prepare": "git rev-parse --is-inside-work-tree >/dev/null 2>&1 && git config core.hooksPath .githooks || true",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",

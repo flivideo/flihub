@@ -15,8 +15,10 @@ export const ID_PATTERNS = {
   brand: '^[a-z0-9][a-z0-9-]{0,40}$',
   project: '^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$',
   code: '^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$',
-  video: '^[a-z0-9]+(-[a-z0-9]+){0,20}$',
-  id: '^[a-zA-Z0-9_-]{1,80}$',
+  // A video folder name: kebab, at most 6 words and 48 characters (longest seen: 24, 4 words).
+  video: '^(?=.{1,48}$)[a-z0-9]+(-[a-z0-9]+){0,5}$',
+  // The only `id` is a mic check session, a UUID.
+  id: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
 } as const;
 export type IdName = keyof typeof ID_PATTERNS;
 

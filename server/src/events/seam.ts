@@ -23,7 +23,11 @@ import { ROUTES, isVerbRoute, type Route } from './routeTable.js';
 
 export const UNNAMED = 'agent:anonymous';
 
-/** Who is calling: the name sent in `x-fli-principal` (the screen sends `human:ui`), else anonymous. */
+/**
+ * Who is calling: the name sent in `x-fli-principal` (the screen sends `human:ui`), else anonymous.
+ * SELF-DECLARED: any local process can send `human:ui`. Requiring the screen token for `human:*` waits
+ * for `control.json`; until then the manifest says so (`x-principal-proof`).
+ */
 export function decidePrincipal(headers: IncomingHttpHeaders): string {
   const claim = headers[PRINCIPAL_HEADER];
   return typeof claim === 'string' && claim.length <= 200 && PrincipalName.safeParse(claim).success
@@ -94,6 +98,8 @@ export function createFlihubEvents(
 
   // Express does the matching, so the table reads paths exactly as the handlers do.
   const table = Router();
+  /** Set for the second pass over an address that cannot be decoded: its ids are unreadable. */
+  const undecodable = new WeakSet<Request>();
   const ordered = [...ROUTES].sort((a, b) =>
     specificity(a.path).localeCompare(specificity(b.path))
   );
@@ -101,8 +107,10 @@ export function createFlihubEvents(
     const method = route.method.toLowerCase() as 'get' | 'post' | 'put' | 'patch' | 'delete';
     table[method](route.path, (req, res, next) => {
       if (isVerbRoute(route)) {
-        if (!route.door) res.locals.call = record(route.verb, idsOf(route, req), req);
-        else if (!isLoopbackOrigin(req.headers.origin)) {
+        if (!route.door) {
+          const input = undecodable.has(req) ? {} : idsOf(route, req);
+          res.locals.call = record(route.verb, input, req);
+        } else if (!isLoopbackOrigin(req.headers.origin)) {
           // Refused before the door sees it: record what it asked for here.
           for (const message of [req.body].flat() as { method?: unknown; params?: unknown }[]) {
             if (typeof message?.method === 'string') record(message.method, message.params, req);
@@ -116,25 +124,47 @@ export function createFlihubEvents(
   const middleware: RequestHandler = (req, res, next) => {
     // A preflight is not a call, and an Express router would answer it itself, ahead of CORS.
     if (req.method === 'OPTIONS') return next();
-    // A path Express cannot decode matches nothing here; the real route answers it.
-    table(req, res, () => runAsCall(res.locals.call as CallContext | undefined, next));
+    const onward = () => runAsCall(res.locals.call as CallContext | undefined, next);
+    table(req, res, (error?: unknown) => {
+      if (!error) return onward();
+      // A `:param` that cannot be decoded stops the match before the row's handler. Match again with
+      // the `%`s blanked to find the row and record it with no ids. The real route then answers as before
+      // (the error is not passed on from here: that would skip the origin fence and CORS).
+      const url = req.url;
+      req.url = url.replaceAll('%', '_');
+      undecodable.add(req);
+      table(req, res, () => {
+        req.url = url;
+        onward();
+      });
+    });
   };
 
   return { record, middleware, flush: () => observer.flush() };
 }
 
+/** `/api/rpc` as Express matches it. */
+const DOOR_PATH = /^\/api\/rpc\/?$/i;
+/** The most of a foreign page's door call that is read, only to name the verb it is refused. */
+export const FOREIGN_DOOR_LIMIT = '16kb';
+
 /**
  * Everything in front of the routes, in order. The body is read first so a call's ids can be seen, and
  * the call is recorded before the origin fence or a bad body can refuse it; a body error is then raised
- * where it was before, after the fence and CORS.
+ * where it was before, after the fence and CORS. A foreign page's body is not parsed, except a small one
+ * on the door, where the verb is in the body.
  */
 export function installFrontDoor(app: Express, events: FlihubEvents): void {
   const json = express.json({ limit: '10mb' }); // FR-42: base64 clipboard images
+  const foreignDoor = express.json({ limit: FOREIGN_DOOR_LIMIT });
   app.use((req, res, next) => {
-    json(req, res, (error?: unknown) => {
+    const read = (error?: unknown) => {
       res.locals.bodyError = error;
       events.middleware(req, res, next);
-    });
+    };
+    if (isLoopbackOrigin(req.headers.origin)) return json(req, res, read);
+    if (DOOR_PATH.test(req.path)) return foreignDoor(req, res, read);
+    read();
   });
   app.use(refuseForeignOrigin);
   app.use(cors({ origin: (origin, cb) => cb(null, isLoopbackOrigin(origin)) }));

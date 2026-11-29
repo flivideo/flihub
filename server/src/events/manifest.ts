@@ -62,10 +62,13 @@ export function flihubManifest() {
     info: {
       title: 'FliHub',
       version: flihubVersion(),
+      // D7 wants proof for `human:*`. FliHub has no screen token yet, so every caller name is a claim.
+      'x-principal-proof': 'self-declared',
       description:
         'Every FliHub web route named as a verb, made from the route table. Only `x-door` verbs answer on ' +
         'POST /api/rpc; the rest are reached at `x-routes`. Inputs other than ids are not listed or checked. ' +
-        '`x-human-only` is declared and NOT yet enforced.',
+        '`x-human-only` is declared and NOT yet enforced. The caller name in `x-fli-principal`, `human:*` ' +
+        'included, is self-declared: nothing proves it (`x-principal-proof`).',
     },
     servers: [{ name: 'flihub', url: 'http://127.0.0.1:5101/api/rpc' }],
     methods,

@@ -3,7 +3,8 @@
   "info": {
     "title": "FliHub",
     "version": "1.0.0",
-    "description": "Every FliHub web route named as a verb, made from the route table. Only `x-door` verbs answer on POST /api/rpc; the rest are reached at `x-routes`. Inputs other than ids are not listed or checked. `x-human-only` is declared and NOT yet enforced."
+    "x-principal-proof": "self-declared",
+    "description": "Every FliHub web route named as a verb, made from the route table. Only `x-door` verbs answer on POST /api/rpc; the rest are reached at `x-routes`. Inputs other than ids are not listed or checked. `x-human-only` is declared and NOT yet enforced. The caller name in `x-fli-principal`, `human:*` included, is self-declared: nothing proves it (`x-principal-proof`)."
   },
   "servers": [
     {
@@ -729,7 +730,7 @@
           "required": false,
           "schema": {
             "type": "string",
-            "pattern": "^[a-z0-9]+(-[a-z0-9]+){0,20}$"
+            "pattern": "^(?=.{1,48}$)[a-z0-9]+(-[a-z0-9]+){0,5}$"
           },
           "x-log-safe": true
         }
@@ -890,7 +891,7 @@
           "required": false,
           "schema": {
             "type": "string",
-            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
           },
           "x-log-safe": true
         }
@@ -917,7 +918,7 @@
           "required": false,
           "schema": {
             "type": "string",
-            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
           },
           "x-log-safe": true
         }
@@ -961,7 +962,7 @@
           "required": false,
           "schema": {
             "type": "string",
-            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
           },
           "x-log-safe": true
         }
@@ -988,7 +989,7 @@
           "required": false,
           "schema": {
             "type": "string",
-            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
           },
           "x-log-safe": true
         }
