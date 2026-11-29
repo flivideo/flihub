@@ -7,6 +7,8 @@
  * job-not-found after a FliTools restart means "submit again" (a finished transcript comes back
  * at once from its cache).
  */
+import { forwardHeaders } from '../events/seam.js';
+
 export interface TranscriptHealth {
   suspect: boolean;
   reasons: string[];
@@ -80,7 +82,11 @@ export function createFlitoolsClient(
     try {
       res = await fetchImpl(`${baseUrl}${pathname}`, {
         method,
-        headers: { 'content-type': 'application/json', 'x-fli-principal': 'agent:flihub' },
+        headers: {
+          'content-type': 'application/json',
+          'x-fli-principal': 'agent:flihub',
+          ...forwardHeaders(),
+        },
         body: body === undefined ? undefined : JSON.stringify(body),
       });
     } catch (err) {

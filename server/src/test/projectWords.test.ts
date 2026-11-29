@@ -62,7 +62,7 @@ describe('/api/projects/:code/words', () => {
       ])
     ).toEqual([
       ['D06', 'agent:flicut'],
-      ['FliStudio', 'human:ui'],
+      ['FliStudio', 'agent:anonymous'],
     ]);
     // Never higher than the project: nothing is written beside it.
     await expect(fs.access(path.join(root, 'fli.words.json'))).rejects.toThrow();

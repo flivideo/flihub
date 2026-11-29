@@ -1,7 +1,6 @@
 import express from 'express';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
-import cors from 'cors';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -13,7 +12,9 @@ import { log } from './config/logger.js';
 import { createWatcher } from './watcher.js';
 import { checkTakeAspect, enqueueAspectCheck } from './utils/aspectCheck.js';
 import { checkTakeSoundHoles, enqueueSoundCheck } from './utils/soundHoles.js';
-import { isLoopbackOrigin, listenLoopback, refuseForeignOrigin } from './utils/loopback.js';
+import { isLoopbackOrigin, listenLoopback } from './utils/loopback.js';
+import { announce } from '@flivideo/core';
+import { createFlihubEvents, installFrontDoor } from './events/seam.js';
 import { expandPath } from './utils/pathUtils.js';
 import { createRoutes } from './routes/index.js';
 import { createAssetRoutes } from './routes/assets.js';
@@ -100,10 +101,9 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
   allowRequest: (req, cb) => cb(null, isLoopbackOrigin(req.headers.origin)),
 });
 
-// Middleware
-app.use(refuseForeignOrigin);
-app.use(cors({ origin: (origin, cb) => cb(null, isLoopbackOrigin(origin)) }));
-app.use(express.json({ limit: '10mb' })); // FR-42: Increased limit for base64 clipboard images
+// Middleware: every call is recorded first, then the loopback fence, CORS and the body (events/seam.ts)
+const events = createFlihubEvents();
+installFrontDoor(app, events);
 
 // In-memory store for pending files
 const pendingFiles: Map<string, FileInfo> = new Map();
@@ -393,6 +393,7 @@ app.use('/api/context', createContextRouter(contextController));
 app.use(
   '/api',
   createDoorRouter({
+    events,
     identity: { gitSha: gitSha(), startedAt: new Date().toISOString(), port: PORT },
     context: async () => {
       const state = await contextController.getState();
@@ -463,6 +464,8 @@ listenLoopback(httpServer, PORT, () => {
     watchDirectory: currentConfig.watchDirectory,
     projectDirectory: currentConfig.projectDirectory,
   });
+  // Tool Trail learns where the manifest is; fire and forget, repeated while FliHub lives
+  void announce({ id: 'flihub', name: 'FliHub' }, `http://127.0.0.1:${PORT}/api/openrpc.json`);
 });
 
 // Graceful shutdown handler
@@ -482,7 +485,7 @@ function gracefulShutdown(signal: string) {
 
   httpServer.close(() => {
     console.log('Server closed');
-    process.exit(0);
+    void events.flush().finally(() => process.exit(0));
   });
 
   // Force exit after 3 seconds if something hangs

@@ -17,8 +17,6 @@ import path from 'path';
 import fs from 'fs-extra';
 import type { Server as SocketServer } from 'socket.io';
 import {
-  PRINCIPAL_HEADER,
-  PrincipalName,
   WORDS_FILE,
   WordInput,
   WordRef,
@@ -28,6 +26,7 @@ import {
   type ChangeWordsResult,
 } from '@flivideo/core';
 import { expandPath, queryString } from '../utils/pathUtils.js';
+import { decidePrincipal } from '../events/seam.js';
 import {
   readProjectState,
   writeProjectState,
@@ -263,7 +262,8 @@ export function createStateRoutes(
    * POST   /api/projects/:code/words { entry }      → { success, file, words }  (entry: fli-core WordInput)
    * DELETE /api/projects/:code/words { entry }      → { success, file, words }  (entry: fli-core WordRef)
    *
-   * Who: the x-fli-principal header when it names a principal, else human:ui.
+   * Who: the x-fli-principal header when it names a principal, else agent:anonymous (the screen
+   * sends human:ui).
    */
   router.get('/projects/:code/words', async (req: Request, res: Response) => {
     const code = queryString(req.params.code);
@@ -291,7 +291,7 @@ export function createStateRoutes(
       return res.status(400).json({ success: false, error: 'Missing or invalid entry' });
     }
     await changeWords(req, res, (projectDir) =>
-      rememberWord('project', { projectDir }, entry.data, principalOf(req))
+      rememberWord('project', { projectDir }, entry.data, decidePrincipal(req.headers))
     );
   });
 
@@ -435,11 +435,6 @@ export function createStateRoutes(
   });
 
   return router;
-}
-
-function principalOf(req: Request): string {
-  const named = PrincipalName.safeParse(req.get(PRINCIPAL_HEADER));
-  return named.success ? named.data : 'human:ui';
 }
 
 function errorText(error: unknown): string {

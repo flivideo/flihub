@@ -9,6 +9,7 @@
 import os from 'os';
 import path from 'path';
 import fs from 'fs-extra';
+import { forwardHeaders } from '../events/seam.js';
 
 export type BrollRefusal =
   | 'file-not-found'
@@ -122,6 +123,7 @@ export async function registerBroll(
         'content-type': 'application/json',
         authorization: `Bearer ${control.token}`,
         'x-fli-principal': 'agent:flihub',
+        ...forwardHeaders(),
       },
       body: JSON.stringify(body),
     });

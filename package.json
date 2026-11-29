@@ -18,6 +18,8 @@
     "app:logs": "bash scripts/app.sh logs",
     "build": "npm run build -w server && npm run build -w client",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
+    "api": "npm run api -w server",
+    "api:check": "npm run api:check -w server",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",

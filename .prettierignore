@@ -4,3 +4,5 @@ node_modules
 coverage
 .worktrees
 package-lock.json
+# Generated from the route table (npm run api)
+api/openrpc.json

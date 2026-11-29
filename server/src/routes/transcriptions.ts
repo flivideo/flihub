@@ -24,6 +24,7 @@ import {
   type FlitoolsJobView,
   type RunOptions,
 } from '../utils/flitoolsClient.js';
+import { currentCall, runAsCall, type CallContext } from '../events/seam.js';
 import { transcriptionLanguageFor } from '../utils/transcriptionLanguage.js';
 import {
   currentPathOf,
@@ -185,10 +186,17 @@ export function createTranscriptionRoutes(
     return 'none';
   }
 
+  // The call that queued each job: its FliTools calls carry that call's trace, not whichever
+  // request happened to start the queue moving.
+  const queuedBy = new WeakMap<TranscriptionJob, CallContext | undefined>();
+
   // Process next job in queue
   function processNextJob(): void {
     if (activeJob || queue.length === 0) return;
+    runAsCall(queuedBy.get(queue[0]!), startNextJob);
+  }
 
+  function startNextJob(): void {
     activeJob = queue.shift()!;
     activeJob.status = 'transcribing';
     activeJob.startedAt = new Date().toISOString();
@@ -483,6 +491,7 @@ export function createTranscriptionRoutes(
       ...(opts.force ? { force: true } : {}),
     };
 
+    queuedBy.set(job, currentCall());
     queue.push(job);
     console.log(`Queued transcription: ${videoFilename} (position ${queue.length})`);
 

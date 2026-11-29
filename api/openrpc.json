@@ -1,0 +1,3098 @@
+{
+  "openrpc": "1.3.2",
+  "info": {
+    "title": "FliHub",
+    "version": "1.0.0",
+    "description": "Every FliHub web route named as a verb, made from the route table. Only `x-door` verbs answer on POST /api/rpc; the rest are reached at `x-routes`. Inputs other than ids are not listed or checked. `x-human-only` is declared and NOT yet enforced."
+  },
+  "servers": [
+    {
+      "name": "flihub",
+      "url": "http://127.0.0.1:5101/api/rpc"
+    }
+  ],
+  "methods": [
+    {
+      "name": "asset.assign",
+      "summary": "Assign an image to a recording.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/assets/assign"
+      ]
+    },
+    {
+      "name": "asset.delete",
+      "summary": "Delete an image.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/assets/images/:filename"
+      ]
+    },
+    {
+      "name": "asset.incoming.delete",
+      "summary": "Delete a waiting image.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/assets/incoming/:encodedPath"
+      ]
+    },
+    {
+      "name": "asset.incoming.list",
+      "summary": "Images waiting to be assigned.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/assets/incoming"
+      ]
+    },
+    {
+      "name": "asset.incoming.paste",
+      "summary": "Paste an image into the waiting list.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/assets/clipboard/incoming"
+      ]
+    },
+    {
+      "name": "asset.list",
+      "summary": "The project’s images.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/assets/images",
+        "GET /api/query/projects/:code/images"
+      ]
+    },
+    {
+      "name": "asset.order.next",
+      "summary": "The next image number.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/assets/next-image-order"
+      ]
+    },
+    {
+      "name": "asset.paste",
+      "summary": "Paste an image and assign it.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/assets/clipboard/assign"
+      ]
+    },
+    {
+      "name": "asset.prompt.delete",
+      "summary": "Delete an image prompt.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/assets/prompt/:filename"
+      ]
+    },
+    {
+      "name": "asset.prompt.get",
+      "summary": "An image’s prompt.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/assets/prompt/:filename"
+      ]
+    },
+    {
+      "name": "asset.prompt.save",
+      "summary": "Save an image prompt.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/assets/prompt"
+      ]
+    },
+    {
+      "name": "brand.list",
+      "summary": "The brands and which one is active.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/brands"
+      ]
+    },
+    {
+      "name": "brand.switch",
+      "summary": "Switch the active brand.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "brand",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,40}$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/brands/switch"
+      ]
+    },
+    {
+      "name": "broll.discard",
+      "summary": "Discard a B-roll file.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/broll/:filename"
+      ]
+    },
+    {
+      "name": "broll.list",
+      "summary": "The project’s B-roll files.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/broll"
+      ]
+    },
+    {
+      "name": "broll.send",
+      "summary": "Send an incoming take to FliStudio’s B-roll.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "external-side-effect",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/broll-register"
+      ]
+    },
+    {
+      "name": "chapter.list",
+      "summary": "A project’s chapters.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/query/projects/:code/chapters"
+      ]
+    },
+    {
+      "name": "chapter.override.delete",
+      "summary": "Remove a chapter override.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/projects/:code/chapters/override/:chapter/:name"
+      ]
+    },
+    {
+      "name": "chapter.override.list",
+      "summary": "Chapter timestamp overrides.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/projects/:code/chapters/overrides"
+      ]
+    },
+    {
+      "name": "chapter.override.set",
+      "summary": "Override a chapter timestamp.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/:code/chapters/override"
+      ]
+    },
+    {
+      "name": "chapter.previews.config.get",
+      "summary": "Retired setting.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/chapters/config"
+      ]
+    },
+    {
+      "name": "chapter.previews.config.set",
+      "summary": "Retired: answers 410 Gone.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "PUT /api/chapters/config"
+      ]
+    },
+    {
+      "name": "chapter.previews.generate",
+      "summary": "Retired: answers 410 Gone.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/manage/regen-chapters",
+        "POST /api/manage/regen-all",
+        "POST /api/chapters/generate"
+      ]
+    },
+    {
+      "name": "chapter.previews.status",
+      "summary": "Chapter preview videos already made.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/chapters/status"
+      ]
+    },
+    {
+      "name": "chapter.relabel",
+      "summary": "Change a chapter’s label.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/recordings/rename-chapter"
+      ]
+    },
+    {
+      "name": "chapter.rename",
+      "summary": "Renumber a chapter and its files.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/manage/rename-chapter"
+      ]
+    },
+    {
+      "name": "chapter.renumber",
+      "summary": "Close the gaps in a chapter’s sequence.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/manage/renumber-chapter"
+      ]
+    },
+    {
+      "name": "chapter.split",
+      "summary": "Split a chapter in two.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/manage/split-chapter"
+      ]
+    },
+    {
+      "name": "chapter.swap",
+      "summary": "Swap two chapters.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/manage/swap-chapters"
+      ]
+    },
+    {
+      "name": "chapter.timestamps.get",
+      "summary": "Chapter timestamps.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/projects/:code/chapters"
+      ]
+    },
+    {
+      "name": "chapter.timestamps.verify",
+      "summary": "Check chapter timestamps.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/:code/chapters/verify"
+      ]
+    },
+    {
+      "name": "chapter.title.set",
+      "summary": "Set a chapter’s title.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "PUT /api/projects/:code/chapters/:chapter/title"
+      ]
+    },
+    {
+      "name": "config.get",
+      "summary": "FliHub’s settings.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/config",
+        "GET /api/query/config"
+      ]
+    },
+    {
+      "name": "config.set",
+      "summary": "Change FliHub’s settings.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/config"
+      ]
+    },
+    {
+      "name": "context.get",
+      "summary": "The open brand, project and video.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/context"
+      ]
+    },
+    {
+      "name": "context.set",
+      "summary": "Point FliHub at a brand, project and video.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "brand",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,40}$"
+          },
+          "x-log-safe": true
+        },
+        {
+          "name": "project",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        },
+        {
+          "name": "video",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+){0,20}$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/context"
+      ]
+    },
+    {
+      "name": "edit.folder.create",
+      "summary": "Make one edit folder.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/edit/create-folder",
+        "POST /api/edit/create-folders"
+      ]
+    },
+    {
+      "name": "edit.prep",
+      "summary": "The recordings folder’s path.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/manage/recordings-folder-path",
+        "GET /api/edit/prep"
+      ]
+    },
+    {
+      "name": "inbox.get",
+      "summary": "One inbox file.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/query/projects/:code/inbox/:subfolder/:filename"
+      ]
+    },
+    {
+      "name": "inbox.list",
+      "summary": "A project’s inbox.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/query/projects/:code/inbox"
+      ]
+    },
+    {
+      "name": "inbox.write",
+      "summary": "Write a file into a project’s inbox.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/:code/inbox/write"
+      ]
+    },
+    {
+      "name": "miccheck.abandon",
+      "summary": "Abandon the running microphone check.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/miccheck/session/abandon"
+      ]
+    },
+    {
+      "name": "miccheck.event",
+      "summary": "Note an event in a microphone check.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/miccheck/session/:id/event"
+      ]
+    },
+    {
+      "name": "miccheck.finish",
+      "summary": "Finish a microphone check.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/miccheck/session/:id/finish"
+      ]
+    },
+    {
+      "name": "miccheck.live",
+      "summary": "The running microphone check.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/query/miccheck/live"
+      ]
+    },
+    {
+      "name": "miccheck.room-reference",
+      "summary": "Set the room noise reference.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/miccheck/session/:id/room-reference"
+      ]
+    },
+    {
+      "name": "miccheck.sessions.get",
+      "summary": "One microphone check report.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,80}$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/query/miccheck/sessions/:id"
+      ]
+    },
+    {
+      "name": "miccheck.sessions.list",
+      "summary": "Finished microphone checks.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/query/miccheck/sessions"
+      ]
+    },
+    {
+      "name": "miccheck.start",
+      "summary": "Start a microphone check.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/miccheck/session/start"
+      ]
+    },
+    {
+      "name": "poem.brand.get",
+      "summary": "The brand’s publishing config.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/poem-wui/brand-config"
+      ]
+    },
+    {
+      "name": "poem.brand.set",
+      "summary": "Save the brand’s publishing config.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/poem-wui/brand-config"
+      ]
+    },
+    {
+      "name": "poem.chapters.get",
+      "summary": "Chapters for publishing.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/poem-wui/chapter-data"
+      ]
+    },
+    {
+      "name": "poem.resume",
+      "summary": "Load the saved workflow back into POEM.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "external-side-effect",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/poem-wui/resume"
+      ]
+    },
+    {
+      "name": "poem.send",
+      "summary": "Send the transcript to POEM.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "external-side-effect",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/poem-wui/send"
+      ]
+    },
+    {
+      "name": "poem.status",
+      "summary": "Whether the project can be sent on.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/poem-wui/status"
+      ]
+    },
+    {
+      "name": "poem.ylo.send",
+      "summary": "Send the transcript to YouTube Launch Optimizer.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "external-side-effect",
+      "x-human-only": true,
+      "x-permission": "human",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/poem-wui/send-ylo"
+      ]
+    },
+    {
+      "name": "project.create",
+      "summary": "Create a project.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects"
+      ]
+    },
+    {
+      "name": "project.delete",
+      "summary": "Delete a project for good.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": true,
+      "x-permission": "human",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/projects/:code"
+      ]
+    },
+    {
+      "name": "project.dictionary.set",
+      "summary": "Set a project’s dictionary.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "PATCH /api/projects/:code/state/dictionary"
+      ]
+    },
+    {
+      "name": "project.disk",
+      "summary": "A project’s disk use.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/projects/:code/disk"
+      ]
+    },
+    {
+      "name": "project.disk.scan",
+      "summary": "Measure every project’s disk use.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/disk/scan-all"
+      ]
+    },
+    {
+      "name": "project.export",
+      "summary": "A project’s data in one answer.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/query/projects/:code/export"
+      ]
+    },
+    {
+      "name": "project.final.get",
+      "summary": "The project’s final video.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/projects/:code/final"
+      ]
+    },
+    {
+      "name": "project.get",
+      "summary": "One project.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/query/projects/:code"
+      ]
+    },
+    {
+      "name": "project.list",
+      "summary": "The projects.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/query/projects"
+      ]
+    },
+    {
+      "name": "project.next-code",
+      "summary": "The next free project code.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/projects/next-code"
+      ]
+    },
+    {
+      "name": "project.priority.set",
+      "summary": "Pin or unpin a project.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "PUT /api/projects/:code/priority"
+      ]
+    },
+    {
+      "name": "project.resolve",
+      "summary": "Find a project from a code or name.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/query/projects/resolve"
+      ]
+    },
+    {
+      "name": "project.ships.set",
+      "summary": "Set how a project ships.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "PUT /api/projects/:code/ships"
+      ]
+    },
+    {
+      "name": "project.stage.set",
+      "summary": "Set a project’s stage.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "PUT /api/projects/:code/stage"
+      ]
+    },
+    {
+      "name": "project.state.get",
+      "summary": "A project’s notes and state.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/projects/:code/state"
+      ]
+    },
+    {
+      "name": "project.state.set",
+      "summary": "Save a project’s state.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/:code/state"
+      ]
+    },
+    {
+      "name": "project.stats",
+      "summary": "Statistics for every project.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/projects/stats"
+      ]
+    },
+    {
+      "name": "project.subfolder.delete",
+      "summary": "Delete a project subfolder.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": true,
+      "x-permission": "human",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/manage/delete-subfolder"
+      ]
+    },
+    {
+      "name": "project.title.set",
+      "summary": "Set a project’s title.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "PUT /api/projects/:code/title"
+      ]
+    },
+    {
+      "name": "project.transcript.sync",
+      "summary": "Recordings against transcripts.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/projects/:code/transcript-sync"
+      ]
+    },
+    {
+      "name": "recording.aspect.dismiss",
+      "summary": "Dismiss an aspect warning.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/recordings/aspect-dismiss"
+      ]
+    },
+    {
+      "name": "recording.batch.undo",
+      "summary": "Undo the last batch rename.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/manage/undo-rename"
+      ]
+    },
+    {
+      "name": "recording.list",
+      "summary": "The open project’s recordings.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/recordings",
+        "GET /api/query/projects/:code/recordings"
+      ]
+    },
+    {
+      "name": "recording.park",
+      "summary": "Park recordings.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/recordings/park"
+      ]
+    },
+    {
+      "name": "recording.rename-batch",
+      "summary": "Rename several recordings.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/manage/bulk-rename"
+      ]
+    },
+    {
+      "name": "recording.restore",
+      "summary": "Bring safe recordings back.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/recordings/restore"
+      ]
+    },
+    {
+      "name": "recording.safe",
+      "summary": "Mark recordings safe.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/recordings/safe"
+      ]
+    },
+    {
+      "name": "recording.trash",
+      "summary": "Move recordings to the trash.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/recordings/trash"
+      ]
+    },
+    {
+      "name": "recording.unpark",
+      "summary": "Unpark recordings.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/recordings/unpark"
+      ]
+    },
+    {
+      "name": "segment.apply",
+      "summary": "Replace, insert, reorder or delete segments.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/segments/op"
+      ]
+    },
+    {
+      "name": "segment.history",
+      "summary": "The segment change journal.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/segments/journal"
+      ]
+    },
+    {
+      "name": "segment.mark",
+      "summary": "Mark a take as a placeholder.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/segments/placeholder"
+      ]
+    },
+    {
+      "name": "segment.preview",
+      "summary": "Show what a segment change would do.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/segments/preview"
+      ]
+    },
+    {
+      "name": "segment.undo",
+      "summary": "Undo a segment change.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/segments/undo"
+      ]
+    },
+    {
+      "name": "set.activate",
+      "summary": "Make a recording set the active one.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/sets/active"
+      ]
+    },
+    {
+      "name": "set.create",
+      "summary": "Create a recording set.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/sets"
+      ]
+    },
+    {
+      "name": "set.list",
+      "summary": "The recording sets.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/sets"
+      ]
+    },
+    {
+      "name": "storage.activity",
+      "summary": "A project’s storage log.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/projects/:code/storage-activity"
+      ]
+    },
+    {
+      "name": "storage.archive",
+      "summary": "Archive a project and remove the local copy.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": true,
+      "x-permission": "human",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/:code/archive"
+      ]
+    },
+    {
+      "name": "storage.archive-held",
+      "summary": "Archive a held project.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": true,
+      "x-permission": "human",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/:code/held-archive"
+      ]
+    },
+    {
+      "name": "storage.batch.delete-local",
+      "summary": "Old flow: delete several local copies.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/batch-delete-local"
+      ]
+    },
+    {
+      "name": "storage.batch.offload",
+      "summary": "Old flow: hold several projects.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/batch-offload"
+      ]
+    },
+    {
+      "name": "storage.hold",
+      "summary": "Hold a project’s heavy files (today: the old route, copy only).",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/:code/hold"
+      ]
+    },
+    {
+      "name": "storage.hold.restore",
+      "summary": "Old flow: restore a held copy.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/:code/hold/restore"
+      ]
+    },
+    {
+      "name": "storage.hold.verify",
+      "summary": "Old flow: check a held copy.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/:code/hold/verify"
+      ]
+    },
+    {
+      "name": "storage.holding.delete",
+      "summary": "Old flow: delete the held copy.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/projects/:code/holding"
+      ]
+    },
+    {
+      "name": "storage.local.delete",
+      "summary": "Old flow: delete the local copy.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/projects/:code/local"
+      ]
+    },
+    {
+      "name": "storage.restore",
+      "summary": "Bring held files back.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/:code/restore-held"
+      ]
+    },
+    {
+      "name": "storage.status",
+      "summary": "Whether the holding drive is there.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/projects/ssd-status",
+        "GET /api/projects/:code/hold/status",
+        "GET /api/projects/archive-inventory"
+      ]
+    },
+    {
+      "name": "storage.tree",
+      "summary": "Where a project’s files are.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/projects/:code/storage-tree"
+      ]
+    },
+    {
+      "name": "storage.unarchive",
+      "summary": "Bring an archived project back.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/:code/unarchive"
+      ]
+    },
+    {
+      "name": "system.describe",
+      "summary": "FliHub describes itself (describe/1).",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": true,
+      "x-routes": [
+        "GET /api/describe"
+      ]
+    },
+    {
+      "name": "system.file.open",
+      "summary": "Open a project file on this Mac.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "external-side-effect",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/system/open-file",
+        "POST /api/system/open-file-by-path"
+      ]
+    },
+    {
+      "name": "system.folder.open",
+      "summary": "Open a folder on this Mac.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "external-side-effect",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/system/open-folder"
+      ]
+    },
+    {
+      "name": "system.health",
+      "summary": "Whether the server answers.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/system/health"
+      ]
+    },
+    {
+      "name": "system.manifest",
+      "summary": "FliHub’s manifest of verbs.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/openrpc.json"
+      ]
+    },
+    {
+      "name": "system.path.exists",
+      "summary": "Whether a path exists.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/system/path-exists"
+      ]
+    },
+    {
+      "name": "system.status",
+      "summary": "The platform FliHub runs on.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": true,
+      "x-routes": [
+        "GET /api/system/environment",
+        "GET /api/system/watchers"
+      ]
+    },
+    {
+      "name": "take.discard",
+      "summary": "Move an incoming take to the trash.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/trash"
+      ]
+    },
+    {
+      "name": "take.forget",
+      "summary": "Drop a take from the Incoming list.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/files/:encodedPath"
+      ]
+    },
+    {
+      "name": "take.list",
+      "summary": "The takes waiting in Incoming.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/files"
+      ]
+    },
+    {
+      "name": "take.promote",
+      "summary": "File a take into the project under a name.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/rename"
+      ]
+    },
+    {
+      "name": "take.renames.list",
+      "summary": "Recent renames that can be undone.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/recordings/recent-renames"
+      ]
+    },
+    {
+      "name": "take.renames.undo",
+      "summary": "Undo one recent rename.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/recordings/undo-rename"
+      ]
+    },
+    {
+      "name": "take.suggest",
+      "summary": "The suggested name for the next take.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/suggested-naming"
+      ]
+    },
+    {
+      "name": "thumb.delete",
+      "summary": "Delete a thumbnail.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/thumbs/:filename"
+      ]
+    },
+    {
+      "name": "thumb.import",
+      "summary": "Import thumbnails from a zip.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/thumbs/import"
+      ]
+    },
+    {
+      "name": "thumb.list",
+      "summary": "The project’s thumbnails.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/thumbs"
+      ]
+    },
+    {
+      "name": "thumb.reorder",
+      "summary": "Reorder thumbnails.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/thumbs/reorder"
+      ]
+    },
+    {
+      "name": "thumb.zip.contents",
+      "summary": "What a thumbnail zip holds.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/thumbs/zip/:filename/contents"
+      ]
+    },
+    {
+      "name": "thumb.zip.delete",
+      "summary": "Delete a thumbnail zip.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/thumbs/zip/:filename"
+      ]
+    },
+    {
+      "name": "thumb.zip.list",
+      "summary": "Thumbnail zips in the download folder.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/thumbs/zips"
+      ]
+    },
+    {
+      "name": "transcript.chapter.combine",
+      "summary": "Combine a chapter’s transcripts.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/transcriptions/combine-chapter"
+      ]
+    },
+    {
+      "name": "transcript.chapter.status",
+      "summary": "A chapter’s transcript status.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/transcriptions/chapter-status/:chapter"
+      ]
+    },
+    {
+      "name": "transcript.combined",
+      "summary": "The project’s combined transcript.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/transcriptions/combined",
+        "GET /api/query/projects/:code/transcript/text"
+      ]
+    },
+    {
+      "name": "transcript.delete",
+      "summary": "Delete one transcript.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "project",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/transcriptions/transcript/:filename"
+      ]
+    },
+    {
+      "name": "transcript.delete-many",
+      "summary": "Delete transcripts.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": true,
+      "x-permission": "human",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/manage/delete-transcripts"
+      ]
+    },
+    {
+      "name": "transcript.get",
+      "summary": "One transcript.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/transcriptions/transcript/:filename",
+        "GET /api/query/projects/:code/transcripts/:recording"
+      ]
+    },
+    {
+      "name": "transcript.jobs",
+      "summary": "The transcription queue.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/transcriptions"
+      ]
+    },
+    {
+      "name": "transcript.list",
+      "summary": "A project’s transcripts.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/query/projects/:code/transcripts"
+      ]
+    },
+    {
+      "name": "transcript.pending",
+      "summary": "How many recordings have no transcript.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/transcriptions/pending-count"
+      ]
+    },
+    {
+      "name": "transcript.queue",
+      "summary": "Queue a recording for transcription.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/transcriptions/queue"
+      ]
+    },
+    {
+      "name": "transcript.queue-all",
+      "summary": "Transcribe recordings again.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/manage/regen-transcripts",
+        "POST /api/transcriptions/queue-all"
+      ]
+    },
+    {
+      "name": "transcript.srt",
+      "summary": "A recording’s captions.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/query/projects/:code/transcripts/:recording/srt",
+        "GET /api/query/projects/:code/transcripts/chapters/:chapterName/srt"
+      ]
+    },
+    {
+      "name": "transcript.status",
+      "summary": "One recording’s transcription status.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/transcriptions/status/:filename"
+      ]
+    },
+    {
+      "name": "trash.empty",
+      "summary": "Empty a project’s trash for good.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": true,
+      "x-permission": "human",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/projects/:code/trash"
+      ]
+    },
+    {
+      "name": "trash.list",
+      "summary": "A project’s trash.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/projects/:code/trash"
+      ]
+    },
+    {
+      "name": "words.add",
+      "summary": "Add to a project’s word list.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "POST /api/projects/:code/words"
+      ]
+    },
+    {
+      "name": "words.list",
+      "summary": "A project’s word list.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "GET /api/projects/:code/words"
+      ]
+    },
+    {
+      "name": "words.remove",
+      "summary": "Remove from a project’s word list.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
+          },
+          "x-log-safe": true
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {}
+      },
+      "x-side-effects": "destructive",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-door": false,
+      "x-routes": [
+        "DELETE /api/projects/:code/words"
+      ]
+    }
+  ],
+  "x-failure-codes": {
+    "forbidden": -32001,
+    "missing": -32013,
+    "no-brand-root": -32014,
+    "not-a-project": -32029,
+    "project-ambiguous": -32037,
+    "project-not-found": -32038,
+    "registry-unreadable": -32040,
+    "unauthorized": -32042,
+    "unknown-brand": -32043,
+    "video-invalid": -32045,
+    "video-not-found": -32046,
+    "app-busy": -32049,
+    "invalid-input": -32602,
+    "unknown-capability": -32601,
+    "internal": -32603
+  }
+}
