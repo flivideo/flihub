@@ -910,7 +910,7 @@
         "gaps": 0,
         "mirrored": 5,
         "not_read": 1,
-        "not_schema_bearing": 1
+        "not_schema_bearing": 2
       },
       "server/src/utils/formatters.ts": {
         "declared": 1,
@@ -1126,11 +1126,11 @@
     "gaps": 3,
     "mirrored": 406,
     "not_read": 60,
-    "not_schema_bearing": 45,
+    "not_schema_bearing": 46,
     "not_schema_bearing_by_family": {
       "function": 5,
       "function type": 4,
-      "literal constant": 36
+      "literal constant": 37
     }
   },
   "closed_sets": [
@@ -3422,7 +3422,7 @@
     {
       "anchor": {
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 20
+        "line": 29
       },
       "authority": "literal union type of `status` - a single declaring symbol",
       "grade": "declared",
@@ -3431,28 +3431,28 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 20
+            "line": 29
           },
           "value": "queued"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 20
+            "line": 29
           },
           "value": "running"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 20
+            "line": 29
           },
           "value": "done"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 20
+            "line": 29
           },
           "value": "failed"
         }
@@ -3461,7 +3461,7 @@
     {
       "anchor": {
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 26
+        "line": 35
       },
       "authority": "literal union type of `status` - a single declaring symbol",
       "grade": "declared",
@@ -3470,35 +3470,35 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 26
+            "line": 35
           },
           "value": "queued"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 26
+            "line": 35
           },
           "value": "running"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 26
+            "line": 35
           },
           "value": "done"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 26
+            "line": 35
           },
           "value": "failed"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 26
+            "line": 35
           },
           "value": "none"
         }
@@ -3507,7 +3507,7 @@
     {
       "anchor": {
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 37
+        "line": 46
       },
       "authority": "literal union type of `reused` - a single declaring symbol",
       "grade": "declared",
@@ -3516,14 +3516,14 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 37
+            "line": 46
           },
           "value": "cache"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 37
+            "line": 46
           },
           "value": "beside"
         }
@@ -3532,7 +3532,7 @@
     {
       "anchor": {
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 44
+        "line": 53
       },
       "authority": "literal union type alias `FlitoolsFailure` - a single declaring symbol",
       "grade": "declared",
@@ -3541,35 +3541,35 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 44
+            "line": 53
           },
           "value": "unavailable"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 44
+            "line": 53
           },
           "value": "refused"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 44
+            "line": 53
           },
           "value": "job-not-found"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 44
+            "line": 53
           },
           "value": "failed"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 44
+            "line": 53
           },
           "value": "not-saved"
         }
@@ -5915,7 +5915,7 @@
       "target": "server/src/utils/segmentOps.op.mode (membership)"
     }
   ],
-  "generated": "2026-11-29T03:12:08+00:00",
+  "generated": "2026-11-29T08:07:23+00:00",
   "ignored_derived": [
     {
       "anchor": {
@@ -15007,7 +15007,7 @@
           "default": null,
           "doc": "The call recorder: each verb asked for on /api/rpc is recorded here, the door's seam.",
           "name": "events",
-          "type": "Pick<FlihubEvents, 'record'> \u2192 server/src/events/seam.FlihubEvents"
+          "type": "Pick<FlihubEvents, 'record' | 'failed'> \u2192 server/src/events/seam.FlihubEvents"
         },
         {
           "anchor": {
@@ -15175,9 +15175,9 @@
     },
     {
       "anchor": {
-        "end_line": 41,
+        "end_line": 47,
         "file": "server/src/events/seam.ts",
-        "line": 38
+        "line": 44
       },
       "bases": [],
       "doc": null,
@@ -15186,7 +15186,7 @@
         {
           "anchor": {
             "file": "server/src/events/seam.ts",
-            "line": 39
+            "line": 45
           },
           "default": null,
           "name": "principal",
@@ -15195,7 +15195,7 @@
         {
           "anchor": {
             "file": "server/src/events/seam.ts",
-            "line": 40
+            "line": 46
           },
           "default": null,
           "name": "ids",
@@ -15208,9 +15208,9 @@
     },
     {
       "anchor": {
-        "end_line": 82,
+        "end_line": 92,
         "file": "server/src/events/seam.ts",
-        "line": 76
+        "line": 82
       },
       "bases": [],
       "doc": null,
@@ -15219,7 +15219,7 @@
         {
           "anchor": {
             "file": "server/src/events/seam.ts",
-            "line": 78
+            "line": 84
           },
           "default": null,
           "doc": "Record one call. Returns who made it and its ids.",
@@ -15229,7 +15229,27 @@
         {
           "anchor": {
             "file": "server/src/events/seam.ts",
-            "line": 80
+            "line": 86
+          },
+          "default": null,
+          "doc": "Record a call that is refused before it reaches its handler: never counted as a read.",
+          "name": "refused",
+          "type": "(verb: string, input: unknown, req: Request): CallContext"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/seam.ts",
+            "line": 88
+          },
+          "default": null,
+          "doc": "A recorded call was then refused or threw: it is sent as a change, on its own.",
+          "name": "failed",
+          "type": "(call: CallContext): void"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/seam.ts",
+            "line": 90
           },
           "default": null,
           "doc": "Records the call a request is, then runs the rest of the request under it.",
@@ -15239,7 +15259,7 @@
         {
           "anchor": {
             "file": "server/src/events/seam.ts",
-            "line": 81
+            "line": 91
           },
           "default": null,
           "name": "flush",
@@ -16924,9 +16944,9 @@
     },
     {
       "anchor": {
-        "end_line": 16,
+        "end_line": 25,
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 12
+        "line": 21
       },
       "bases": [],
       "doc": null,
@@ -16935,7 +16955,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 13
+            "line": 22
           },
           "default": null,
           "name": "suspect",
@@ -16944,7 +16964,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 14
+            "line": 23
           },
           "default": null,
           "name": "reasons",
@@ -16953,7 +16973,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 15
+            "line": 24
           },
           "default": null,
           "name": "retried",
@@ -16966,9 +16986,9 @@
     },
     {
       "anchor": {
-        "end_line": 42,
+        "end_line": 51,
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 18
+        "line": 27
       },
       "bases": [],
       "doc": null,
@@ -16977,7 +16997,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 19
+            "line": 28
           },
           "default": null,
           "name": "id",
@@ -16986,7 +17006,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 20
+            "line": 29
           },
           "default": null,
           "name": "status",
@@ -16995,7 +17015,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 21
+            "line": 30
           },
           "default": null,
           "name": "pct",
@@ -17004,7 +17024,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 22
+            "line": 31
           },
           "default": null,
           "name": "phase",
@@ -17013,7 +17033,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 23
+            "line": 32
           },
           "default": null,
           "name": "health",
@@ -17022,7 +17042,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 24
+            "line": 33
           },
           "default": null,
           "name": "error",
@@ -17031,7 +17051,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 26
+            "line": 35
           },
           "default": null,
           "doc": "On a fast job: FliTools' background edit-grade pass 2 for the same content.",
@@ -17041,7 +17061,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 28
+            "line": 37
           },
           "default": null,
           "doc": "On an edit job: why it did not replace the transcript (\"the recording changed or is gone\u2026\").",
@@ -17051,7 +17071,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 29
+            "line": 38
           },
           "default": null,
           "name": "upgraded",
@@ -17060,7 +17080,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 30
+            "line": 39
           },
           "default": null,
           "name": "result",
@@ -17074,7 +17094,7 @@
     {
       "anchor": {
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 26
+        "line": 35
       },
       "bases": [],
       "doc": null,
@@ -17082,7 +17102,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 26
+            "line": 35
           },
           "default": null,
           "name": "jobId",
@@ -17091,7 +17111,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 26
+            "line": 35
           },
           "default": null,
           "name": "status",
@@ -17100,7 +17120,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 26
+            "line": 35
           },
           "default": null,
           "name": "provider",
@@ -17109,7 +17129,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 26
+            "line": 35
           },
           "default": null,
           "name": "why",
@@ -17122,9 +17142,9 @@
     },
     {
       "anchor": {
-        "end_line": 41,
+        "end_line": 50,
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 30
+        "line": 39
       },
       "bases": [],
       "doc": null,
@@ -17132,7 +17152,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 31
+            "line": 40
           },
           "default": null,
           "name": "transcript",
@@ -17141,7 +17161,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 37
+            "line": 46
           },
           "default": null,
           "name": "reused",
@@ -17150,7 +17170,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 38
+            "line": 47
           },
           "default": null,
           "name": "files",
@@ -17159,7 +17179,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 39
+            "line": 48
           },
           "default": null,
           "name": "saveError",
@@ -17168,7 +17188,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 40
+            "line": 49
           },
           "default": null,
           "name": "trashed",
@@ -17181,9 +17201,9 @@
     },
     {
       "anchor": {
-        "end_line": 36,
+        "end_line": 45,
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 31
+        "line": 40
       },
       "bases": [],
       "doc": null,
@@ -17191,7 +17211,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 32
+            "line": 41
           },
           "default": null,
           "name": "engine",
@@ -17200,7 +17220,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 33
+            "line": 42
           },
           "default": null,
           "name": "health",
@@ -17209,7 +17229,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 34
+            "line": 43
           },
           "default": null,
           "name": "source",
@@ -17218,7 +17238,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 35
+            "line": 44
           },
           "default": null,
           "name": "verbatim",
@@ -17232,7 +17252,7 @@
     {
       "anchor": {
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 32
+        "line": 41
       },
       "bases": [],
       "doc": null,
@@ -17240,7 +17260,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 32
+            "line": 41
           },
           "default": null,
           "name": "name",
@@ -17249,7 +17269,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 32
+            "line": 41
           },
           "default": null,
           "name": "model",
@@ -17263,7 +17283,7 @@
     {
       "anchor": {
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 34
+        "line": 43
       },
       "bases": [],
       "doc": null,
@@ -17271,7 +17291,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 34
+            "line": 43
           },
           "default": null,
           "name": "sha256",
@@ -17284,9 +17304,9 @@
     },
     {
       "anchor": {
-        "end_line": 63,
+        "end_line": 72,
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 56
+        "line": 65
       },
       "bases": [],
       "doc": null,
@@ -17295,7 +17315,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 57
+            "line": 66
           },
           "default": null,
           "name": "baseUrl",
@@ -17304,7 +17324,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 58
+            "line": 67
           },
           "default": null,
           "name": "submit",
@@ -17313,7 +17333,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 62
+            "line": 71
           },
           "default": null,
           "name": "job",
@@ -17326,9 +17346,9 @@
     },
     {
       "anchor": {
-        "end_line": 137,
+        "end_line": 147,
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 129
+        "line": 139
       },
       "bases": [],
       "doc": null,
@@ -17337,7 +17357,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 130
+            "line": 140
           },
           "default": null,
           "name": "force",
@@ -17346,7 +17366,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 131
+            "line": 141
           },
           "default": null,
           "name": "forceSave",
@@ -17355,7 +17375,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 132
+            "line": 142
           },
           "default": null,
           "name": "language",
@@ -17364,7 +17384,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 133
+            "line": 143
           },
           "default": null,
           "name": "pollMs",
@@ -17373,7 +17393,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 134
+            "line": 144
           },
           "default": null,
           "name": "onProgress",
@@ -17382,7 +17402,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 135
+            "line": 145
           },
           "default": null,
           "name": "isAborted",
@@ -17391,7 +17411,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 136
+            "line": 146
           },
           "default": null,
           "name": "sleep",
@@ -29249,7 +29269,7 @@
     }
   ],
   "target": {
-    "commit": "653cd42f05494d571ce44b14ea701f067cc2cfe5",
+    "commit": "9f505ab62e725d2301bb2c0219154d8d1b668421",
     "root": "..",
     "stack": "typescript"
   },
@@ -29572,7 +29592,7 @@
       "census": true,
       "family": "utility-type alias (`Pick` / `Omit` / `Record` / generic instance)",
       "looked_at": [
-        "server/src/events/seam.ts:56"
+        "server/src/events/seam.ts:62"
       ],
       "reason": "declared but not read: utility-type alias (`Pick` / `Omit` / `Record` / generic instance). The extractor saw the declaration and did not mirror it; nothing else about it appears on this page.",
       "subject": "`server/src/events/seam.Input` - declared but not read"
@@ -29617,7 +29637,7 @@
       "census": true,
       "family": "class",
       "looked_at": [
-        "server/src/utils/flitoolsClient.ts:46"
+        "server/src/utils/flitoolsClient.ts:55"
       ],
       "reason": "declared but not read: class. The extractor saw the declaration and did not mirror it; nothing else about it appears on this page.",
       "subject": "`server/src/utils/flitoolsClient.FlitoolsError` - declared but not read"
