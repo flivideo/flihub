@@ -83,7 +83,7 @@ const key = (r: Route | NotVerb) => `${r.method} ${r.path}`;
 /** The real front door, with every handler stubbed (no handler touches a disk or opens anything). */
 async function stubbed(publish: (e: ToolEvent) => void) {
   const app = express();
-  const events = createFlihubEvents({ publish });
+  const events = createFlihubEvents({ publish, rollUpMs: 0 });
   installFrontDoor(app, events);
   app.use('/api', (_req, res) => {
     res.json({ success: true });

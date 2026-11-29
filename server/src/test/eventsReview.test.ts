@@ -22,7 +22,7 @@ const EVIL = 'https://evil.example';
 
 async function build(publish: (e: ToolEvent) => void) {
   const app = express();
-  installFrontDoor(app, createFlihubEvents({ publish }));
+  installFrontDoor(app, createFlihubEvents({ publish, rollUpMs: 0 }));
   app.use((req, res) => {
     res.json({ parsed: req.body !== undefined });
   });
@@ -71,7 +71,7 @@ describe('a foreign page', () => {
   it('has its body left unparsed, and its call still recorded', async () => {
     const recorder = createRecorder();
     const app = express();
-    installFrontDoor(app, createFlihubEvents({ publish: recorder.publish }));
+    installFrontDoor(app, createFlihubEvents({ publish: recorder.publish, rollUpMs: 0 }));
     let seen: unknown = 'not reached';
     app.use(((error, req, res, _next) => {
       res.status(error.status ?? 500).end();

@@ -8,7 +8,13 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { IncomingHttpHeaders } from 'node:http';
 import cors from 'cors';
-import express, { Router, type Express, type Request, type RequestHandler } from 'express';
+import express, {
+  Router,
+  type Express,
+  type Request,
+  type RequestHandler,
+  type Response,
+} from 'express';
 import {
   PRINCIPAL_HEADER,
   PrincipalName,
@@ -76,25 +82,49 @@ const specificity = (path: string): string =>
 export interface FlihubEvents {
   /** Record one call. Returns who made it and its ids. */
   record(verb: string, input: unknown, req: Request): CallContext;
+  /** Record a call that is refused before it reaches its handler: never counted as a read. */
+  refused(verb: string, input: unknown, req: Request): CallContext;
+  /** A recorded call was then refused or threw: it is sent as a change, on its own. */
+  failed(call: CallContext): void;
   /** Records the call a request is, then runs the rest of the request under it. */
   middleware: RequestHandler;
   flush(): Promise<boolean>;
 }
 
+/**
+ * Calls `report` when a REST route answers with a failure: an error status (a thrown handler ends
+ * there too), or FliHub's `{ success: false }` under a 200.
+ */
+function onFailedAnswer(res: Response, report: () => void): void {
+  let saidNo = false;
+  const json = res.json.bind(res);
+  res.json = (body?: unknown) => {
+    if ((body as { success?: unknown } | null | undefined)?.success === false) saidNo = true;
+    return json(body);
+  };
+  res.once('finish', () => {
+    if (saidNo || res.statusCode >= 400) report();
+  });
+}
+
 export function createFlihubEvents(
-  options: { publish?: (event: ToolEvent) => void } = {}
+  options: { publish?: (event: ToolEvent) => void; rollUpMs?: number } = {}
 ): FlihubEvents {
   const observer = createObserver({
     owner: 'flihub',
     manifest: flihubManifest(),
     ...(options.publish ? { publish: options.publish } : {}),
+    ...(options.rollUpMs === undefined ? {} : { rollUpMs: options.rollUpMs }),
   });
 
-  const record = (verb: string, input: unknown, req: Request): CallContext => {
+  const note = (how: 'called' | 'refused') => (verb: string, input: unknown, req: Request) => {
     const principal = decidePrincipal(req.headers);
-    const ids = observer.called(verb, input, principal, readCallIds(req.headers));
+    const ids = observer[how](verb, input, principal, readCallIds(req.headers));
     return { principal, ids };
   };
+  const record = note('called');
+  const refused = note('refused');
+  const failed = (call: CallContext) => observer.failed(call.ids);
 
   // Express does the matching, so the table reads paths exactly as the handlers do.
   const table = Router();
@@ -109,11 +139,18 @@ export function createFlihubEvents(
       if (isVerbRoute(route)) {
         if (!route.door) {
           const input = undecodable.has(req) ? {} : idsOf(route, req);
-          res.locals.call = record(route.verb, input, req);
+          // The origin fence or the bad body answers these before the route is reached.
+          if (!isLoopbackOrigin(req.headers.origin) || res.locals.bodyError) {
+            res.locals.call = refused(route.verb, input, req);
+          } else {
+            const call = record(route.verb, input, req);
+            res.locals.call = call;
+            onFailedAnswer(res, () => failed(call));
+          }
         } else if (!isLoopbackOrigin(req.headers.origin)) {
           // Refused before the door sees it: record what it asked for here.
           for (const message of [req.body].flat() as { method?: unknown; params?: unknown }[]) {
-            if (typeof message?.method === 'string') record(message.method, message.params, req);
+            if (typeof message?.method === 'string') refused(message.method, message.params, req);
           }
         }
       }
@@ -140,7 +177,7 @@ export function createFlihubEvents(
     });
   };
 
-  return { record, middleware, flush: () => observer.flush() };
+  return { record, refused, failed, middleware, flush: () => observer.flush() };
 }
 
 /** `/api/rpc` as Express matches it. */

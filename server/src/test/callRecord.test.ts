@@ -24,7 +24,7 @@ const verbs = verbRoutes();
 
 async function build(publish: (e: ToolEvent) => void) {
   const app = express();
-  const events = createFlihubEvents({ publish });
+  const events = createFlihubEvents({ publish, rollUpMs: 0 });
   installFrontDoor(app, events);
   app.use(
     '/api',

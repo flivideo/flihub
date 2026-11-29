@@ -5,7 +5,7 @@ import { FAILURE_CODES, flihubDescribe, flihubStatus, type DoorIdentity } from '
 
 export interface DoorDeps {
   /** The call recorder: each verb asked for on /api/rpc is recorded here, the door's seam. */
-  events: Pick<FlihubEvents, 'record'>;
+  events: Pick<FlihubEvents, 'record' | 'failed'>;
   identity: DoorIdentity;
   /** The brand + project FliHub is pointed at, or null. */
   context: () => Promise<{ brand: string; project: string } | null>;
@@ -19,8 +19,7 @@ export function createDoorRouter(deps: DoorDeps): Router {
     res.json(flihubDescribe(deps.identity));
   });
 
-  const call = async (method: string, params: unknown, req: Request): Promise<CallAnswer> => {
-    deps.events.record(method, params, req);
+  const answerVerb = async (method: string): Promise<CallAnswer> => {
     if (method === 'system.describe') return { ok: true, value: flihubDescribe(deps.identity) };
     if (method === 'system.status') {
       return { ok: true, value: flihubStatus(deps.identity, await deps.context()) };
@@ -29,6 +28,18 @@ export function createDoorRouter(deps: DoorDeps): Router {
       ok: false,
       error: { failureMode: 'unknown-capability', message: `FliHub's door has no "${method}" yet.` },
     };
+  };
+
+  const call = async (method: string, params: unknown, req: Request): Promise<CallAnswer> => {
+    const recorded = deps.events.record(method, params, req);
+    try {
+      const answer = await answerVerb(method);
+      if (!answer.ok) deps.events.failed(recorded);
+      return answer;
+    } catch (error) {
+      deps.events.failed(recorded);
+      throw error;
+    }
   };
 
   router.post('/rpc', async (req, res) => {

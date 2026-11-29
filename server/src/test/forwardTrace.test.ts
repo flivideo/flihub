@@ -37,9 +37,11 @@ describe('forwarded calls', () => {
     });
     await createFlitoolsClient({ fetchImpl }).job('j1'); // background work: no caller to name
 
-    expect(seen[0]).toMatchObject({ ...sent, 'x-fli-principal': 'agent:flihub' });
+    // A job status read is FliHub's own poll, made on behalf of whoever queued the job.
+    expect(seen[0]).toMatchObject({ ...sent, 'x-fli-principal': 'app:flihub-transcribe' });
     expect(seen[1]).toMatchObject({ ...sent, 'x-fli-principal': 'agent:flihub' });
     expect(seen[2]).not.toHaveProperty('x-fli-trace');
+    expect(seen[2]).toMatchObject({ 'x-fli-principal': 'app:flihub-transcribe' });
   });
 
   it('gives each queued transcription the trace of the call that queued it', async () => {

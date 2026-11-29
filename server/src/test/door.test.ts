@@ -8,7 +8,7 @@ import { createDoorRouter } from '../door/router.js';
 async function buildApp(context: { brand: string; project: string } | null = null) {
   const app = express();
   app.use(express.json());
-  app.use('/api', createDoorRouter({ events: { record: () => ({ principal: 'agent:anonymous', ids: { trace: 't' } }) }, identity: { gitSha: 'abc1234', startedAt: '2026-11-19T00:00:00.000Z', port: 0 }, context: async () => context }));
+  app.use('/api', createDoorRouter({ events: { record: () => ({ principal: 'cli', ids: { trace: 't' } }), failed: () => {} }, identity: { gitSha: 'abc1234', startedAt: '2026-11-19T00:00:00.000Z', port: 0 }, context: async () => context }));
   const server = http.createServer(app);
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   return server;

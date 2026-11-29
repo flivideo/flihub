@@ -7,7 +7,16 @@
  * job-not-found after a FliTools restart means "submit again" (a finished transcript comes back
  * at once from its cache).
  */
+import { PRINCIPAL_HEADER } from '@flivideo/core';
 import { forwardHeaders } from '../events/seam.js';
+
+/**
+ * The name FliHub submits under. FliTools reads the app from it (`force_save` is FliHub's alone, and
+ * jobs are listed by app), so it stays `agent:flihub`.
+ */
+const SUBMITTER = 'agent:flihub';
+/** The name of FliHub's own timers asking how a job is going. FliTools must be on core 0.49 to accept it. */
+export const JOB_POLLER = 'app:flihub-transcribe';
 
 export interface TranscriptHealth {
   suspect: boolean;
@@ -78,13 +87,14 @@ export function createFlitoolsClient(
   const fetchImpl: FetchLike = opts.fetchImpl ?? ((url, init) => fetch(url, init));
 
   async function call(method: 'GET' | 'POST', pathname: string, body?: unknown) {
+    const principal = method === 'GET' ? JOB_POLLER : SUBMITTER;
     let res: Response;
     try {
       res = await fetchImpl(`${baseUrl}${pathname}`, {
         method,
         headers: {
           'content-type': 'application/json',
-          'x-fli-principal': 'agent:flihub',
+          [PRINCIPAL_HEADER]: principal,
           ...forwardHeaders(),
         },
         body: body === undefined ? undefined : JSON.stringify(body),
