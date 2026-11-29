@@ -1,6 +1,6 @@
 {
   "census": {
-    "declared": 452,
+    "declared": 469,
     "files": {
       "client/src/App.tsx": {
         "declared": 3,
@@ -688,6 +688,13 @@
         "not_read": 0,
         "not_schema_bearing": 2
       },
+      "client/src/utils/screenPrincipal.ts": {
+        "declared": 0,
+        "gaps": 0,
+        "mirrored": 0,
+        "not_read": 0,
+        "not_schema_bearing": 1
+      },
       "client/src/utils/segmentLanding.ts": {
         "declared": 2,
         "gaps": 0,
@@ -710,10 +717,10 @@
         "not_schema_bearing": 0
       },
       "server/src/config/configManager.ts": {
-        "declared": 1,
+        "declared": 2,
         "gaps": 0,
         "mirrored": 0,
-        "not_read": 1,
+        "not_read": 2,
         "not_schema_bearing": 0
       },
       "server/src/config/env.ts": {
@@ -729,6 +736,41 @@
         "mirrored": 0,
         "not_read": 2,
         "not_schema_bearing": 0
+      },
+      "server/src/door/describe.ts": {
+        "declared": 3,
+        "gaps": 1,
+        "mirrored": 1,
+        "not_read": 1,
+        "not_schema_bearing": 1
+      },
+      "server/src/door/router.ts": {
+        "declared": 1,
+        "gaps": 0,
+        "mirrored": 1,
+        "not_read": 0,
+        "not_schema_bearing": 0
+      },
+      "server/src/events/manifest.ts": {
+        "declared": 0,
+        "gaps": 0,
+        "mirrored": 0,
+        "not_read": 0,
+        "not_schema_bearing": 1
+      },
+      "server/src/events/routeTable.ts": {
+        "declared": 9,
+        "gaps": 0,
+        "mirrored": 6,
+        "not_read": 3,
+        "not_schema_bearing": 1
+      },
+      "server/src/events/seam.ts": {
+        "declared": 3,
+        "gaps": 0,
+        "mirrored": 2,
+        "not_read": 1,
+        "not_schema_bearing": 3
       },
       "server/src/middleware/errorHandler.ts": {
         "declared": 1,
@@ -1081,14 +1123,14 @@
         "not_schema_bearing": 0
       }
     },
-    "gaps": 2,
-    "mirrored": 396,
-    "not_read": 54,
-    "not_schema_bearing": 37,
+    "gaps": 3,
+    "mirrored": 406,
+    "not_read": 60,
+    "not_schema_bearing": 44,
     "not_schema_bearing_by_family": {
-      "function": 1,
+      "function": 5,
       "function type": 4,
-      "literal constant": 32
+      "literal constant": 35
     }
   },
   "closed_sets": [
@@ -2722,6 +2764,139 @@
     },
     {
       "anchor": {
+        "file": "server/src/events/routeTable.ts",
+        "line": 10
+      },
+      "authority": "literal union type alias `Method` - a single declaring symbol",
+      "doc": "The ONE route table: every web route FliHub answers, named as a verb (plan \u00a74 FliHub; names from",
+      "grade": "declared",
+      "id": "server/src/events/routeTable.Method",
+      "members": [
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 10
+          },
+          "value": "GET"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 10
+          },
+          "value": "POST"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 10
+          },
+          "value": "PUT"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 10
+          },
+          "value": "PATCH"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 10
+          },
+          "value": "DELETE"
+        }
+      ]
+    },
+    {
+      "anchor": {
+        "file": "server/src/events/routeTable.ts",
+        "line": 11
+      },
+      "authority": "literal union type alias `Effect` - a single declaring symbol",
+      "grade": "declared",
+      "id": "server/src/events/routeTable.Effect",
+      "members": [
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 11
+          },
+          "value": "read-only"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 11
+          },
+          "value": "reversible-write"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 11
+          },
+          "value": "destructive"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 11
+          },
+          "value": "external-side-effect"
+        }
+      ]
+    },
+    {
+      "anchor": {
+        "end_line": 20,
+        "file": "server/src/events/routeTable.ts",
+        "line": 14
+      },
+      "authority": "`as const` object keys `ID_PATTERNS`, typed from by `keyof typeof ID_PATTERNS` - a single declaring symbol",
+      "grade": "declared",
+      "id": "server/src/events/routeTable.ID_PATTERNS",
+      "members": [
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 15
+          },
+          "value": "brand"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 16
+          },
+          "value": "project"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 17
+          },
+          "value": "code"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 18
+          },
+          "value": "video"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 19
+          },
+          "value": "id"
+        }
+      ]
+    },
+    {
+      "anchor": {
         "file": "server/src/routes/assets.ts",
         "line": 30
       },
@@ -2829,24 +3004,24 @@
     {
       "anchor": {
         "file": "server/src/routes/transcriptions.ts",
-        "line": 772
+        "line": 781
       },
       "authority": "inline membership test `[...].includes(scope)` - no declaring symbol",
-      "finding": "REFACTOR: the set for `scope` is inlined at server/src/routes/transcriptions.ts:772. Name it once (z.enum / literal union) so it has one authority.",
+      "finding": "REFACTOR: the set for `scope` is inlined at server/src/routes/transcriptions.ts:781. Name it once (z.enum / literal union) so it has one authority.",
       "grade": "derived",
       "id": "server/src/routes/transcriptions.scope (membership)",
       "members": [
         {
           "anchor": {
             "file": "server/src/routes/transcriptions.ts",
-            "line": 772
+            "line": 781
           },
           "value": "project"
         },
         {
           "anchor": {
             "file": "server/src/routes/transcriptions.ts",
-            "line": 772
+            "line": 781
           },
           "value": "chapter"
         }
@@ -3028,9 +3203,9 @@
     },
     {
       "anchor": {
-        "end_line": 20,
+        "end_line": 21,
         "file": "server/src/utils/brollRegister.ts",
-        "line": 13
+        "line": 14
       },
       "authority": "literal union type alias `BrollRefusal` - a single declaring symbol",
       "grade": "declared",
@@ -3039,49 +3214,49 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 14
+            "line": 15
           },
           "value": "file-not-found"
         },
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 15
+            "line": 16
           },
           "value": "unusable-file"
         },
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 16
+            "line": 17
           },
           "value": "project-not-found"
         },
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 17
+            "line": 18
           },
           "value": "project-ambiguous"
         },
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 18
+            "line": 19
           },
           "value": "invalid-input"
         },
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 19
+            "line": 20
           },
           "value": "unavailable"
         },
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 20
+            "line": 21
           },
           "value": "failed"
         }
@@ -3090,7 +3265,7 @@
     {
       "anchor": {
         "file": "server/src/utils/brollRegister.ts",
-        "line": 47
+        "line": 48
       },
       "authority": "the `ok` discriminator of union type `BrollRegisterResult` - each value declared by a literal type in one variant",
       "grade": "declared",
@@ -3099,14 +3274,14 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 33
+            "line": 34
           },
           "value": "true"
         },
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 43
+            "line": 44
           },
           "value": "false"
         }
@@ -3247,7 +3422,7 @@
     {
       "anchor": {
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 18
+        "line": 20
       },
       "authority": "literal union type of `status` - a single declaring symbol",
       "grade": "declared",
@@ -3256,28 +3431,28 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 18
+            "line": 20
           },
           "value": "queued"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 18
+            "line": 20
           },
           "value": "running"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 18
+            "line": 20
           },
           "value": "done"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 18
+            "line": 20
           },
           "value": "failed"
         }
@@ -3286,7 +3461,7 @@
     {
       "anchor": {
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 24
+        "line": 26
       },
       "authority": "literal union type of `status` - a single declaring symbol",
       "grade": "declared",
@@ -3295,35 +3470,35 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 24
+            "line": 26
           },
           "value": "queued"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 24
+            "line": 26
           },
           "value": "running"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 24
+            "line": 26
           },
           "value": "done"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 24
+            "line": 26
           },
           "value": "failed"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 24
+            "line": 26
           },
           "value": "none"
         }
@@ -3332,7 +3507,7 @@
     {
       "anchor": {
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 35
+        "line": 37
       },
       "authority": "literal union type of `reused` - a single declaring symbol",
       "grade": "declared",
@@ -3341,14 +3516,14 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 35
+            "line": 37
           },
           "value": "cache"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 35
+            "line": 37
           },
           "value": "beside"
         }
@@ -3357,7 +3532,7 @@
     {
       "anchor": {
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 42
+        "line": 44
       },
       "authority": "literal union type alias `FlitoolsFailure` - a single declaring symbol",
       "grade": "declared",
@@ -3366,35 +3541,35 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 42
+            "line": 44
           },
           "value": "unavailable"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 42
+            "line": 44
           },
           "value": "refused"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 42
+            "line": 44
           },
           "value": "job-not-found"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 42
+            "line": 44
           },
           "value": "failed"
         },
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 42
+            "line": 44
           },
           "value": "not-saved"
         }
@@ -5679,10 +5854,10 @@
     {
       "anchor": {
         "file": "server/src/routes/transcriptions.ts",
-        "line": 772
+        "line": 781
       },
       "kind": "refactor_required",
-      "message": "REFACTOR: the set for `scope` is inlined at server/src/routes/transcriptions.ts:772. Name it once (z.enum / literal union) so it has one authority.",
+      "message": "REFACTOR: the set for `scope` is inlined at server/src/routes/transcriptions.ts:781. Name it once (z.enum / literal union) so it has one authority.",
       "target": "server/src/routes/transcriptions.scope (membership)"
     },
     {
@@ -5740,7 +5915,7 @@
       "target": "server/src/utils/segmentOps.op.mode (membership)"
     }
   ],
-  "generated": "2026-11-11T13:33:01+00:00",
+  "generated": "2026-11-29T02:50:28+00:00",
   "ignored_derived": [
     {
       "anchor": {
@@ -14774,6 +14949,309 @@
     },
     {
       "anchor": {
+        "end_line": 75,
+        "file": "server/src/door/describe.ts",
+        "line": 71
+      },
+      "bases": [],
+      "doc": null,
+      "exported": true,
+      "fields": [
+        {
+          "anchor": {
+            "file": "server/src/door/describe.ts",
+            "line": 72
+          },
+          "default": null,
+          "name": "gitSha",
+          "type": "string | null"
+        },
+        {
+          "anchor": {
+            "file": "server/src/door/describe.ts",
+            "line": 73
+          },
+          "default": null,
+          "name": "startedAt",
+          "type": "string"
+        },
+        {
+          "anchor": {
+            "file": "server/src/door/describe.ts",
+            "line": 74
+          },
+          "default": null,
+          "name": "port",
+          "type": "number"
+        }
+      ],
+      "grade": "declared",
+      "id": "server/src/door/describe.DoorIdentity",
+      "kind": "interface"
+    },
+    {
+      "anchor": {
+        "end_line": 12,
+        "file": "server/src/door/router.ts",
+        "line": 6
+      },
+      "bases": [],
+      "doc": null,
+      "exported": true,
+      "fields": [
+        {
+          "anchor": {
+            "file": "server/src/door/router.ts",
+            "line": 8
+          },
+          "default": null,
+          "doc": "The call recorder: each verb asked for on /api/rpc is recorded here, the door's seam.",
+          "name": "events",
+          "type": "Pick<FlihubEvents, 'record'> \u2192 server/src/events/seam.FlihubEvents"
+        },
+        {
+          "anchor": {
+            "file": "server/src/door/router.ts",
+            "line": 9
+          },
+          "default": null,
+          "name": "identity",
+          "type": "DoorIdentity \u2192 server/src/door/describe.DoorIdentity"
+        },
+        {
+          "anchor": {
+            "file": "server/src/door/router.ts",
+            "line": 11
+          },
+          "default": null,
+          "doc": "The brand + project FliHub is pointed at, or null.",
+          "name": "context",
+          "type": "() => Promise<{ brand: string; project: string } | null>"
+        }
+      ],
+      "grade": "declared",
+      "id": "server/src/door/router.DoorDeps",
+      "kind": "interface"
+    },
+    {
+      "anchor": {
+        "end_line": 37,
+        "file": "server/src/events/routeTable.ts",
+        "line": 26
+      },
+      "bases": [],
+      "doc": null,
+      "exported": true,
+      "fields": [
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 27
+          },
+          "default": null,
+          "name": "method",
+          "type": "Method \u2192 server/src/events/routeTable.Method"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 29
+          },
+          "default": null,
+          "doc": "The full Express path.",
+          "name": "path",
+          "type": "string"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 30
+          },
+          "default": null,
+          "name": "verb",
+          "type": "string"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 31
+          },
+          "default": null,
+          "name": "effect",
+          "type": "Effect \u2192 server/src/events/routeTable.Effect"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 32
+          },
+          "default": null,
+          "name": "description",
+          "type": "string"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 33
+          },
+          "default": null,
+          "name": "ids",
+          "type": "?: Partial<Record<IdName, IdSource>> \u2192 server/src/events/routeTable.IdName, server/src/events/routeTable.IdSource"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 34
+          },
+          "default": null,
+          "name": "star",
+          "type": "?: true"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 36
+          },
+          "default": null,
+          "doc": "`POST /api/rpc`: the verb is in the body, and the door records it.",
+          "name": "door",
+          "type": "?: true"
+        }
+      ],
+      "grade": "declared",
+      "id": "server/src/events/routeTable.Route",
+      "kind": "interface"
+    },
+    {
+      "anchor": {
+        "end_line": 45,
+        "file": "server/src/events/routeTable.ts",
+        "line": 40
+      },
+      "bases": [],
+      "doc": "A route that is not a verb, and so is not recorded: bytes, developer pages, the mic tick.",
+      "exported": true,
+      "fields": [
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 41
+          },
+          "default": null,
+          "name": "method",
+          "type": "Method \u2192 server/src/events/routeTable.Method"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 42
+          },
+          "default": null,
+          "name": "path",
+          "type": "string"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 43
+          },
+          "default": null,
+          "name": "verb",
+          "type": "null"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/routeTable.ts",
+            "line": 44
+          },
+          "default": null,
+          "name": "why",
+          "type": "string"
+        }
+      ],
+      "grade": "declared",
+      "id": "server/src/events/routeTable.NotVerb",
+      "kind": "interface"
+    },
+    {
+      "anchor": {
+        "end_line": 37,
+        "file": "server/src/events/seam.ts",
+        "line": 34
+      },
+      "bases": [],
+      "doc": null,
+      "exported": true,
+      "fields": [
+        {
+          "anchor": {
+            "file": "server/src/events/seam.ts",
+            "line": 35
+          },
+          "default": null,
+          "name": "principal",
+          "type": "string"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/seam.ts",
+            "line": 36
+          },
+          "default": null,
+          "name": "ids",
+          "type": "ReturnType<typeof readCallIds> \u2192 readCallIds (@flivideo/core)"
+        }
+      ],
+      "grade": "declared",
+      "id": "server/src/events/seam.CallContext",
+      "kind": "interface"
+    },
+    {
+      "anchor": {
+        "end_line": 78,
+        "file": "server/src/events/seam.ts",
+        "line": 72
+      },
+      "bases": [],
+      "doc": null,
+      "exported": true,
+      "fields": [
+        {
+          "anchor": {
+            "file": "server/src/events/seam.ts",
+            "line": 74
+          },
+          "default": null,
+          "doc": "Record one call. Returns who made it and its ids.",
+          "name": "record",
+          "type": "(verb: string, input: unknown, req: Request): CallContext"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/seam.ts",
+            "line": 76
+          },
+          "default": null,
+          "doc": "Records the call a request is, then runs the rest of the request under it.",
+          "name": "middleware",
+          "type": "RequestHandler \u2192 RequestHandler (express)"
+        },
+        {
+          "anchor": {
+            "file": "server/src/events/seam.ts",
+            "line": 77
+          },
+          "default": null,
+          "name": "flush",
+          "type": "(): Promise<boolean>"
+        }
+      ],
+      "grade": "declared",
+      "id": "server/src/events/seam.FlihubEvents",
+      "kind": "interface"
+    },
+    {
+      "anchor": {
         "end_line": 68,
         "file": "server/src/routes/index.ts",
         "line": 59
@@ -15031,9 +15509,9 @@
     },
     {
       "anchor": {
-        "end_line": 45,
+        "end_line": 46,
         "file": "server/src/routes/transcriptions.ts",
-        "line": 40
+        "line": 41
       },
       "bases": [],
       "doc": "FliTools' background pass 2 for a take FliHub transcribed: watched so it lands under the take's current name.",
@@ -15042,7 +15520,7 @@
         {
           "anchor": {
             "file": "server/src/routes/transcriptions.ts",
-            "line": 41
+            "line": 42
           },
           "default": null,
           "name": "jobId",
@@ -15051,7 +15529,7 @@
         {
           "anchor": {
             "file": "server/src/routes/transcriptions.ts",
-            "line": 42
+            "line": 43
           },
           "default": null,
           "name": "path",
@@ -15060,7 +15538,7 @@
         {
           "anchor": {
             "file": "server/src/routes/transcriptions.ts",
-            "line": 43
+            "line": 44
           },
           "default": null,
           "name": "since",
@@ -15069,7 +15547,7 @@
         {
           "anchor": {
             "file": "server/src/routes/transcriptions.ts",
-            "line": 44
+            "line": 45
           },
           "default": null,
           "name": "retried",
@@ -15082,9 +15560,9 @@
     },
     {
       "anchor": {
-        "end_line": 52,
+        "end_line": 53,
         "file": "server/src/routes/transcriptions.ts",
-        "line": 47
+        "line": 48
       },
       "bases": [],
       "doc": null,
@@ -15093,7 +15571,7 @@
         {
           "anchor": {
             "file": "server/src/routes/transcriptions.ts",
-            "line": 49
+            "line": 50
           },
           "default": null,
           "doc": "Where the rename records and pass-2 watches survive a restart (null = memory only).",
@@ -15103,7 +15581,7 @@
         {
           "anchor": {
             "file": "server/src/routes/transcriptions.ts",
-            "line": 51
+            "line": 52
           },
           "default": null,
           "doc": "How often to ask FliTools about watched pass-2 jobs (0 = never on a timer; tests call checkPass2).",
@@ -15574,9 +16052,9 @@
     },
     {
       "anchor": {
-        "end_line": 30,
+        "end_line": 31,
         "file": "server/src/utils/brollRegister.ts",
-        "line": 22
+        "line": 23
       },
       "bases": [],
       "doc": null,
@@ -15585,7 +16063,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 23
+            "line": 24
           },
           "default": null,
           "name": "brand",
@@ -15594,7 +16072,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 24
+            "line": 25
           },
           "default": null,
           "name": "project",
@@ -15603,7 +16081,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 25
+            "line": 26
           },
           "default": null,
           "name": "file",
@@ -15612,7 +16090,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 26
+            "line": 27
           },
           "default": null,
           "name": "title",
@@ -15621,7 +16099,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 27
+            "line": 28
           },
           "default": null,
           "name": "tags",
@@ -15630,7 +16108,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 28
+            "line": 29
           },
           "default": null,
           "name": "takeId",
@@ -15639,7 +16117,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 29
+            "line": 30
           },
           "default": null,
           "name": "recordedAt",
@@ -15652,9 +16130,9 @@
     },
     {
       "anchor": {
-        "end_line": 41,
+        "end_line": 42,
         "file": "server/src/utils/brollRegister.ts",
-        "line": 32
+        "line": 33
       },
       "bases": [],
       "doc": null,
@@ -15663,7 +16141,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 33
+            "line": 34
           },
           "default": null,
           "name": "ok",
@@ -15672,7 +16150,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 34
+            "line": 35
           },
           "default": null,
           "name": "created",
@@ -15681,7 +16159,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 36
+            "line": 37
           },
           "default": null,
           "doc": "Where FliStudio put the copy (place: 'copy'); null when the file was already registered.",
@@ -15691,7 +16169,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 38
+            "line": 39
           },
           "default": null,
           "doc": "The registered file, absolute (asset.file) \u2014 what we verify exists before clearing the take.",
@@ -15701,7 +16179,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 39
+            "line": 40
           },
           "default": null,
           "name": "assetId",
@@ -15710,7 +16188,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 40
+            "line": 41
           },
           "default": null,
           "name": "warnings",
@@ -15723,9 +16201,9 @@
     },
     {
       "anchor": {
-        "end_line": 46,
+        "end_line": 47,
         "file": "server/src/utils/brollRegister.ts",
-        "line": 42
+        "line": 43
       },
       "bases": [],
       "doc": null,
@@ -15734,7 +16212,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 43
+            "line": 44
           },
           "default": null,
           "name": "ok",
@@ -15743,7 +16221,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 44
+            "line": 45
           },
           "default": null,
           "name": "refusal",
@@ -15752,7 +16230,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 45
+            "line": 46
           },
           "default": null,
           "name": "message",
@@ -15766,7 +16244,7 @@
     {
       "anchor": {
         "file": "server/src/utils/brollRegister.ts",
-        "line": 47
+        "line": 48
       },
       "bases": [],
       "doc": null,
@@ -15775,7 +16253,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 33
+            "line": 34
           },
           "default": null,
           "name": "true",
@@ -15784,7 +16262,7 @@
         {
           "anchor": {
             "file": "server/src/utils/brollRegister.ts",
-            "line": 43
+            "line": 44
           },
           "default": null,
           "name": "false",
@@ -16446,18 +16924,18 @@
     },
     {
       "anchor": {
-        "end_line": 14,
+        "end_line": 16,
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 10
+        "line": 12
       },
       "bases": [],
-      "doc": "B584 (David, 2026-09-27): FliTools (:7161) is the suite's only transcriber; FliHub is a caller.",
+      "doc": null,
       "exported": true,
       "fields": [
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 11
+            "line": 13
           },
           "default": null,
           "name": "suspect",
@@ -16466,7 +16944,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 12
+            "line": 14
           },
           "default": null,
           "name": "reasons",
@@ -16475,7 +16953,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 13
+            "line": 15
           },
           "default": null,
           "name": "retried",
@@ -16488,9 +16966,9 @@
     },
     {
       "anchor": {
-        "end_line": 40,
+        "end_line": 42,
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 16
+        "line": 18
       },
       "bases": [],
       "doc": null,
@@ -16499,7 +16977,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 17
+            "line": 19
           },
           "default": null,
           "name": "id",
@@ -16508,7 +16986,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 18
+            "line": 20
           },
           "default": null,
           "name": "status",
@@ -16517,7 +16995,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 19
+            "line": 21
           },
           "default": null,
           "name": "pct",
@@ -16526,7 +17004,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 20
+            "line": 22
           },
           "default": null,
           "name": "phase",
@@ -16535,7 +17013,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 21
+            "line": 23
           },
           "default": null,
           "name": "health",
@@ -16544,7 +17022,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 22
+            "line": 24
           },
           "default": null,
           "name": "error",
@@ -16553,7 +17031,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 24
+            "line": 26
           },
           "default": null,
           "doc": "On a fast job: FliTools' background edit-grade pass 2 for the same content.",
@@ -16563,7 +17041,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 26
+            "line": 28
           },
           "default": null,
           "doc": "On an edit job: why it did not replace the transcript (\"the recording changed or is gone\u2026\").",
@@ -16573,7 +17051,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 27
+            "line": 29
           },
           "default": null,
           "name": "upgraded",
@@ -16582,7 +17060,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 28
+            "line": 30
           },
           "default": null,
           "name": "result",
@@ -16596,7 +17074,7 @@
     {
       "anchor": {
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 24
+        "line": 26
       },
       "bases": [],
       "doc": null,
@@ -16604,7 +17082,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 24
+            "line": 26
           },
           "default": null,
           "name": "jobId",
@@ -16613,7 +17091,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 24
+            "line": 26
           },
           "default": null,
           "name": "status",
@@ -16622,7 +17100,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 24
+            "line": 26
           },
           "default": null,
           "name": "provider",
@@ -16631,7 +17109,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 24
+            "line": 26
           },
           "default": null,
           "name": "why",
@@ -16644,9 +17122,9 @@
     },
     {
       "anchor": {
-        "end_line": 39,
+        "end_line": 41,
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 28
+        "line": 30
       },
       "bases": [],
       "doc": null,
@@ -16654,7 +17132,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 29
+            "line": 31
           },
           "default": null,
           "name": "transcript",
@@ -16663,7 +17141,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 35
+            "line": 37
           },
           "default": null,
           "name": "reused",
@@ -16672,7 +17150,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 36
+            "line": 38
           },
           "default": null,
           "name": "files",
@@ -16681,7 +17159,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 37
+            "line": 39
           },
           "default": null,
           "name": "saveError",
@@ -16690,7 +17168,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 38
+            "line": 40
           },
           "default": null,
           "name": "trashed",
@@ -16703,9 +17181,9 @@
     },
     {
       "anchor": {
-        "end_line": 34,
+        "end_line": 36,
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 29
+        "line": 31
       },
       "bases": [],
       "doc": null,
@@ -16713,7 +17191,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 30
+            "line": 32
           },
           "default": null,
           "name": "engine",
@@ -16722,7 +17200,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 31
+            "line": 33
           },
           "default": null,
           "name": "health",
@@ -16731,7 +17209,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 32
+            "line": 34
           },
           "default": null,
           "name": "source",
@@ -16740,7 +17218,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 33
+            "line": 35
           },
           "default": null,
           "name": "verbatim",
@@ -16749,37 +17227,6 @@
       ],
       "grade": "declared",
       "id": "server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript",
-      "kind": "type"
-    },
-    {
-      "anchor": {
-        "file": "server/src/utils/flitoolsClient.ts",
-        "line": 30
-      },
-      "bases": [],
-      "doc": null,
-      "fields": [
-        {
-          "anchor": {
-            "file": "server/src/utils/flitoolsClient.ts",
-            "line": 30
-          },
-          "default": null,
-          "name": "name",
-          "type": "?: string"
-        },
-        {
-          "anchor": {
-            "file": "server/src/utils/flitoolsClient.ts",
-            "line": 30
-          },
-          "default": null,
-          "name": "model",
-          "type": "?: string"
-        }
-      ],
-      "grade": "declared",
-      "id": "server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript.engine",
       "kind": "type"
     },
     {
@@ -16796,6 +17243,37 @@
             "line": 32
           },
           "default": null,
+          "name": "name",
+          "type": "?: string"
+        },
+        {
+          "anchor": {
+            "file": "server/src/utils/flitoolsClient.ts",
+            "line": 32
+          },
+          "default": null,
+          "name": "model",
+          "type": "?: string"
+        }
+      ],
+      "grade": "declared",
+      "id": "server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript.engine",
+      "kind": "type"
+    },
+    {
+      "anchor": {
+        "file": "server/src/utils/flitoolsClient.ts",
+        "line": 34
+      },
+      "bases": [],
+      "doc": null,
+      "fields": [
+        {
+          "anchor": {
+            "file": "server/src/utils/flitoolsClient.ts",
+            "line": 34
+          },
+          "default": null,
           "name": "sha256",
           "type": "?: string"
         }
@@ -16806,9 +17284,9 @@
     },
     {
       "anchor": {
-        "end_line": 61,
+        "end_line": 63,
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 54
+        "line": 56
       },
       "bases": [],
       "doc": null,
@@ -16817,7 +17295,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 55
+            "line": 57
           },
           "default": null,
           "name": "baseUrl",
@@ -16826,7 +17304,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 56
+            "line": 58
           },
           "default": null,
           "name": "submit",
@@ -16835,7 +17313,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 60
+            "line": 62
           },
           "default": null,
           "name": "job",
@@ -16848,9 +17326,9 @@
     },
     {
       "anchor": {
-        "end_line": 131,
+        "end_line": 137,
         "file": "server/src/utils/flitoolsClient.ts",
-        "line": 123
+        "line": 129
       },
       "bases": [],
       "doc": null,
@@ -16859,7 +17337,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 124
+            "line": 130
           },
           "default": null,
           "name": "force",
@@ -16868,7 +17346,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 125
+            "line": 131
           },
           "default": null,
           "name": "forceSave",
@@ -16877,7 +17355,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 126
+            "line": 132
           },
           "default": null,
           "name": "language",
@@ -16886,7 +17364,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 127
+            "line": 133
           },
           "default": null,
           "name": "pollMs",
@@ -16895,7 +17373,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 128
+            "line": 134
           },
           "default": null,
           "name": "onProgress",
@@ -16904,7 +17382,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 129
+            "line": 135
           },
           "default": null,
           "name": "isAborted",
@@ -16913,7 +17391,7 @@
         {
           "anchor": {
             "file": "server/src/utils/flitoolsClient.ts",
-            "line": 130
+            "line": 136
           },
           "default": null,
           "name": "sleep",
@@ -28771,7 +29249,7 @@
     }
   ],
   "target": {
-    "commit": "d50e844051b9067310e0a7699f9c35710ef4d859",
+    "commit": "58d6711d03f8dcfa57cdb92a9732052c148031e0",
     "root": "..",
     "stack": "typescript"
   },
@@ -29011,6 +29489,15 @@
     },
     {
       "census": true,
+      "family": "array constant",
+      "looked_at": [
+        "server/src/config/configManager.ts:18"
+      ],
+      "reason": "declared but not read: array constant. The extractor saw the declaration and did not mirror it; nothing else about it appears on this page.",
+      "subject": "`server/src/config/configManager.DEFAULT_FILE_EXTENSIONS` - declared but not read"
+    },
+    {
+      "census": true,
       "family": "derived type (`keyof typeof`, indexed access, `typeof`)",
       "looked_at": [
         "server/src/config/env.ts:33"
@@ -29047,6 +29534,51 @@
     },
     {
       "census": true,
+      "family": "object constant",
+      "looked_at": [
+        "server/src/door/describe.ts:32"
+      ],
+      "reason": "declared but not read: object constant. The extractor saw the declaration and did not mirror it; nothing else about it appears on this page.",
+      "subject": "`server/src/door/describe.CAPABILITIES` - declared but not read"
+    },
+    {
+      "census": true,
+      "family": "utility-type alias (`Pick` / `Omit` / `Record` / generic instance)",
+      "looked_at": [
+        "server/src/events/routeTable.ts:47"
+      ],
+      "reason": "declared but not read: utility-type alias (`Pick` / `Omit` / `Record` / generic instance). The extractor saw the declaration and did not mirror it; nothing else about it appears on this page.",
+      "subject": "`server/src/events/routeTable.Extra` - declared but not read"
+    },
+    {
+      "census": true,
+      "family": "template-literal type or union",
+      "looked_at": [
+        "server/src/events/routeTable.ts:24"
+      ],
+      "reason": "declared but not read: template-literal type or union. The extractor saw the declaration and did not mirror it; nothing else about it appears on this page.",
+      "subject": "`server/src/events/routeTable.IdSource` - declared but not read"
+    },
+    {
+      "census": true,
+      "family": "array constant",
+      "looked_at": [
+        "server/src/events/routeTable.ts:76"
+      ],
+      "reason": "declared but not read: array constant. The extractor saw the declaration and did not mirror it; nothing else about it appears on this page.",
+      "subject": "`server/src/events/routeTable.ROUTES` - declared but not read"
+    },
+    {
+      "census": true,
+      "family": "utility-type alias (`Pick` / `Omit` / `Record` / generic instance)",
+      "looked_at": [
+        "server/src/events/seam.ts:52"
+      ],
+      "reason": "declared but not read: utility-type alias (`Pick` / `Omit` / `Record` / generic instance). The extractor saw the declaration and did not mirror it; nothing else about it appears on this page.",
+      "subject": "`server/src/events/seam.Input` - declared but not read"
+    },
+    {
+      "census": true,
       "family": "class",
       "looked_at": [
         "server/src/middleware/errorHandler.ts:15"
@@ -29076,7 +29608,7 @@
       "census": true,
       "family": "const built by a call (helper or non-zod call)",
       "looked_at": [
-        "server/src/utils/brollRegister.ts:51"
+        "server/src/utils/brollRegister.ts:52"
       ],
       "reason": "declared but not read: const built by a call (helper or non-zod call). The extractor saw the declaration and did not mirror it; nothing else about it appears on this page.",
       "subject": "`server/src/utils/brollRegister.DEFAULT_CONTROL_JSON` - declared but not read"
@@ -29085,7 +29617,7 @@
       "census": true,
       "family": "class",
       "looked_at": [
-        "server/src/utils/flitoolsClient.ts:44"
+        "server/src/utils/flitoolsClient.ts:46"
       ],
       "reason": "declared but not read: class. The extractor saw the declaration and did not mirror it; nothing else about it appears on this page.",
       "subject": "`server/src/utils/flitoolsClient.FlitoolsError` - declared but not read"
@@ -29272,6 +29804,13 @@
     },
     {
       "looked_at": [
+        "defineFailureCodes({ 'invalid-input': JSONRPC_CODES.invalidParams, 'unknown-capability': JSONRPC_CODES.methodNotFound, internal: JSONRPC_CO\u2026 (server/src/door/describe.ts:26)"
+      ],
+      "reason": "built by calling `defineFailureCodes(...)` imported from `@flivideo/core`; package helpers are not expanded - see that package's own mirror",
+      "subject": "schemas built by `defineFailureCodes(...)` (1 use)"
+    },
+    {
+      "looked_at": [
         "z.object({ brand: NonEmpty, project: NonEmpty, video: VideoFolderName }).partial() (shared/contextSchemas.ts:15)"
       ],
       "reason": "shape computed by `.partial(...)` - a transform of another schema, not expanded",
@@ -29280,7 +29819,7 @@
   ],
   "zod_detection": {
     "call-shape": 0,
-    "import": 2,
+    "import": 3,
     "re-export": 0
   }
 }

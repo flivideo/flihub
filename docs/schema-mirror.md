@@ -3,13 +3,13 @@
 > Generated from the code, not written about it. Do not hand-edit — every line below is anchored to a `file:line` and is re-derived on every run. `verify_mirror.py` fails when this page no longer matches its JSON. To record a gap the extractor cannot find, use `docs/schema-mirror.known-gaps.json`.
 
 - **stack** `typescript` · **extractor** `extract_typescript.py`
-- **commit** `d50e844051b9` · **generated** 2026-11-11T13:33:01+00:00
+- **commit** `58d6711d03f8` · **generated** 2026-11-29T02:50:28+00:00
 - **scope** include `*.ts`, `*.tsx` · exclude `*.test.ts`, `*.test.tsx`, `*.spec.ts`, `*.spec.tsx`, `*.stories.tsx`, `*.config.ts`, `*/test/*`, `*/tests/*`, `*/__tests__/*`, `*/e2e/*`, `*/__mocks__/*`, `*/fixtures/*`, `*.d.ts`, `*/dist/*`, `*/build/*`, `*/out/*`
-- **zod bound** in 2 file(s) by a direct import, 0 through a re-export, 0 by call shape only
+- **zod bound** in 3 file(s) by a direct import, 0 through a re-export, 0 by call shape only
 
 | shapes | declared sets | derived sets | gaps | declared but not read | findings |
 |---|---|---|---|---|---|
-| 394 | 106 | 17 | 2 | 54 | 17 |
+| 400 | 109 | 17 | 3 | 60 | 17 |
 
 > **Read the gaps, the census and the never-read list before trusting the shape.** Derived sets have no declaring symbol and will drift silently. Gaps are things this mirror could not reach — they are not absences in the code.
 
@@ -111,24 +111,28 @@ Top-level entries by file, with the line each is declared on. Search the page fo
 - `client/src/utils/srt.ts` — `SrtEntry` :10 · `TimedWord` :20
 - `server/src/WatcherManager.ts` — `WatcherConfig` :19
 - `server/src/config/env.ts` — `envSchema` :5
+- `server/src/door/describe.ts` — `DoorIdentity` :71
+- `server/src/door/router.ts` — `DoorDeps` :6
+- `server/src/events/routeTable.ts` — `Method` (set) :10 · `Effect` (set) :11 · `ID_PATTERNS` (set) :14 · `Route` :26 · `NotVerb` :40
+- `server/src/events/seam.ts` — `CallContext` :34 · `FlihubEvents` :72
 - `server/src/routes/assets.ts` — `IMAGE_EXTENSIONS` (set) :30
 - `server/src/routes/index.ts` — `RecentRename` :59
 - `server/src/routes/projects.ts` — `priority (membership)` (set) :148
 - `server/src/routes/query/recordings.ts` — `UnifiedRecording` :20
 - `server/src/routes/thumbs.ts` — `IMAGE_EXTENSIONS` (set) :11 · `ThumbInfo` :57 · `ZipInfo` :65 · `ZipImagePreview` :73
-- `server/src/routes/transcriptions.ts` — `Pass2Watch` :40 · `FollowOptions` :47 · `scope (membership)` (set) :772
+- `server/src/routes/transcriptions.ts` — `Pass2Watch` :41 · `FollowOptions` :48 · `scope (membership)` (set) :781
 - `server/src/routes/video.ts` — `folder (branching)` (set) :98 · `ext (membership)` (set) :178 · `ext (membership) #2` (set) :264
 - `server/src/scripts/scanProjects.ts` — `DiscrepancyType` (set) :30 · `DiscrepancySeverity` (set) :31 · `Discrepancy` :33 · `ProjectScanResult` :44 · `ScanSummary` :51
 - `server/src/utils/archiveInventory.ts` — `BuildArchiveRowOpts` :82
 - `server/src/utils/aspectCheck.ts` — `Size` :18 · `AspectCheckDeps` :145
 - `server/src/utils/brands.ts` — `BrandInfo` :13 · `BrandsFileEntry` :23
-- `server/src/utils/brollRegister.ts` — `BrollRefusal` (set) :13 · `BrollRegisterInput` :22 · `BrollRegisterOk` :32 · `BrollRegisterFail` :42 · `BrollRegisterResult` :47
+- `server/src/utils/brollRegister.ts` — `BrollRefusal` (set) :14 · `BrollRegisterInput` :23 · `BrollRegisterOk` :33 · `BrollRegisterFail` :43 · `BrollRegisterResult` :48
 - `server/src/utils/chapterExtraction.ts` — `SrtSegment` :31 · `ChapterInfo` :40 · `MatchResult` :264 · `InternalChapterResult` :549
 - `server/src/utils/chapterMove.ts` — `MoveCandidate` :12
 - `server/src/utils/chapterRecording.ts` — `SegmentInfo` :14 · `ChapterSegments` :23
 - `server/src/utils/diskUtils.ts` — `NodeDirent` :39
 - `server/src/utils/finalMedia.ts` — `FinalMediaLocation` (set) :16 · `FinalVideoInfo` :19 · `FinalSrtInfo` :27 · `AdditionalSegment` :34 · `FinalMediaResponse` :40
-- `server/src/utils/flitoolsClient.ts` — `TranscriptHealth` :10 · `FlitoolsJobView` :16 · `FlitoolsFailure` (set) :42 · `FlitoolsClient` :54 · `RunOptions` :123
+- `server/src/utils/flitoolsClient.ts` — `TranscriptHealth` :12 · `FlitoolsJobView` :18 · `FlitoolsFailure` (set) :44 · `FlitoolsClient` :56 · `RunOptions` :129
 - `server/src/utils/loopback.ts` — `LOOPBACK_HOSTS` (set) :13
 - `server/src/utils/micCheckStore.ts` — `StartSessionInput` :57 · `FinishSessionInput` :264
 - `server/src/utils/nextProjectCode.ts` — `SeriesCode` :21 · `NextCodeResult` :71
@@ -173,10 +177,10 @@ These constructs are outside what this extractor reads **on every run, in every 
 
 ## Coverage census
 
-**452** top-level declarations counted = **396** mirrored + **2** listed as gaps + **54** declared but not read.
+**469** top-level declarations counted = **406** mirrored + **3** listed as gaps + **60** declared but not read.
 
 Counted: every top-level interface, enum, class and type alias (exported or not) and every exported constant, in the files in scope.
-Not counted, as not schema-bearing: 1 function, 4 function types, 32 literal constants.
+Not counted, as not schema-bearing: 5 functions, 4 function types, 35 literal constants.
 
 | file | declared | mirrored | gaps | not read |
 |---|---|---|---|---|
@@ -197,9 +201,12 @@ Not counted, as not schema-bearing: 1 function, 4 function types, 32 literal con
 | `client/src/utils/micGrading.ts` | 6 | 5 | 0 | **1** |
 | `client/src/utils/micTrajectory.ts` | 6 | 5 | 0 | **1** |
 | `server/src/WatcherManager.ts` | 2 | 1 | 0 | **1** |
-| `server/src/config/configManager.ts` | 1 | 0 | 0 | **1** |
+| `server/src/config/configManager.ts` | 2 | 0 | 0 | **2** |
 | `server/src/config/env.ts` | 2 | 0 | 0 | **2** |
 | `server/src/config/logger.ts` | 2 | 0 | 0 | **2** |
+| `server/src/door/describe.ts` | 3 | 1 | 1 | **1** |
+| `server/src/events/routeTable.ts` | 9 | 6 | 0 | **3** |
+| `server/src/events/seam.ts` | 3 | 2 | 0 | **1** |
 | `server/src/middleware/errorHandler.ts` | 1 | 0 | 0 | **1** |
 | `server/src/routes/miccheck.ts` | 1 | 0 | 0 | **1** |
 | `server/src/utils/aspectCheck.ts` | 3 | 2 | 0 | **1** |
@@ -629,6 +636,43 @@ FR-41: Time format styles
 | `production` | `server/src/config/env.ts:6` |
 | `test` | `server/src/config/env.ts:6` |
 
+### `server/src/events/routeTable.Method` — `server/src/events/routeTable.ts:10`
+
+The ONE route table: every web route FliHub answers, named as a verb (plan §4 FliHub; names from
+
+*literal union type alias `Method` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `GET` | `server/src/events/routeTable.ts:10` |
+| `POST` | `server/src/events/routeTable.ts:10` |
+| `PUT` | `server/src/events/routeTable.ts:10` |
+| `PATCH` | `server/src/events/routeTable.ts:10` |
+| `DELETE` | `server/src/events/routeTable.ts:10` |
+
+### `server/src/events/routeTable.Effect` — `server/src/events/routeTable.ts:11`
+
+*literal union type alias `Effect` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `read-only` | `server/src/events/routeTable.ts:11` |
+| `reversible-write` | `server/src/events/routeTable.ts:11` |
+| `destructive` | `server/src/events/routeTable.ts:11` |
+| `external-side-effect` | `server/src/events/routeTable.ts:11` |
+
+### `server/src/events/routeTable.ID_PATTERNS` — `server/src/events/routeTable.ts:14-20`
+
+*`as const` object keys `ID_PATTERNS`, typed from by `keyof typeof ID_PATTERNS` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `brand` | `server/src/events/routeTable.ts:15` |
+| `project` | `server/src/events/routeTable.ts:16` |
+| `code` | `server/src/events/routeTable.ts:17` |
+| `video` | `server/src/events/routeTable.ts:18` |
+| `id` | `server/src/events/routeTable.ts:19` |
+
 ### `server/src/scripts/scanProjects.DiscrepancyType` — `server/src/scripts/scanProjects.ts:30`
 
 *literal union type alias `DiscrepancyType` - a single declaring symbol*
@@ -659,28 +703,28 @@ FR-41: Time format styles
 | `brands.json` | `server/src/utils/brands.ts:19` |
 | `disk` | `server/src/utils/brands.ts:19` |
 
-### `server/src/utils/brollRegister.BrollRefusal` — `server/src/utils/brollRegister.ts:13-20`
+### `server/src/utils/brollRegister.BrollRefusal` — `server/src/utils/brollRegister.ts:14-21`
 
 *literal union type alias `BrollRefusal` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `file-not-found` | `server/src/utils/brollRegister.ts:14` |
-| `unusable-file` | `server/src/utils/brollRegister.ts:15` |
-| `project-not-found` | `server/src/utils/brollRegister.ts:16` |
-| `project-ambiguous` | `server/src/utils/brollRegister.ts:17` |
-| `invalid-input` | `server/src/utils/brollRegister.ts:18` |
-| `unavailable` | `server/src/utils/brollRegister.ts:19` |
-| `failed` | `server/src/utils/brollRegister.ts:20` |
+| `file-not-found` | `server/src/utils/brollRegister.ts:15` |
+| `unusable-file` | `server/src/utils/brollRegister.ts:16` |
+| `project-not-found` | `server/src/utils/brollRegister.ts:17` |
+| `project-ambiguous` | `server/src/utils/brollRegister.ts:18` |
+| `invalid-input` | `server/src/utils/brollRegister.ts:19` |
+| `unavailable` | `server/src/utils/brollRegister.ts:20` |
+| `failed` | `server/src/utils/brollRegister.ts:21` |
 
-### `server/src/utils/brollRegister.BrollRegisterResult.ok` — `server/src/utils/brollRegister.ts:47`
+### `server/src/utils/brollRegister.BrollRegisterResult.ok` — `server/src/utils/brollRegister.ts:48`
 
 *the `ok` discriminator of union type `BrollRegisterResult` - each value declared by a literal type in one variant*
 
 | value | declared at |
 |---|---|
-| `true` | `server/src/utils/brollRegister.ts:33` |
-| `false` | `server/src/utils/brollRegister.ts:43` |
+| `true` | `server/src/utils/brollRegister.ts:34` |
+| `false` | `server/src/utils/brollRegister.ts:44` |
 
 ### `server/src/utils/chapterExtraction.MatchResult.matchType` — `server/src/utils/chapterExtraction.ts:266`
 
@@ -702,49 +746,49 @@ FR-41: Time format styles
 | `s3-staging` | `server/src/utils/finalMedia.ts:16` |
 | `root` | `server/src/utils/finalMedia.ts:16` |
 
-### `server/src/utils/flitoolsClient.FlitoolsJobView.status` — `server/src/utils/flitoolsClient.ts:18`
+### `server/src/utils/flitoolsClient.FlitoolsJobView.status` — `server/src/utils/flitoolsClient.ts:20`
 
 *literal union type of `status` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `queued` | `server/src/utils/flitoolsClient.ts:18` |
-| `running` | `server/src/utils/flitoolsClient.ts:18` |
-| `done` | `server/src/utils/flitoolsClient.ts:18` |
-| `failed` | `server/src/utils/flitoolsClient.ts:18` |
+| `queued` | `server/src/utils/flitoolsClient.ts:20` |
+| `running` | `server/src/utils/flitoolsClient.ts:20` |
+| `done` | `server/src/utils/flitoolsClient.ts:20` |
+| `failed` | `server/src/utils/flitoolsClient.ts:20` |
 
-### `server/src/utils/flitoolsClient.FlitoolsJobView.upgrade.status` — `server/src/utils/flitoolsClient.ts:24`
+### `server/src/utils/flitoolsClient.FlitoolsJobView.upgrade.status` — `server/src/utils/flitoolsClient.ts:26`
 
 *literal union type of `status` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `queued` | `server/src/utils/flitoolsClient.ts:24` |
-| `running` | `server/src/utils/flitoolsClient.ts:24` |
-| `done` | `server/src/utils/flitoolsClient.ts:24` |
-| `failed` | `server/src/utils/flitoolsClient.ts:24` |
-| `none` | `server/src/utils/flitoolsClient.ts:24` |
+| `queued` | `server/src/utils/flitoolsClient.ts:26` |
+| `running` | `server/src/utils/flitoolsClient.ts:26` |
+| `done` | `server/src/utils/flitoolsClient.ts:26` |
+| `failed` | `server/src/utils/flitoolsClient.ts:26` |
+| `none` | `server/src/utils/flitoolsClient.ts:26` |
 
-### `server/src/utils/flitoolsClient.FlitoolsJobView.result.reused` — `server/src/utils/flitoolsClient.ts:35`
+### `server/src/utils/flitoolsClient.FlitoolsJobView.result.reused` — `server/src/utils/flitoolsClient.ts:37`
 
 *literal union type of `reused` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `cache` | `server/src/utils/flitoolsClient.ts:35` |
-| `beside` | `server/src/utils/flitoolsClient.ts:35` |
+| `cache` | `server/src/utils/flitoolsClient.ts:37` |
+| `beside` | `server/src/utils/flitoolsClient.ts:37` |
 
-### `server/src/utils/flitoolsClient.FlitoolsFailure` — `server/src/utils/flitoolsClient.ts:42`
+### `server/src/utils/flitoolsClient.FlitoolsFailure` — `server/src/utils/flitoolsClient.ts:44`
 
 *literal union type alias `FlitoolsFailure` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `unavailable` | `server/src/utils/flitoolsClient.ts:42` |
-| `refused` | `server/src/utils/flitoolsClient.ts:42` |
-| `job-not-found` | `server/src/utils/flitoolsClient.ts:42` |
-| `failed` | `server/src/utils/flitoolsClient.ts:42` |
-| `not-saved` | `server/src/utils/flitoolsClient.ts:42` |
+| `unavailable` | `server/src/utils/flitoolsClient.ts:44` |
+| `refused` | `server/src/utils/flitoolsClient.ts:44` |
+| `job-not-found` | `server/src/utils/flitoolsClient.ts:44` |
+| `failed` | `server/src/utils/flitoolsClient.ts:44` |
+| `not-saved` | `server/src/utils/flitoolsClient.ts:44` |
 
 ### `server/src/utils/nextProjectCode.NextCodeResult.state` — `server/src/utils/nextProjectCode.ts:72`
 
@@ -1497,16 +1541,16 @@ Each set below was read out of the real authority — control flow, membership t
 
 > **REFACTOR (minor): `IMAGE_EXTENSIONS` at server/src/routes/thumbs.ts:11 names the set but does not type it. A z.enum or `as const` + `typeof IMAGE_EXTENSIONS[number]` would make a wrong value a static error rather than a runtime miss.**
 
-### `server/src/routes/transcriptions.scope (membership)` — `server/src/routes/transcriptions.ts:772`
+### `server/src/routes/transcriptions.scope (membership)` — `server/src/routes/transcriptions.ts:781`
 
 *inline membership test `[...].includes(scope)` - no declaring symbol*
 
 | value | read from |
 |---|---|
-| `project` | `server/src/routes/transcriptions.ts:772` |
-| `chapter` | `server/src/routes/transcriptions.ts:772` |
+| `project` | `server/src/routes/transcriptions.ts:781` |
+| `chapter` | `server/src/routes/transcriptions.ts:781` |
 
-> **REFACTOR: the set for `scope` is inlined at server/src/routes/transcriptions.ts:772. Name it once (z.enum / literal union) so it has one authority.**
+> **REFACTOR: the set for `scope` is inlined at server/src/routes/transcriptions.ts:781. Name it once (z.enum / literal union) so it has one authority.**
 
 ### `server/src/routes/video.folder (branching)` — `server/src/routes/video.ts:98`
 
@@ -3156,6 +3200,61 @@ WatcherManager centralizes all file system watchers.
 | `YLO_BEARER_TOKEN` | `z.string().optional()` | — | `server/src/config/env.ts:11` |
 | `YLO_INBOX_URL` | `z.string().url().optional()` | — | `server/src/config/env.ts:12` |
 
+### `server/src/door/describe.DoorIdentity` — interface — `server/src/door/describe.ts:71-75`
+
+| field | type | default | at |
+|---|---|---|---|
+| `gitSha` | `string \| null` | — | `server/src/door/describe.ts:72` |
+| `startedAt` | `string` | — | `server/src/door/describe.ts:73` |
+| `port` | `number` | — | `server/src/door/describe.ts:74` |
+
+### `server/src/door/router.DoorDeps` — interface — `server/src/door/router.ts:6-12`
+
+| field | type | default | at | note |
+|---|---|---|---|---|
+| `events` | `Pick<FlihubEvents, 'record'> → server/src/events/seam.FlihubEvents` | — | `server/src/door/router.ts:8` | The call recorder: each verb asked for on /api/rpc is recorded here, the door's seam. |
+| `identity` | `DoorIdentity → server/src/door/describe.DoorIdentity` | — | `server/src/door/router.ts:9` |  |
+| `context` | `() => Promise<{ brand: string; project: string } \| null>` | — | `server/src/door/router.ts:11` | The brand + project FliHub is pointed at, or null. |
+
+### `server/src/events/routeTable.Route` — interface — `server/src/events/routeTable.ts:26-37`
+
+| field | type | default | at | note |
+|---|---|---|---|---|
+| `method` | `Method → server/src/events/routeTable.Method` | — | `server/src/events/routeTable.ts:27` |  |
+| `path` | `string` | — | `server/src/events/routeTable.ts:29` | The full Express path. |
+| `verb` | `string` | — | `server/src/events/routeTable.ts:30` |  |
+| `effect` | `Effect → server/src/events/routeTable.Effect` | — | `server/src/events/routeTable.ts:31` |  |
+| `description` | `string` | — | `server/src/events/routeTable.ts:32` |  |
+| `ids` | `?: Partial<Record<IdName, IdSource>> → server/src/events/routeTable.IdName, server/src/events/routeTable.IdSource` | — | `server/src/events/routeTable.ts:33` |  |
+| `star` | `?: true` | — | `server/src/events/routeTable.ts:34` |  |
+| `door` | `?: true` | — | `server/src/events/routeTable.ts:36` | `POST /api/rpc`: the verb is in the body, and the door records it. |
+
+### `server/src/events/routeTable.NotVerb` — interface — `server/src/events/routeTable.ts:40-45`
+
+A route that is not a verb, and so is not recorded: bytes, developer pages, the mic tick.
+
+| field | type | default | at |
+|---|---|---|---|
+| `method` | `Method → server/src/events/routeTable.Method` | — | `server/src/events/routeTable.ts:41` |
+| `path` | `string` | — | `server/src/events/routeTable.ts:42` |
+| `verb` | `null` | — | `server/src/events/routeTable.ts:43` |
+| `why` | `string` | — | `server/src/events/routeTable.ts:44` |
+
+### `server/src/events/seam.CallContext` — interface — `server/src/events/seam.ts:34-37`
+
+| field | type | default | at |
+|---|---|---|---|
+| `principal` | `string` | — | `server/src/events/seam.ts:35` |
+| `ids` | `ReturnType<typeof readCallIds> → readCallIds (@flivideo/core)` | — | `server/src/events/seam.ts:36` |
+
+### `server/src/events/seam.FlihubEvents` — interface — `server/src/events/seam.ts:72-78`
+
+| field | type | default | at | note |
+|---|---|---|---|---|
+| `record` | `(verb: string, input: unknown, req: Request): CallContext` | — | `server/src/events/seam.ts:74` | Record one call. Returns who made it and its ids. |
+| `middleware` | `RequestHandler → RequestHandler (express)` | — | `server/src/events/seam.ts:76` | Records the call a request is, then runs the rest of the request under it. |
+| `flush` | `(): Promise<boolean>` | — | `server/src/events/seam.ts:77` |  |
+
 ### `server/src/routes/index.RecentRename` — interface — `server/src/routes/index.ts:59-68`
 
 | field | type | default | at | note |
@@ -3202,23 +3301,23 @@ WatcherManager centralizes all file system watchers.
 | `size` | `number` | — | `server/src/routes/thumbs.ts:75` |
 | `dataUrl` | `string` | — | `server/src/routes/thumbs.ts:76` |
 
-### `server/src/routes/transcriptions.Pass2Watch` — interface — `server/src/routes/transcriptions.ts:40-45`
+### `server/src/routes/transcriptions.Pass2Watch` — interface — `server/src/routes/transcriptions.ts:41-46`
 
 FliTools' background pass 2 for a take FliHub transcribed: watched so it lands under the take's current name.
 
 | field | type | default | at |
 |---|---|---|---|
-| `jobId` | `string` | — | `server/src/routes/transcriptions.ts:41` |
-| `path` | `string` | — | `server/src/routes/transcriptions.ts:42` |
-| `since` | `number` | — | `server/src/routes/transcriptions.ts:43` |
-| `retried` | `?: boolean` | — | `server/src/routes/transcriptions.ts:44` |
+| `jobId` | `string` | — | `server/src/routes/transcriptions.ts:42` |
+| `path` | `string` | — | `server/src/routes/transcriptions.ts:43` |
+| `since` | `number` | — | `server/src/routes/transcriptions.ts:44` |
+| `retried` | `?: boolean` | — | `server/src/routes/transcriptions.ts:45` |
 
-### `server/src/routes/transcriptions.FollowOptions` — interface — `server/src/routes/transcriptions.ts:47-52`
+### `server/src/routes/transcriptions.FollowOptions` — interface — `server/src/routes/transcriptions.ts:48-53`
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `stateFile` | `?: string \| null` | — | `server/src/routes/transcriptions.ts:49` | Where the rename records and pass-2 watches survive a restart (null = memory only). |
-| `pass2PollMs` | `?: number` | — | `server/src/routes/transcriptions.ts:51` | How often to ask FliTools about watched pass-2 jobs (0 = never on a timer; tests call checkPass2). |
+| `stateFile` | `?: string \| null` | — | `server/src/routes/transcriptions.ts:50` | Where the rename records and pass-2 watches survive a restart (null = memory only). |
+| `pass2PollMs` | `?: number` | — | `server/src/routes/transcriptions.ts:52` | How often to ask FliTools about watched pass-2 jobs (0 = never on a timer; tests call checkPass2). |
 
 ### `server/src/scripts/scanProjects.Discrepancy` — interface — `server/src/scripts/scanProjects.ts:33-42`
 
@@ -3301,43 +3400,43 @@ FliTools' background pass 2 for a take FliHub transcribed: watched so it lands u
 | `video_projects` | `?: string` | — | `server/src/utils/brands.ts:25` |
 | `ssd_backup` | `?: string` | — | `server/src/utils/brands.ts:25` |
 
-### `server/src/utils/brollRegister.BrollRegisterInput` — interface — `server/src/utils/brollRegister.ts:22-30`
+### `server/src/utils/brollRegister.BrollRegisterInput` — interface — `server/src/utils/brollRegister.ts:23-31`
 
 | field | type | default | at |
 |---|---|---|---|
-| `brand` | `string` | — | `server/src/utils/brollRegister.ts:23` |
-| `project` | `string` | — | `server/src/utils/brollRegister.ts:24` |
-| `file` | `string` | — | `server/src/utils/brollRegister.ts:25` |
-| `title` | `?: string` | — | `server/src/utils/brollRegister.ts:26` |
-| `tags` | `string[]` | — | `server/src/utils/brollRegister.ts:27` |
-| `takeId` | `string` | — | `server/src/utils/brollRegister.ts:28` |
-| `recordedAt` | `?: string` | — | `server/src/utils/brollRegister.ts:29` |
+| `brand` | `string` | — | `server/src/utils/brollRegister.ts:24` |
+| `project` | `string` | — | `server/src/utils/brollRegister.ts:25` |
+| `file` | `string` | — | `server/src/utils/brollRegister.ts:26` |
+| `title` | `?: string` | — | `server/src/utils/brollRegister.ts:27` |
+| `tags` | `string[]` | — | `server/src/utils/brollRegister.ts:28` |
+| `takeId` | `string` | — | `server/src/utils/brollRegister.ts:29` |
+| `recordedAt` | `?: string` | — | `server/src/utils/brollRegister.ts:30` |
 
-### `server/src/utils/brollRegister.BrollRegisterOk` — interface — `server/src/utils/brollRegister.ts:32-41`
+### `server/src/utils/brollRegister.BrollRegisterOk` — interface — `server/src/utils/brollRegister.ts:33-42`
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `ok` | `true` | — | `server/src/utils/brollRegister.ts:33` |  |
-| `created` | `boolean` | — | `server/src/utils/brollRegister.ts:34` |  |
-| `placed` | `string \| null` | — | `server/src/utils/brollRegister.ts:36` | Where FliStudio put the copy (place: 'copy'); null when the file was already registered. |
-| `assetFile` | `string \| null` | — | `server/src/utils/brollRegister.ts:38` | The registered file, absolute (asset.file) — what we verify exists before clearing the take. |
-| `assetId` | `string \| null` | — | `server/src/utils/brollRegister.ts:39` |  |
-| `warnings` | `string[]` | — | `server/src/utils/brollRegister.ts:40` |  |
+| `ok` | `true` | — | `server/src/utils/brollRegister.ts:34` |  |
+| `created` | `boolean` | — | `server/src/utils/brollRegister.ts:35` |  |
+| `placed` | `string \| null` | — | `server/src/utils/brollRegister.ts:37` | Where FliStudio put the copy (place: 'copy'); null when the file was already registered. |
+| `assetFile` | `string \| null` | — | `server/src/utils/brollRegister.ts:39` | The registered file, absolute (asset.file) — what we verify exists before clearing the take. |
+| `assetId` | `string \| null` | — | `server/src/utils/brollRegister.ts:40` |  |
+| `warnings` | `string[]` | — | `server/src/utils/brollRegister.ts:41` |  |
 
-### `server/src/utils/brollRegister.BrollRegisterFail` — interface — `server/src/utils/brollRegister.ts:42-46`
+### `server/src/utils/brollRegister.BrollRegisterFail` — interface — `server/src/utils/brollRegister.ts:43-47`
 
 | field | type | default | at |
 |---|---|---|---|
-| `ok` | `false` | — | `server/src/utils/brollRegister.ts:43` |
-| `refusal` | `BrollRefusal → server/src/utils/brollRegister.BrollRefusal` | — | `server/src/utils/brollRegister.ts:44` |
-| `message` | `string` | — | `server/src/utils/brollRegister.ts:45` |
+| `ok` | `false` | — | `server/src/utils/brollRegister.ts:44` |
+| `refusal` | `BrollRefusal → server/src/utils/brollRegister.BrollRefusal` | — | `server/src/utils/brollRegister.ts:45` |
+| `message` | `string` | — | `server/src/utils/brollRegister.ts:46` |
 
-### `server/src/utils/brollRegister.BrollRegisterResult` — type-union on `ok` — `server/src/utils/brollRegister.ts:47`
+### `server/src/utils/brollRegister.BrollRegisterResult` — type-union on `ok` — `server/src/utils/brollRegister.ts:48`
 
 | variant | shape | default | at |
 |---|---|---|---|
-| `true` | `BrollRegisterOk` | — | `server/src/utils/brollRegister.ts:33` |
-| `false` | `BrollRegisterFail` | — | `server/src/utils/brollRegister.ts:43` |
+| `true` | `BrollRegisterOk` | — | `server/src/utils/brollRegister.ts:34` |
+| `false` | `BrollRegisterFail` | — | `server/src/utils/brollRegister.ts:44` |
 
 ### `server/src/utils/chapterExtraction.SrtSegment` — interface — `server/src/utils/chapterExtraction.ts:31-37`
 
@@ -3455,91 +3554,89 @@ Sequence numbers for takes MOVED into another chapter.
 | `srt` | `?: FinalSrtInfo → server/src/utils/finalMedia.FinalSrtInfo` | — | `server/src/utils/finalMedia.ts:43` |
 | `additionalSegments` | `?: AdditionalSegment[] → server/src/utils/finalMedia.AdditionalSegment` | — | `server/src/utils/finalMedia.ts:44` |
 
-### `server/src/utils/flitoolsClient.TranscriptHealth` — interface — `server/src/utils/flitoolsClient.ts:10-14`
-
-B584 (David, 2026-09-27): FliTools (:7161) is the suite's only transcriber; FliHub is a caller.
+### `server/src/utils/flitoolsClient.TranscriptHealth` — interface — `server/src/utils/flitoolsClient.ts:12-16`
 
 | field | type | default | at |
 |---|---|---|---|
-| `suspect` | `boolean` | — | `server/src/utils/flitoolsClient.ts:11` |
-| `reasons` | `string[]` | — | `server/src/utils/flitoolsClient.ts:12` |
-| `retried` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:13` |
+| `suspect` | `boolean` | — | `server/src/utils/flitoolsClient.ts:13` |
+| `reasons` | `string[]` | — | `server/src/utils/flitoolsClient.ts:14` |
+| `retried` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:15` |
 
-### `server/src/utils/flitoolsClient.FlitoolsJobView` — interface — `server/src/utils/flitoolsClient.ts:16-40`
+### `server/src/utils/flitoolsClient.FlitoolsJobView` — interface — `server/src/utils/flitoolsClient.ts:18-42`
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `id` | `string` | — | `server/src/utils/flitoolsClient.ts:17` |  |
-| `status` | `'queued' \| 'running' \| 'done' \| 'failed'` | — | `server/src/utils/flitoolsClient.ts:18` |  |
-| `pct` | `?: number` | — | `server/src/utils/flitoolsClient.ts:19` |  |
-| `phase` | `?: string` | — | `server/src/utils/flitoolsClient.ts:20` |  |
-| `health` | `?: TranscriptHealth → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:21` |  |
-| `error` | `?: unknown` | — | `server/src/utils/flitoolsClient.ts:22` |  |
-| `upgrade` | `?: { jobId: string \| null; status: 'queued' \| 'running' \| 'done' \| 'failed' \| 'none'; provider?: string; why?: string }` | — | `server/src/utils/flitoolsClient.ts:24` | On a fast job: FliTools' background edit-grade pass 2 for the same content. |
-| `note` | `?: string` | — | `server/src/utils/flitoolsClient.ts:26` | On an edit job: why it did not replace the transcript ("the recording changed or is gone…"). |
-| `upgraded` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:27` |  |
-| `result` | `?: { transcript?: { engine?: { name?: string; model?: string }; health?: TranscriptHealth; source?: { sha256?: string }; verbatim?: boolean; }… → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:28` |  |
+| `id` | `string` | — | `server/src/utils/flitoolsClient.ts:19` |  |
+| `status` | `'queued' \| 'running' \| 'done' \| 'failed'` | — | `server/src/utils/flitoolsClient.ts:20` |  |
+| `pct` | `?: number` | — | `server/src/utils/flitoolsClient.ts:21` |  |
+| `phase` | `?: string` | — | `server/src/utils/flitoolsClient.ts:22` |  |
+| `health` | `?: TranscriptHealth → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:23` |  |
+| `error` | `?: unknown` | — | `server/src/utils/flitoolsClient.ts:24` |  |
+| `upgrade` | `?: { jobId: string \| null; status: 'queued' \| 'running' \| 'done' \| 'failed' \| 'none'; provider?: string; why?: string }` | — | `server/src/utils/flitoolsClient.ts:26` | On a fast job: FliTools' background edit-grade pass 2 for the same content. |
+| `note` | `?: string` | — | `server/src/utils/flitoolsClient.ts:28` | On an edit job: why it did not replace the transcript ("the recording changed or is gone…"). |
+| `upgraded` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:29` |  |
+| `result` | `?: { transcript?: { engine?: { name?: string; model?: string }; health?: TranscriptHealth; source?: { sha256?: string }; verbatim?: boolean; }… → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:30` |  |
 
-### `server/src/utils/flitoolsClient.FlitoolsJobView.upgrade` — type — `server/src/utils/flitoolsClient.ts:24`
-
-| field | type | default | at |
-|---|---|---|---|
-| `jobId` | `string \| null` | — | `server/src/utils/flitoolsClient.ts:24` |
-| `status` | `'queued' \| 'running' \| 'done' \| 'failed' \| 'none'` | — | `server/src/utils/flitoolsClient.ts:24` |
-| `provider` | `?: string` | — | `server/src/utils/flitoolsClient.ts:24` |
-| `why` | `?: string` | — | `server/src/utils/flitoolsClient.ts:24` |
-
-### `server/src/utils/flitoolsClient.FlitoolsJobView.result` — type — `server/src/utils/flitoolsClient.ts:28-39`
+### `server/src/utils/flitoolsClient.FlitoolsJobView.upgrade` — type — `server/src/utils/flitoolsClient.ts:26`
 
 | field | type | default | at |
 |---|---|---|---|
-| `transcript` | `?: { engine?: { name?: string; model?: string }; health?: TranscriptHealth; source?: { sha256?: string }; verbatim?: boolean; } → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:29` |
-| `reused` | `?: null \| 'cache' \| 'beside'` | — | `server/src/utils/flitoolsClient.ts:35` |
-| `files` | `?: { json: string; srt: string; txt: string } \| null` | — | `server/src/utils/flitoolsClient.ts:36` |
-| `saveError` | `?: string` | — | `server/src/utils/flitoolsClient.ts:37` |
-| `trashed` | `?: string[]` | — | `server/src/utils/flitoolsClient.ts:38` |
+| `jobId` | `string \| null` | — | `server/src/utils/flitoolsClient.ts:26` |
+| `status` | `'queued' \| 'running' \| 'done' \| 'failed' \| 'none'` | — | `server/src/utils/flitoolsClient.ts:26` |
+| `provider` | `?: string` | — | `server/src/utils/flitoolsClient.ts:26` |
+| `why` | `?: string` | — | `server/src/utils/flitoolsClient.ts:26` |
 
-### `server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript` — type — `server/src/utils/flitoolsClient.ts:29-34`
-
-| field | type | default | at |
-|---|---|---|---|
-| `engine` | `?: { name?: string; model?: string }` | — | `server/src/utils/flitoolsClient.ts:30` |
-| `health` | `?: TranscriptHealth → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:31` |
-| `source` | `?: { sha256?: string }` | — | `server/src/utils/flitoolsClient.ts:32` |
-| `verbatim` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:33` |
-
-### `server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript.engine` — type — `server/src/utils/flitoolsClient.ts:30`
+### `server/src/utils/flitoolsClient.FlitoolsJobView.result` — type — `server/src/utils/flitoolsClient.ts:30-41`
 
 | field | type | default | at |
 |---|---|---|---|
-| `name` | `?: string` | — | `server/src/utils/flitoolsClient.ts:30` |
-| `model` | `?: string` | — | `server/src/utils/flitoolsClient.ts:30` |
+| `transcript` | `?: { engine?: { name?: string; model?: string }; health?: TranscriptHealth; source?: { sha256?: string }; verbatim?: boolean; } → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:31` |
+| `reused` | `?: null \| 'cache' \| 'beside'` | — | `server/src/utils/flitoolsClient.ts:37` |
+| `files` | `?: { json: string; srt: string; txt: string } \| null` | — | `server/src/utils/flitoolsClient.ts:38` |
+| `saveError` | `?: string` | — | `server/src/utils/flitoolsClient.ts:39` |
+| `trashed` | `?: string[]` | — | `server/src/utils/flitoolsClient.ts:40` |
 
-### `server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript.source` — type — `server/src/utils/flitoolsClient.ts:32`
-
-| field | type | default | at |
-|---|---|---|---|
-| `sha256` | `?: string` | — | `server/src/utils/flitoolsClient.ts:32` |
-
-### `server/src/utils/flitoolsClient.FlitoolsClient` — interface — `server/src/utils/flitoolsClient.ts:54-61`
+### `server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript` — type — `server/src/utils/flitoolsClient.ts:31-36`
 
 | field | type | default | at |
 |---|---|---|---|
-| `baseUrl` | `string` | — | `server/src/utils/flitoolsClient.ts:55` |
-| `submit` | `(path: string, opts?: { force?: boolean; forceSave?: boolean; language?: string; tier?: 'fast' \| 'edit' \| 'both' }): Promise<Flitools…` | — | `server/src/utils/flitoolsClient.ts:56` |
-| `job` | `(id: string): Promise<FlitoolsJobView>` | — | `server/src/utils/flitoolsClient.ts:60` |
+| `engine` | `?: { name?: string; model?: string }` | — | `server/src/utils/flitoolsClient.ts:32` |
+| `health` | `?: TranscriptHealth → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:33` |
+| `source` | `?: { sha256?: string }` | — | `server/src/utils/flitoolsClient.ts:34` |
+| `verbatim` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:35` |
 
-### `server/src/utils/flitoolsClient.RunOptions` — interface — `server/src/utils/flitoolsClient.ts:123-131`
+### `server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript.engine` — type — `server/src/utils/flitoolsClient.ts:32`
 
 | field | type | default | at |
 |---|---|---|---|
-| `force` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:124` |
-| `forceSave` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:125` |
-| `language` | `?: string` | — | `server/src/utils/flitoolsClient.ts:126` |
-| `pollMs` | `?: number` | — | `server/src/utils/flitoolsClient.ts:127` |
-| `onProgress` | `?: (view: FlitoolsJobView) => void → server/src/utils/flitoolsClient.FlitoolsJobView` | — | `server/src/utils/flitoolsClient.ts:128` |
-| `isAborted` | `?: () => boolean` | — | `server/src/utils/flitoolsClient.ts:129` |
-| `sleep` | `?: (ms: number) => Promise<void>` | — | `server/src/utils/flitoolsClient.ts:130` |
+| `name` | `?: string` | — | `server/src/utils/flitoolsClient.ts:32` |
+| `model` | `?: string` | — | `server/src/utils/flitoolsClient.ts:32` |
+
+### `server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript.source` — type — `server/src/utils/flitoolsClient.ts:34`
+
+| field | type | default | at |
+|---|---|---|---|
+| `sha256` | `?: string` | — | `server/src/utils/flitoolsClient.ts:34` |
+
+### `server/src/utils/flitoolsClient.FlitoolsClient` — interface — `server/src/utils/flitoolsClient.ts:56-63`
+
+| field | type | default | at |
+|---|---|---|---|
+| `baseUrl` | `string` | — | `server/src/utils/flitoolsClient.ts:57` |
+| `submit` | `(path: string, opts?: { force?: boolean; forceSave?: boolean; language?: string; tier?: 'fast' \| 'edit' \| 'both' }): Promise<Flitools…` | — | `server/src/utils/flitoolsClient.ts:58` |
+| `job` | `(id: string): Promise<FlitoolsJobView>` | — | `server/src/utils/flitoolsClient.ts:62` |
+
+### `server/src/utils/flitoolsClient.RunOptions` — interface — `server/src/utils/flitoolsClient.ts:129-137`
+
+| field | type | default | at |
+|---|---|---|---|
+| `force` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:130` |
+| `forceSave` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:131` |
+| `language` | `?: string` | — | `server/src/utils/flitoolsClient.ts:132` |
+| `pollMs` | `?: number` | — | `server/src/utils/flitoolsClient.ts:133` |
+| `onProgress` | `?: (view: FlitoolsJobView) => void → server/src/utils/flitoolsClient.FlitoolsJobView` | — | `server/src/utils/flitoolsClient.ts:134` |
+| `isAborted` | `?: () => boolean` | — | `server/src/utils/flitoolsClient.ts:135` |
+| `sleep` | `?: (ms: number) => Promise<void>` | — | `server/src/utils/flitoolsClient.ts:136` |
 
 ### `server/src/utils/micCheckStore.StartSessionInput` — interface — `server/src/utils/micCheckStore.ts:57-62`
 
@@ -5513,6 +5610,7 @@ These were looked at and could not be resolved to an authority. **Nothing is gue
 | subject | why | looked at |
 |---|---|---|
 | 2 hand-written declaration file(s) excluded by default | `*.d.ts` is excluded so build output cannot shadow its source; these have no sibling source, so their declarations are NOT on this page. Re-run with --no-default-excludes (and your own --exclude list) to include them. | `client/src/vite-env.d.ts`<br>`server/src/types/string-comparisons.d.ts` |
+| schemas built by `defineFailureCodes(...)` (1 use) | built by calling `defineFailureCodes(...)` imported from `@flivideo/core`; package helpers are not expanded - see that package's own mirror | `defineFailureCodes({ 'invalid-input': JSONRPC_CODES.invalidParams, 'unknown-capability': JSONRPC_CODES.methodNotFound, internal: JSONRPC_CO… (server/src/door/describe.ts:26)` |
 | shared/contextSchemas.ContextBodySchema | shape computed by `.partial(...)` - a transform of another schema, not expanded | `z.object({ brand: NonEmpty, project: NonEmpty, video: VideoFolderName }).partial() (shared/contextSchemas.ts:15)` |
 
 ### Declared but not read
@@ -5521,16 +5619,17 @@ The census found these top-level declarations and the extractor did not mirror t
 
 | family | count | declarations |
 |---|---|---|
-| object constant | 12 | `client/src/components/shared/ShipsSelector.SHIPS_LABEL` `client/src/components/shared/ShipsSelector.tsx:17`<br>`client/src/constants/queryKeys.QUERY_KEYS` `client/src/constants/queryKeys.ts:5`<br>`client/src/constants/stages.STAGE_DISPLAY` `client/src/constants/stages.ts:4`<br>`server/src/config/configManager.DEFAULT_DISK_THRESHOLDS` `server/src/config/configManager.ts:7`<br>`server/src/config/env.env` `server/src/config/env.ts:25`<br>`server/src/config/logger.log` `server/src/config/logger.ts:20`<br>`server/src/utils/formatters.STATUS` `server/src/utils/formatters.ts:151`<br>`shared/constants.FILE_SIZE` `shared/constants.ts:6`<br>`shared/constants.WATCHER` `shared/constants.ts:14`<br>`shared/naming.NAMING_RULES` `shared/naming.ts:48`<br>`shared/naming.PATTERNS` `shared/naming.ts:87`<br>`shared/types.STAGE_LABELS` `shared/types.ts:346` |
-| array constant | 11 | `client/src/constants/stages.STAGE_ORDER` `client/src/constants/stages.ts:73`<br>`client/src/hooks/useBrollApi.BROLL_QUERY_KEY` `client/src/hooks/useBrollApi.ts:12`<br>`client/src/hooks/useOpenContextApi.OPEN_CONTEXT_KEY` `client/src/hooks/useOpenContextApi.ts:8`<br>`client/src/hooks/useSetsApi.SETS_QUERY_KEY` `client/src/hooks/useSetsApi.ts:12`<br>`client/src/utils/micGrading.SHORT_TERM_GREEN` `client/src/utils/micGrading.ts:38`<br>`server/src/utils/holdUtils.HOLD_EXCLUDES` `server/src/utils/holdUtils.ts:10`<br>`shared/apiRegistry.API_ENDPOINTS` `shared/apiRegistry.ts:38`<br>`shared/contextSchemas.REFUSAL_CODES` `shared/contextSchemas.ts:36`<br>`shared/naming.RECORDING_EXTENSIONS` `shared/naming.ts:21`<br>`shared/types.DEFAULT_PROJECT_STAGES` `shared/types.ts:333`<br>`shared/types.DEFAULT_TAGS` `shared/types.ts:294` |
-| const built by a call (helper or non-zod call) | 11 | `client/src/config.API_URL` `client/src/config.ts:14`<br>`client/src/hooks/useStorageApi.useArchiveProject` `client/src/hooks/useStorageApi.ts:79`<br>`client/src/hooks/useStorageApi.useHeldArchiveProject` `client/src/hooks/useStorageApi.ts:83`<br>`client/src/hooks/useStorageApi.useHoldProject` `client/src/hooks/useStorageApi.ts:77`<br>`client/src/hooks/useStorageApi.useRestoreHeld` `client/src/hooks/useStorageApi.ts:78`<br>`client/src/hooks/useStorageApi.useUnarchiveProject` `client/src/hooks/useStorageApi.ts:80`<br>`client/src/hooks/useVideoPlayback.SPEED_STORAGE_KEY` `client/src/hooks/useVideoPlayback.ts:15`<br>`client/src/hooks/useVideoPlayback.speedMemory` `client/src/hooks/useVideoPlayback.ts:19`<br>`server/src/config/logger.logger` `server/src/config/logger.ts:5`<br>`server/src/utils/brollRegister.DEFAULT_CONTROL_JSON` `server/src/utils/brollRegister.ts:51`<br>`server/src/utils/poemWuiUtils.BUNDLED_BRAND_CONFIG` `server/src/utils/poemWuiUtils.ts:11` |
-| class | 9 | `client/src/hooks/useConfigApi.BrandConfigSaveError` `client/src/hooks/useConfigApi.ts:92`<br>`client/src/utils/micTrajectory.TrajectoryTracker` `client/src/utils/micTrajectory.ts:69`<br>`server/src/WatcherManager.WatcherManager` `server/src/WatcherManager.ts:29`<br>`server/src/middleware/errorHandler.AppError` `server/src/middleware/errorHandler.ts:15`<br>`server/src/utils/flitoolsClient.FlitoolsError` `server/src/utils/flitoolsClient.ts:44`<br>`server/src/utils/managedBrandConfig.BrandWriteRefusedError` `server/src/utils/managedBrandConfig.ts:66`<br>`server/src/utils/managedBrandConfig.ChangedElsewhereError` `server/src/utils/managedBrandConfig.ts:54`<br>`server/src/utils/segmentOps.SegmentOpFailed` `server/src/utils/segmentOps.ts:522`<br>`server/src/utils/segmentOps.SegmentOpRefused` `server/src/utils/segmentOps.ts:79` |
+| array constant | 13 | `client/src/constants/stages.STAGE_ORDER` `client/src/constants/stages.ts:73`<br>`client/src/hooks/useBrollApi.BROLL_QUERY_KEY` `client/src/hooks/useBrollApi.ts:12`<br>`client/src/hooks/useOpenContextApi.OPEN_CONTEXT_KEY` `client/src/hooks/useOpenContextApi.ts:8`<br>`client/src/hooks/useSetsApi.SETS_QUERY_KEY` `client/src/hooks/useSetsApi.ts:12`<br>`client/src/utils/micGrading.SHORT_TERM_GREEN` `client/src/utils/micGrading.ts:38`<br>`server/src/config/configManager.DEFAULT_FILE_EXTENSIONS` `server/src/config/configManager.ts:18`<br>`server/src/events/routeTable.ROUTES` `server/src/events/routeTable.ts:76`<br>`server/src/utils/holdUtils.HOLD_EXCLUDES` `server/src/utils/holdUtils.ts:10`<br>`shared/apiRegistry.API_ENDPOINTS` `shared/apiRegistry.ts:38`<br>`shared/contextSchemas.REFUSAL_CODES` `shared/contextSchemas.ts:36`<br>`shared/naming.RECORDING_EXTENSIONS` `shared/naming.ts:21`<br>`shared/types.DEFAULT_PROJECT_STAGES` `shared/types.ts:333`<br>`shared/types.DEFAULT_TAGS` `shared/types.ts:294` |
+| object constant | 13 | `client/src/components/shared/ShipsSelector.SHIPS_LABEL` `client/src/components/shared/ShipsSelector.tsx:17`<br>`client/src/constants/queryKeys.QUERY_KEYS` `client/src/constants/queryKeys.ts:5`<br>`client/src/constants/stages.STAGE_DISPLAY` `client/src/constants/stages.ts:4`<br>`server/src/config/configManager.DEFAULT_DISK_THRESHOLDS` `server/src/config/configManager.ts:7`<br>`server/src/config/env.env` `server/src/config/env.ts:25`<br>`server/src/config/logger.log` `server/src/config/logger.ts:20`<br>`server/src/door/describe.CAPABILITIES` `server/src/door/describe.ts:32`<br>`server/src/utils/formatters.STATUS` `server/src/utils/formatters.ts:151`<br>`shared/constants.FILE_SIZE` `shared/constants.ts:6`<br>`shared/constants.WATCHER` `shared/constants.ts:14`<br>`shared/naming.NAMING_RULES` `shared/naming.ts:48`<br>`shared/naming.PATTERNS` `shared/naming.ts:87`<br>`shared/types.STAGE_LABELS` `shared/types.ts:346` |
+| const built by a call (helper or non-zod call) | 11 | `client/src/config.API_URL` `client/src/config.ts:14`<br>`client/src/hooks/useStorageApi.useArchiveProject` `client/src/hooks/useStorageApi.ts:79`<br>`client/src/hooks/useStorageApi.useHeldArchiveProject` `client/src/hooks/useStorageApi.ts:83`<br>`client/src/hooks/useStorageApi.useHoldProject` `client/src/hooks/useStorageApi.ts:77`<br>`client/src/hooks/useStorageApi.useRestoreHeld` `client/src/hooks/useStorageApi.ts:78`<br>`client/src/hooks/useStorageApi.useUnarchiveProject` `client/src/hooks/useStorageApi.ts:80`<br>`client/src/hooks/useVideoPlayback.SPEED_STORAGE_KEY` `client/src/hooks/useVideoPlayback.ts:15`<br>`client/src/hooks/useVideoPlayback.speedMemory` `client/src/hooks/useVideoPlayback.ts:19`<br>`server/src/config/logger.logger` `server/src/config/logger.ts:5`<br>`server/src/utils/brollRegister.DEFAULT_CONTROL_JSON` `server/src/utils/brollRegister.ts:52`<br>`server/src/utils/poemWuiUtils.BUNDLED_BRAND_CONFIG` `server/src/utils/poemWuiUtils.ts:11` |
+| class | 9 | `client/src/hooks/useConfigApi.BrandConfigSaveError` `client/src/hooks/useConfigApi.ts:92`<br>`client/src/utils/micTrajectory.TrajectoryTracker` `client/src/utils/micTrajectory.ts:69`<br>`server/src/WatcherManager.WatcherManager` `server/src/WatcherManager.ts:29`<br>`server/src/middleware/errorHandler.AppError` `server/src/middleware/errorHandler.ts:15`<br>`server/src/utils/flitoolsClient.FlitoolsError` `server/src/utils/flitoolsClient.ts:46`<br>`server/src/utils/managedBrandConfig.BrandWriteRefusedError` `server/src/utils/managedBrandConfig.ts:66`<br>`server/src/utils/managedBrandConfig.ChangedElsewhereError` `server/src/utils/managedBrandConfig.ts:54`<br>`server/src/utils/segmentOps.SegmentOpFailed` `server/src/utils/segmentOps.ts:522`<br>`server/src/utils/segmentOps.SegmentOpRefused` `server/src/utils/segmentOps.ts:79` |
+| utility-type alias (`Pick` / `Omit` / `Record` / generic instance) | 5 | `client/src/components/MicCheckSnapshot.Analyser` `client/src/components/MicCheckSnapshot.tsx:34`<br>`server/src/events/routeTable.Extra` `server/src/events/routeTable.ts:47`<br>`server/src/events/seam.Input` `server/src/events/seam.ts:52`<br>`server/src/routes/miccheck.IO` `server/src/routes/miccheck.ts:32`<br>`server/src/utils/openContext.ContextController` `server/src/utils/openContext.ts:281` |
 | union of named or mixed types | 4 | `client/src/App.ConfigFocusSection` `client/src/App.tsx:88`<br>`client/src/hooks/useShiftHover.LegacyImageData` `client/src/hooks/useShiftHover.ts:25`<br>`server/src/utils/openContext.LaunchResult` `server/src/utils/openContext.ts:62`<br>`shared/types.ProjectStageOverride` `shared/types.ts:329` |
-| utility-type alias (`Pick` / `Omit` / `Record` / generic instance) | 3 | `client/src/components/MicCheckSnapshot.Analyser` `client/src/components/MicCheckSnapshot.tsx:34`<br>`server/src/routes/miccheck.IO` `server/src/routes/miccheck.ts:32`<br>`server/src/utils/openContext.ContextController` `server/src/utils/openContext.ts:281` |
 | alias of another value (`X = Y`) | 1 | `client/src/hooks/useVideoPlayback.SPEED_PRESETS` `client/src/hooks/useVideoPlayback.ts:13` |
 | constant (other form) | 1 | `client/src/hooks/useVideoAspect.DEFAULT_ASPECT` `client/src/hooks/useVideoAspect.ts:12` |
 | derived type (`keyof typeof`, indexed access, `typeof`) | 1 | `server/src/config/env.Env` `server/src/config/env.ts:33` |
 | generic type alias | 1 | `server/src/utils/aspectCheck.Same` `server/src/utils/aspectCheck.ts:14` |
+| template-literal type or union | 1 | `server/src/events/routeTable.IdSource` `server/src/events/routeTable.ts:24` |
 
 ## Findings — changes needed in the target application
 
@@ -5546,7 +5645,7 @@ These are refactors of the **application**, not of this mirror. Each one convert
 8. `server/src/routes/assets.ts:30` — REFACTOR (minor): `IMAGE_EXTENSIONS` at server/src/routes/assets.ts:30 names the set but does not type it. A z.enum or `as const` + `typeof IMAGE_EXTENSIONS[number]` would make a wrong value a static error rather than a runtime miss.
 9. `server/src/routes/projects.ts:148` — REFACTOR: the set for `priority` is inlined at server/src/routes/projects.ts:148. Name it once (z.enum / literal union) so it has one authority.
 10. `server/src/routes/thumbs.ts:11` — REFACTOR (minor): `IMAGE_EXTENSIONS` at server/src/routes/thumbs.ts:11 names the set but does not type it. A z.enum or `as const` + `typeof IMAGE_EXTENSIONS[number]` would make a wrong value a static error rather than a runtime miss.
-11. `server/src/routes/transcriptions.ts:772` — REFACTOR: the set for `scope` is inlined at server/src/routes/transcriptions.ts:772. Name it once (z.enum / literal union) so it has one authority.
+11. `server/src/routes/transcriptions.ts:781` — REFACTOR: the set for `scope` is inlined at server/src/routes/transcriptions.ts:781. Name it once (z.enum / literal union) so it has one authority.
 12. `server/src/routes/video.ts:98` — REFACTOR: `folder` is a closed set enforced only by control flow at server/src/routes/video.ts:98. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.
 13. `server/src/routes/video.ts:178` — REFACTOR: the set for `ext` is inlined at server/src/routes/video.ts:178. Name it once (z.enum / literal union) so it has one authority.
 14. `server/src/routes/video.ts:264` — REFACTOR: the set for `ext` is inlined at server/src/routes/video.ts:264. Name it once (z.enum / literal union) so it has one authority.
