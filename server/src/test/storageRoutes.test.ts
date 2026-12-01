@@ -169,7 +169,9 @@ describe('storage-panel WU1', () => {
     // WU5: route tests inject a tmp log path so mutation tests don't touch
     // ~/.flihub on the host machine.
     const logPath = nodePath.join(tmpRoot, 'storage-activity.jsonl');
-    const router = createStorageRoutes(() => config, () => logPath);
+    // The throwaway-only guard is switched off here: these tests are about the move itself, on temp
+    // folders. The guard has its own tests (holdDelete.test.ts).
+    const router = createStorageRoutes(() => config, () => logPath, async () => null);
     const app = express() as express.Express & { __logPath: string };
     app.use(express.json());
     app.use('/api/projects', router);
@@ -353,6 +355,24 @@ describe('storage-panel WU1', () => {
       expect(nodeFs.existsSync(nodePath.join(localDir, 'assets', 'img.png'))).toBe(true);
       // HOLDING has the heavy content
       expect(nodeFs.existsSync(nodePath.join(holdingRoot, 'a1', 'recordings', 'a.mov'))).toBe(true);
+    });
+
+    it('refuses a dry run: this Hold would delete', async () => {
+      makeActiveProject('a1');
+      const res = await request(createApp()).post('/api/projects/a1/hold').send({ dryRun: true });
+      expect(res.status).toBe(400);
+      expect(nodeFs.existsSync(nodePath.join(projectsRoot, 'a1', 'recordings'))).toBe(true);
+    });
+
+    it('refuses a heavy folder that is a link out of the project, and deletes nothing', async () => {
+      const outside = nodePath.join(projectsRoot, '..', 'outside');
+      nodeFs.mkdirSync(nodePath.join(outside, 'recordings'), { recursive: true });
+      nodeFs.writeFileSync(nodePath.join(outside, 'recordings', 'keep.mov'), 'x');
+      makeActiveProject('k1');
+      nodeFs.symlinkSync(outside, nodePath.join(projectsRoot, 'k1', 'hub'));
+      const res = await request(createApp()).post('/api/projects/k1/hold').send({});
+      expect(res.status).toBe(409);
+      expect(nodeFs.existsSync(nodePath.join(outside, 'recordings', 'keep.mov'))).toBe(true);
     });
 
     it('refuses when T7 is not mounted', async () => {

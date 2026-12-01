@@ -1003,7 +1003,7 @@ export const API_ENDPOINTS: ApiEndpoint[] = [
     path: '/api/projects/:code/words',
     group: 'State',
     description:
-      "Remember a word for this video: add one entry (fli-core WordInput) to the project fli.words.json through fli-core's locked write. Who: x-fli-principal header, else human:ui.",
+      "Remember a word for this video: add one entry (fli-core WordInput) to the project fli.words.json through fli-core's locked write. Who: x-fli-principal header, else agent:anonymous (a person needs the run token).",
     parameters: [
       {
         name: 'code',

@@ -24,27 +24,11 @@ export function useHoldStatus(code: string | null) {
   return useQuery({
     queryKey: QUERY_KEYS.holdStatus(code ?? ''),
     queryFn: () =>
-      fetchApi<{ success: boolean; data: HoldStatus }>(`/api/projects/${code}/hold/status`)
-        .then(res => res.data),
+      fetchApi<{ success: boolean; data: HoldStatus }>(`/api/projects/${code}/hold/status`).then(
+        (res) => res.data
+      ),
     enabled: !!code,
     staleTime: 30_000,
-  });
-}
-
-// B064: Step 1 of offload — rsync to HOLDING (server auto-verifies, result includes verification)
-export function useHoldProject() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ code, dryRun }: { code: string; dryRun?: boolean }) =>
-      fetchApi<HoldOperationResult>(`/api/projects/${code}/hold`, {
-        method: 'POST',
-        body: JSON.stringify({ dryRun }),
-      }),
-    onSuccess: (_data, { code }) => {
-      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.holdStatus(code) });
-      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projectDisk(code) });
-      void queryClient.invalidateQueries({ queryKey: QUERY_KEYS.archiveInventory });
-    },
   });
 }
 

@@ -6,6 +6,7 @@ import os from 'os';
 import path from 'path';
 import { promises as fs } from 'fs';
 import { createStateRoutes } from '../routes/state.js';
+import { createFlihubEvents, installFrontDoor } from '../events/seam.js';
 import type { Config } from '../../../shared/types.js';
 
 let root: string;
@@ -20,7 +21,8 @@ beforeEach(async () => {
   const config = { projectsRootDirectory: root } as unknown as Config;
   const io = { emit: (event: string) => emitted.push(event) } as never;
   app = express();
-  app.use(express.json());
+  // The front door decides who is calling, and parses the body
+  installFrontDoor(app, createFlihubEvents({ publish: () => {} }));
   app.use(
     '/api',
     createStateRoutes(() => config, io)

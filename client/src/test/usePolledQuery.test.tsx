@@ -19,7 +19,8 @@ describe('a screen’s timer is not a click', () => {
     focusManager.setFocused(true);
     names = [];
     fail = 0;
-    window.fetch = (async (_url: unknown, init?: RequestInit) => {
+    window.fetch = (async (url: unknown, init?: RequestInit) => {
+      if (String(url).endsWith('/api/screen-token')) return Response.json({ token: 't' });
       names.push(new Headers(init?.headers).get('x-fli-principal'));
       if (fail-- > 0) throw new Error('down');
       return new Response('{"busy":true}');

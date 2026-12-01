@@ -11,12 +11,13 @@ import { createFlihubEvents, installFrontDoor } from '../events/seam.js';
 import { flihubManifest } from '../events/manifest.js';
 import { createFlitoolsClient } from '../utils/flitoolsClient.js';
 import { listening } from './helpers.listen.js';
+import { TOKEN, asCaller } from './helpers.caller.js';
 
 const manifest = flihubManifest();
 
 async function build(publish: (e: ToolEvent) => void) {
   const app = express();
-  const events = createFlihubEvents({ publish });
+  const events = createFlihubEvents({ publish, token: TOKEN });
   installFrontDoor(app, events);
   app.use(
     '/api',
@@ -45,25 +46,22 @@ async function build(publish: (e: ToolEvent) => void) {
 
 type Server = Awaited<ReturnType<typeof build>>;
 const rpc = (server: Server, method: string, principal: string) =>
-  request(server)
-    .post('/api/rpc')
-    .set('x-fli-principal', principal)
-    .send({ jsonrpc: '2.0', id: 1, method });
+  request(server).post('/api/rpc').set(asCaller(principal)).send({ jsonrpc: '2.0', id: 1, method });
 
 describe('a failed call', () => {
   const cases: [string, string, (s: Server, who: string) => PromiseLike<unknown>][] = [
     [
       'a handler that throws',
       'config.get',
-      (s, who) => request(s).get('/api/config').set('x-fli-principal', who),
+      (s, who) => request(s).get('/api/config').set(asCaller(who)),
     ],
     [
       'a { success: false } answer',
       'context.get',
-      (s, who) => request(s).get('/api/context').set('x-fli-principal', who),
+      (s, who) => request(s).get('/api/context').set(asCaller(who)),
     ],
     ['a door verb that throws', 'system.status', (s, who) => rpc(s, 'system.status', who)],
-    ['a door verb that is refused', 'recording.list', (s, who) => rpc(s, 'recording.list', who)],
+    ['a door verb its route refuses', 'context.get', (s, who) => rpc(s, 'context.get', who)],
   ];
 
   it.each(cases)('is a change: %s', async (_name, verb, call) => {
@@ -80,7 +78,7 @@ describe('a failed call', () => {
   it('leaves a read that worked a read', async () => {
     const recorder = createRecorder();
     const server = await build(recorder.publish);
-    await request(server).get('/api/recordings').set('x-fli-principal', 'human:ui');
+    await request(server).get('/api/recordings').set(asCaller('human:ui'));
     await flushEvents();
     expect(recorder.events.map((e) => [e.tool, e.kind])).toEqual([['recording.list', 'read']]);
   });
@@ -98,7 +96,9 @@ describe('FliHub names itself', () => {
   it('keeps the screen’s name on its calls', async () => {
     const recorder = createRecorder();
     const server = await build(recorder.publish);
-    await request(server).get('/api/recordings').set('x-fli-principal', principalFor('ui'));
+    await request(server)
+      .get('/api/recordings')
+      .set(asCaller(principalFor('ui')));
     await flushEvents();
     expect(recorder.events.map((e) => e.principal)).toEqual(['human:ui']);
   });
@@ -124,7 +124,7 @@ describe('FliHub names itself', () => {
   ])('records the polled %s as a read by app:flihub-ui', async (path) => {
     const recorder = createRecorder();
     const app = express();
-    installFrontDoor(app, createFlihubEvents({ publish: recorder.publish }));
+    installFrontDoor(app, createFlihubEvents({ publish: recorder.publish, token: TOKEN }));
     app.get(/.*/, (_req, res) => {
       res.json({});
     });

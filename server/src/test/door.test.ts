@@ -15,7 +15,7 @@ async function buildApp(context: { brand: string; project: string } | null = nul
 }
 
 describe('FliHub door, slice 1', () => {
-  it('GET /api/describe is a valid describe/1 document naming FliHub and its two verbs', async () => {
+  it('GET /api/describe is a valid describe/1 document naming FliHub and the verbs it answers itself', async () => {
     const server = await buildApp();
     try {
       const res = await request(server).get('/api/describe');
@@ -23,7 +23,7 @@ describe('FliHub door, slice 1', () => {
       const doc = DescribeDocument.parse(res.body);
       expect(doc.app.name).toBe('flihub');
       const names = doc.parts.flatMap((p) => p.commands.map((c) => c.name)).sort();
-      expect(names).toEqual(['system.describe', 'system.status']);
+      expect(names).toEqual(['rpc.discover', 'system.describe', 'system.status']);
     } finally {
       server.close();
     }
@@ -53,7 +53,7 @@ describe('FliHub door, slice 1', () => {
   it('an unknown verb is a named refusal, not a crash', async () => {
     const server = await buildApp();
     try {
-      const res = await request(server).post('/api/rpc').send({ jsonrpc: '2.0', id: 3, method: 'recordings.list', params: {} });
+      const res = await request(server).post('/api/rpc').send({ jsonrpc: '2.0', id: 3, method: 'recordings.nothing', params: {} });
       expect(res.body.error.data.failureMode).toBe('unknown-capability');
     } finally {
       server.close();

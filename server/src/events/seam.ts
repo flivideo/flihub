@@ -1,7 +1,9 @@
 /**
  * The one place every FliHub call passes (plan §4 FliHub): it decides who is calling and records the
- * call through fli-core's shared observer, before anything parses, refuses or handles it. It changes
- * no answer. Recording is queued and can never slow or fail a call.
+ * call through fli-core's shared observer, before anything parses, refuses or handles it. It refuses
+ * three things, in the door's JSON-RPC shape: a wrong token, a caller name that is not a name or
+ * claims a person without the token, and a person-only (★) verb from anyone but a person. Recording
+ * is queued and can never slow or fail a call.
  *
  * Also carries the call's trace to the apps FliHub calls while serving it (`forwardHeaders`).
  */
@@ -16,32 +18,54 @@ import express, {
   type Response,
 } from 'express';
 import {
-  PRINCIPAL_HEADER,
-  PrincipalName,
+  ANONYMOUS_PRINCIPAL,
   TRACE_HEADER,
+  bearerMatches,
   callHeaders,
   createObserver,
+  decidePrincipal,
+  doorRefusal,
+  newControlToken,
+  principalKind,
   readCallIds,
+  type PrincipalDecision,
+  type Refusal,
   type ToolEvent,
 } from '@flivideo/core';
+import { FAILURE_CODES } from '../door/describe.js';
 import { isLoopbackOrigin, refuseForeignOrigin } from '../utils/loopback.js';
-import { flihubManifest, manifestText } from './manifest.js';
+import { STARRED_VERBS, flihubManifest, manifestText } from './manifest.js';
 import { ROUTES, isVerbRoute, type Route } from './routeTable.js';
 
-export const UNNAMED = 'agent:anonymous';
+export const UNNAMED = ANONYMOUS_PRINCIPAL;
 
 /**
- * Who is calling: the name sent in `x-fli-principal` (the screen sends `human:ui`, and
- * `app:flihub-ui` for what it reads on a timer), else anonymous.
- * SELF-DECLARED: any local process can send `human:ui`. Requiring the screen token for `human:*` waits
- * for `control.json`; until then the manifest says so (`x-principal-proof`).
+ * Who is calling (fli-core's one rule). The proof of a person is FliHub's run token, sent as
+ * `Authorization: Bearer`; it is in control.json and given to the screen. A token that does not match
+ * is refused whoever sends it.
  */
-export function decidePrincipal(headers: IncomingHttpHeaders): string {
-  const claim = headers[PRINCIPAL_HEADER];
-  return typeof claim === 'string' && claim.length <= 200 && PrincipalName.safeParse(claim).success
-    ? claim
-    : UNNAMED;
+export function identifyCaller(headers: IncomingHttpHeaders, token: string): PrincipalDecision {
+  const sent = headers.authorization;
+  if (sent !== undefined && !bearerMatches(sent, token)) {
+    return {
+      ok: false,
+      refusal: {
+        failureMode: 'unauthorized',
+        message: 'That is not this FliHub run’s token (control.json holds the current one).',
+      },
+    };
+  }
+  return decidePrincipal({
+    headers,
+    proof: { kind: sent === undefined ? 'none' : 'screen-token' },
+  });
 }
+
+const personOnly = (verb: string, principal: string): Refusal => ({
+  failureMode: 'forbidden',
+  message: `${verb} is for a person only: "${principal}" may not run it. Use FliHub’s screen.`,
+  details: { verb, principal },
+});
 
 export interface CallContext {
   principal: string;
@@ -91,6 +115,8 @@ const specificity = (path: string): string =>
     .join('');
 
 export interface FlihubEvents {
+  /** This run's token: a caller that sends it may claim to be a person. */
+  token: string;
   /** Record one call. Returns who made it and its ids. */
   record(verb: string, input: unknown, req: Request): CallContext;
   /** Record a call that is refused before it reaches its handler: never counted as a read. */
@@ -119,8 +145,9 @@ function onFailedAnswer(res: Response, report: () => void): void {
 }
 
 export function createFlihubEvents(
-  options: { publish?: (event: ToolEvent) => void; rollUpMs?: number } = {}
+  options: { publish?: (event: ToolEvent) => void; rollUpMs?: number; token?: string } = {}
 ): FlihubEvents {
+  const token = options.token ?? newControlToken();
   const observer = createObserver({
     owner: 'flihub',
     manifest: flihubManifest(),
@@ -129,7 +156,8 @@ export function createFlihubEvents(
   });
 
   const note = (how: 'called' | 'refused') => (verb: string, input: unknown, req: Request) => {
-    const principal = decidePrincipal(req.headers);
+    const caller = identifyCaller(req.headers, token);
+    const principal = caller.ok ? caller.principal : UNNAMED;
     const ids = observer[how](verb, input, principal, inboundIds(req.headers));
     return { principal, ids };
   };
@@ -148,20 +176,30 @@ export function createFlihubEvents(
     const method = route.method.toLowerCase() as 'get' | 'post' | 'put' | 'patch' | 'delete';
     table[method](route.path, (req, res, next) => {
       if (isVerbRoute(route)) {
+        const local = isLoopbackOrigin(req.headers.origin);
+        const caller = identifyCaller(req.headers, token);
         if (!route.door) {
           const input = undecodable.has(req) ? {} : idsOf(route, req);
           // The origin fence or the bad body answers these before the route is reached.
-          if (!isLoopbackOrigin(req.headers.origin) || res.locals.bodyError) {
+          if (!local || res.locals.bodyError) {
+            res.locals.call = refused(route.verb, input, req);
+          } else if (!caller.ok) {
+            // A wrong token or name: recorded as nobody's, with none of its inputs or ids.
+            observer.refused(route.verb, {}, UNNAMED);
+          } else if (STARRED_VERBS.has(route.verb) && principalKind(caller.principal) !== 'human') {
+            res.locals.refusal = personOnly(route.verb, caller.principal);
             res.locals.call = refused(route.verb, input, req);
           } else {
             const call = record(route.verb, input, req);
             res.locals.call = call;
             onFailedAnswer(res, () => failed(call));
           }
-        } else if (!isLoopbackOrigin(req.headers.origin)) {
+        } else if (!local || !caller.ok) {
           // Refused before the door sees it: record what it asked for here.
           for (const message of [req.body].flat() as { method?: unknown; params?: unknown }[]) {
-            if (typeof message?.method === 'string') refused(message.method, message.params, req);
+            if (typeof message?.method !== 'string') continue;
+            if (!local) refused(message.method, message.params, req);
+            else observer.refused(message.method, {}, UNNAMED);
           }
         }
       }
@@ -172,6 +210,8 @@ export function createFlihubEvents(
   const middleware: RequestHandler = (req, res, next) => {
     // A preflight is not a call, and an Express router would answer it itself, ahead of CORS.
     if (req.method === 'OPTIONS') return next();
+    const caller = identifyCaller(req.headers, token);
+    if (!caller.ok) res.locals.refusal = caller.refusal;
     const onward = () => runAsCall(res.locals.call as CallContext | undefined, next);
     table(req, res, (error?: unknown) => {
       if (!error) return onward();
@@ -188,7 +228,13 @@ export function createFlihubEvents(
     });
   };
 
-  return { record, refused, failed, middleware, flush: () => observer.flush() };
+  return { token, record, refused, failed, middleware, flush: () => observer.flush() };
+}
+
+/** Where FliHub's screen is served from (Vite, loopback). */
+export function screenOrigins(): ReadonlySet<string> {
+  const port = process.env.FLIHUB_CLIENT_PORT || '5100';
+  return new Set(['localhost', '127.0.0.1', '[::1]'].map((host) => `http://${host}:${port}`));
 }
 
 /** `/api/rpc` as Express matches it. */
@@ -216,8 +262,34 @@ export function installFrontDoor(app: Express, events: FlihubEvents): void {
   });
   app.use(refuseForeignOrigin);
   app.use(cors({ origin: (origin, cb) => cb(null, isLoopbackOrigin(origin)) }));
+  // After CORS, so the screen can read why it was refused.
+  app.use((req, res, next) => {
+    const refusal = res.locals.refusal as Refusal | undefined;
+    if (!refusal) return next();
+    const id = (req.body as { id?: unknown } | undefined)?.id;
+    const answer = doorRefusal(refusal, {
+      codes: FAILURE_CODES,
+      id: typeof id === 'string' || typeof id === 'number' ? id : null,
+      // The old web shape beside the new, for a caller that reads `success`.
+      keep: { body: { success: false } },
+    });
+    res.status(answer.status).json(answer.body);
+  });
   app.use((_req, res, next) => next(res.locals.bodyError));
   app.get('/api/openrpc.json', (_req, res) => {
     res.type('application/json').send(manifestText());
+  });
+  // The screen's proof. A browser cannot lie about `Origin`, so no other page gets it; a program on this
+  // Mac can, but it can as well read control.json.
+  app.get('/api/screen-token', (req, res) => {
+    if (!screenOrigins().has(req.headers.origin ?? '')) {
+      const answer = doorRefusal({
+        failureMode: 'forbidden',
+        message: 'Only FliHub’s own screen is given its token.',
+      });
+      res.status(answer.status).json(answer.body);
+      return;
+    }
+    res.set('Cache-Control', 'no-store').json({ token: events.token });
   });
 }

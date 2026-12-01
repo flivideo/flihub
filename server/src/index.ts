@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import { execSync } from 'child_process';
 import { env } from './config/env.js';
 import { createDoorRouter } from './door/router.js';
+import { publishControl, withdrawControl } from './door/control.js';
 import { gitSha } from './door/describe.js';
 import { log } from './config/logger.js';
 import { createWatcher } from './watcher.js';
@@ -57,9 +58,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.join(__dirname, '..', '.env') });
 
 const PORT = env.PORT;
-const CONFIG_FILE = path.join(__dirname, '..', 'config.json');
+// Where this server keeps its own files. Another folder is for a test run that must touch none of them.
+const STATE_DIR = process.env.FLIHUB_STATE_DIR || path.join(__dirname, '..');
+const CONFIG_FILE = path.join(STATE_DIR, 'config.json');
 // W3: remembers which launch (FLIVIDEO_LAUNCH_ID) already set the context, so restarts keep later picks
-const LAUNCH_STAMP_FILE = path.join(__dirname, '..', '.launch-context.json');
+const LAUNCH_STAMP_FILE = path.join(STATE_DIR, '.launch-context.json');
 
 // Attempt to kill any process using our port (handles orphaned processes after crash)
 function cleanupPort(port: number | string): void {
@@ -87,8 +90,8 @@ function cleanupPort(port: number | string): void {
   }
 }
 
-// Clean up port before starting
-cleanupPort(PORT);
+// Clean up port before starting (a test run on its own port kills nothing)
+if (!process.env.FLIHUB_STATE_DIR) cleanupPort(PORT);
 
 const app = express();
 const httpServer = createServer(app);
@@ -284,7 +287,7 @@ const {
   {},
   {
     // 2026-10-12: renames + pass-2 watches survive a restart, so a late pass 2 still finds its take
-    stateFile: path.join(__dirname, '..', '.transcript-follow.json'),
+    stateFile: path.join(STATE_DIR, '.transcript-follow.json'),
     pass2PollMs: 20_000,
   }
 );
@@ -489,9 +492,15 @@ listenLoopback(httpServer, PORT, () => {
     watchDirectory: currentConfig.watchDirectory,
     projectDirectory: currentConfig.projectDirectory,
   });
+  // control.json: where the door is and this run's token, for a caller that must claim to be a person
+  void publishControl(Number(PORT), events.token);
   // Tool Trail learns where the manifest is; fire and forget, repeated while FliHub lives
   void announce({ id: 'flihub', name: 'FliHub' }, `http://127.0.0.1:${PORT}/api/openrpc.json`);
 });
+
+/** The last things before exit: the held events, and a control file that would point at nothing. */
+const leave = () =>
+  Promise.allSettled([events.flush(), withdrawControl()]).finally(() => process.exit(0));
 
 // Graceful shutdown handler
 function gracefulShutdown(signal: string) {
@@ -510,13 +519,13 @@ function gracefulShutdown(signal: string) {
 
   httpServer.close(() => {
     console.log('Server closed');
-    void events.flush().finally(() => process.exit(0));
+    void leave();
   });
 
   // Force exit after 3 seconds if something hangs
   setTimeout(() => {
     console.log('Force exit');
-    void events.flush().finally(() => process.exit(0));
+    void leave();
   }, 3000);
 }
 

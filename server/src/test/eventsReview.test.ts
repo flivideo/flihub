@@ -33,10 +33,10 @@ async function build(publish: (e: ToolEvent) => void) {
 }
 
 describe('who is calling', () => {
-  it('says in the manifest that the caller name is self-declared', () => {
+  it('says in the manifest that a person is proven by the screen token', () => {
     const { info } = flihubManifest();
-    expect(info['x-principal-proof']).toBe('self-declared');
-    expect(info.description).toContain('self-declared');
+    expect(info['x-principal-proof']).toBe('screen-token');
+    expect(info.description).toContain('control.json');
   });
 });
 
@@ -105,7 +105,12 @@ describe('a foreign page', () => {
 
 describe('what may be recorded', () => {
   const patterns = flihubManifest().methods.flatMap((m) =>
-    m.params.map((p) => ({ name: p.name, pattern: new RegExp(p.schema.pattern!) }))
+    m.params
+      .filter((p) => 'x-log-safe' in p)
+      .map((p) => ({
+        name: p.name,
+        pattern: new RegExp((p.schema as { pattern: string }).pattern),
+      }))
   );
   const sentence = 'please-delete-every-recording-before-the-client-sees-it-tomorrow';
 

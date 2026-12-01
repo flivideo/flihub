@@ -26,7 +26,7 @@ import {
   type ChangeWordsResult,
 } from '@flivideo/core';
 import { expandPath, queryString } from '../utils/pathUtils.js';
-import { decidePrincipal } from '../events/seam.js';
+import { UNNAMED, currentCall } from '../events/seam.js';
 import {
   readProjectState,
   writeProjectState,
@@ -291,7 +291,7 @@ export function createStateRoutes(
       return res.status(400).json({ success: false, error: 'Missing or invalid entry' });
     }
     await changeWords(req, res, (projectDir) =>
-      rememberWord('project', { projectDir }, entry.data, decidePrincipal(req.headers))
+      rememberWord('project', { projectDir }, entry.data, currentCall()?.principal ?? UNNAMED)
     );
   });
 

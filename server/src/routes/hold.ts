@@ -11,7 +11,6 @@ import {
   restoreFromHolding,
   deleteLocalProject,
   deleteHoldingProject,
-  getDirStats,
 } from '../utils/holdUtils.js';
 import { updateDiskCacheHoldData, invalidateDiskCacheEntry } from './projects.js';
 import {
@@ -76,90 +75,6 @@ export function createHoldRoutes(getConfig: () => Config): Router {
       res.json({ success: true, data: status });
     } catch (error) {
       console.error(`[B064] hold/status error for ${code}:`, error);
-      res.status(500).json({ success: false, error: String(error) });
-    }
-  });
-
-  // B064: POST /api/projects/:code/hold
-  // Body: { dryRun?: boolean }
-  // rsync local project → T7 holding area; runs verify automatically on success
-  router.post('/:code/hold', async (req: Request, res: Response) => {
-    const code = queryString(req.params.code);
-    // B064: Validate project code — no path separators or parent traversal
-    if (!code || /[/\\]/.test(code) || code.includes('..')) {
-      res.status(400).json({ success: false, error: 'Invalid project code' });
-      return;
-    }
-    const { dryRun } = req.body as { dryRun?: boolean };
-    const config = getConfig();
-
-    if (!config.holdingPath) {
-      res.status(400).json({ success: false, error: 'holdingPath not configured' });
-      return;
-    }
-
-    if (!config.projectsRootDirectory) {
-      res.status(400).json({ success: false, error: 'projectsRootDirectory not configured' });
-      return;
-    }
-
-    const holdingRoot = expandPath(config.holdingPath);
-    const projectDir = resolveProjectDir(config, code);
-
-    try {
-      // B064: Get status to check the SSD guard
-      const status = await getHoldStatus(code, projectDir, holdingRoot);
-
-      if (!status.ssdMounted) {
-        res.status(400).json({ success: false, error: 'Holding SSD is not mounted' });
-        return;
-      }
-
-      // B064: Compute holding path for dry-run response
-      const computedHoldingPath = path.join(holdingRoot, path.basename(projectDir));
-
-      if (dryRun) {
-        // B064: Dry run — report what would be transferred without performing the rsync.
-        // verifyHoldingMatch on local only gives us localFiles + localBytes.
-        // We pass a path that won't exist so holdingFiles/holdingBytes stay 0.
-        const dryVerification = await verifyHoldingMatch(projectDir, computedHoldingPath);
-
-        // WU3: Subtract excluded folders from reported bytes — rsync won't transfer these
-        const [trashStats, stagingStats] = await Promise.all([
-          getDirStats(path.join(projectDir, '-trash')),
-          getDirStats(path.join(projectDir, 's3-staging')),
-        ]);
-        const excludedBytes = trashStats.totalBytes + stagingStats.totalBytes;
-
-        res.json({
-          success: true,
-          dryRun: true,
-          holdingPath: computedHoldingPath,
-          localBytes: dryVerification.localBytes - excludedBytes,
-        });
-        return;
-      }
-
-      // B064: Perform the hold (rsync)
-      const result = await holdProject(projectDir, holdingRoot);
-
-      if (!result.success) {
-        res.status(500).json({ success: false, error: result.error, message: result.message });
-        return;
-      }
-
-      // B064: Auto-verify on success
-      const verification = await verifyHoldingMatch(projectDir, computedHoldingPath);
-      result.verification = verification;
-
-      // B064: Update disk cache with hold metadata — only when verification confirms match
-      if (result.success && verification.match) {
-        updateDiskCacheHoldData(code, new Date().toISOString(), result.holdingPath ?? '');
-      }
-
-      res.json({ success: true, data: result });
-    } catch (error) {
-      console.error(`[B064] hold error for ${code}:`, error);
       res.status(500).json({ success: false, error: String(error) });
     }
   });
@@ -258,7 +173,11 @@ export function createHoldRoutes(getConfig: () => Config): Router {
       }
 
       // B064: All gates passed — delete local
-      const result = await deleteLocalProject(projectDir, expandPath(config.projectsRootDirectory), true);
+      const result = await deleteLocalProject(
+        projectDir,
+        expandPath(config.projectsRootDirectory),
+        true
+      );
 
       // B064: Invalidate disk cache on successful delete
       if (result.success) {
@@ -431,9 +350,7 @@ export function createHoldRoutes(getConfig: () => Config): Router {
     try {
       const codes = await listArchiveCandidates(projectsRoot, holdingRoot);
       const rows: ArchiveRow[] = await Promise.all(
-        codes.map((code) =>
-          buildArchiveRow(code, { projectsRoot, holdingRoot }),
-        ),
+        codes.map((code) => buildArchiveRow(code, { projectsRoot, holdingRoot }))
       );
       const response: ArchiveInventoryResponse = { rows };
       res.json(response);
@@ -477,8 +394,12 @@ export function createHoldRoutes(getConfig: () => Config): Router {
   // stale client assumptions. Returns same shape as deriveArchiveState input.
   async function computeCurrentState(
     code: string,
-    config: Config,
-  ): Promise<{ state: ReturnType<typeof deriveArchiveState>; localBytes: number; heldBytes: number }> {
+    config: Config
+  ): Promise<{
+    state: ReturnType<typeof deriveArchiveState>;
+    localBytes: number;
+    heldBytes: number;
+  }> {
     const projectsRoot = expandPath(config.projectsRootDirectory!);
     const holdingRoot = config.holdingPath ? expandPath(config.holdingPath) : null;
     const row = await buildArchiveRow(code, { projectsRoot, holdingRoot });

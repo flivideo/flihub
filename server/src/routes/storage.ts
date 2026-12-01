@@ -2,7 +2,7 @@
 //
 // Endpoints:
 //   GET  /api/projects/:code/storage-tree
-//   POST /api/projects/:code/hold           — evacuate HEAVY subfolders to HOLDING
+//   POST /api/projects/:code/hold           — evacuate HEAVY subfolders to HOLDING (person only; throwaway projects only for now)
 //   POST /api/projects/:code/restore-held   — restore HEAVY subfolders from HOLDING
 //   POST /api/projects/:code/archive        — copy whole folder to PUBLISHED, delete local
 //   POST /api/projects/:code/unarchive      — copy whole folder from PUBLISHED back to local
@@ -42,6 +42,7 @@ import {
   readStorageActivity,
   defaultStorageActivityLogPath,
 } from '../utils/storageActivityLog.js';
+import { holdDeleteRefusal, isInside } from '../utils/holdDeleteGuard.js';
 import type {
   Config,
   StorageMutationResponse,
@@ -99,6 +100,8 @@ function errResponse(error: string, newState?: StorageState): StorageMutationRes
 export function createStorageRoutes(
   getConfig: () => Config,
   getLogPath: () => string = defaultStorageActivityLogPath,
+  /** Why Hold may not delete from a project (`utils/holdDeleteGuard.ts`). Replaced only by tests. */
+  holdRefusal: typeof holdDeleteRefusal = holdDeleteRefusal,
 ): Router {
   const router = Router();
 
@@ -185,7 +188,20 @@ export function createStorageRoutes(
     const localDir = path.join(projectsRoot, code);
     const holdingDir = path.join(holdingRoot, code);
 
+    // The old Hold had a dry run. This one deletes, so a caller asking for one is refused, never obeyed.
+    const { dryRun } = (req.body ?? {}) as { dryRun?: unknown };
+    if (dryRun !== undefined && dryRun !== false) {
+      res.status(400).json(errResponse('Hold has no dry run: nothing was changed.'));
+      return;
+    }
+
     try {
+      const refusal = await holdRefusal(projectsRoot, code);
+      if (refusal) {
+        res.status(403).json(errResponse(refusal));
+        return;
+      }
+
       // Mount check first — if T7 is unplugged, we cannot safely derive state
       // (holding / published probes would report false negatives).
       if (!(await checkSsdMounted(holdingRoot))) {
@@ -241,6 +257,16 @@ export function createStorageRoutes(
           continue;
         }
         await fs.mkdir(dest, { recursive: true });
+        // A link out of the project, or a holding copy that IS the local folder, would lose the files.
+        if (!(await isInside(localDir, src)) || (await fs.realpath(src)) === (await fs.realpath(dest))) {
+          res.status(409).json(
+            errResponse(
+              `Hold refused for '${sub}': it leads outside the project, or is the same folder as its holding copy. Local NOT modified.`,
+              tree.state,
+            ),
+          );
+          return;
+        }
         try {
           await spawnAsync('rsync', ['-a', ...excludeArgs, src + '/', dest + '/']);
         } catch (err) {

@@ -9,6 +9,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { CapabilityName, type ToolEvent } from '@flivideo/core';
 import { listening } from './helpers.listen.js';
+import { AS_DAVID, TOKEN } from './helpers.caller.js';
 import { createFlihubEvents, installFrontDoor } from '../events/seam.js';
 import { flihubManifest, manifestText, verbRoutes } from '../events/manifest.js';
 import {
@@ -83,7 +84,7 @@ const key = (r: Route | NotVerb) => `${r.method} ${r.path}`;
 /** The real front door, with every handler stubbed (no handler touches a disk or opens anything). */
 async function stubbed(publish: (e: ToolEvent) => void) {
   const app = express();
-  const events = createFlihubEvents({ publish, rollUpMs: 0 });
+  const events = createFlihubEvents({ publish, rollUpMs: 0, token: TOKEN });
   installFrontDoor(app, events);
   app.use('/api', (_req, res) => {
     res.json({ success: true });
@@ -98,8 +99,8 @@ const concrete = (path: string) =>
 
 describe('the route table', () => {
   it('has a row for every route in the code, and no dead rows', () => {
-    // /api/openrpc.json is answered by the front door itself
-    const code = new Set([...routesInCode(), 'GET /api/openrpc.json']);
+    // These two are answered by the front door itself
+    const code = new Set([...routesInCode(), 'GET /api/openrpc.json', 'GET /api/screen-token']);
     const table = ROUTES.map(key);
     expect(new Set(table).size).toBe(table.length);
     expect([...code].filter((r) => !table.includes(r))).toEqual([]);
@@ -120,7 +121,7 @@ describe('the route table', () => {
       if (key(route) === 'POST /api/rpc') continue; // recorded by the door itself (callRecord test)
       const before = seen.length;
       const method = route.method.toLowerCase() as 'get';
-      await request(app)[method](concrete(route.path)).set('x-fli-principal', 'human:ui');
+      await request(app)[method](concrete(route.path)).set(AS_DAVID);
       const got = seen.slice(before).map((e) => e.tool);
       expect([key(route), got]).toEqual([key(route), isVerbRoute(route) ? [route.verb] : []]);
     }
@@ -133,7 +134,7 @@ describe('the route table', () => {
     }
   });
 
-  it('marks the person-only verbs of c3 §4.3 (quit and restart have no route)', () => {
+  it('marks the person-only verbs: c3 §4.3 and the Hold that deletes', () => {
     const star = flihubManifest().methods.filter((m) => m['x-human-only']);
     expect(star.map((m) => m.name)).toEqual([
       'poem.ylo.send',
@@ -141,13 +142,16 @@ describe('the route table', () => {
       'project.subfolder.delete',
       'storage.archive',
       'storage.archive-held',
+      'storage.hold',
       'transcript.delete-many',
       'trash.empty',
     ]);
   });
 
   it('marks only ids as recordable', () => {
-    const marked = flihubManifest().methods.flatMap((m) => m.params.map((p) => p.name));
+    const marked = flihubManifest().methods.flatMap((m) =>
+      m.params.filter((p) => 'x-log-safe' in p).map((p) => p.name)
+    );
     expect(marked.length).toBeGreaterThan(0);
     for (const name of marked) expect(Object.keys(ID_PATTERNS)).toContain(name);
   });

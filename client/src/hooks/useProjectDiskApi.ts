@@ -1,4 +1,5 @@
 // B062: Disk space observability hooks
+import { API_URL } from '../config';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import type { DiskSizeData, TrashSummaryResponse } from '../../../shared/types';
@@ -49,10 +50,11 @@ export function useDeleteTrash(code: string | null) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: () =>
-      fetchApi<{ success: boolean; deleted: Array<{ name: string; size: number }>; error?: string }>(
-        `/api/projects/${code}/trash`,
-        { method: 'DELETE' }
-      ),
+      fetchApi<{
+        success: boolean;
+        deleted: Array<{ name: string; size: number }>;
+        error?: string;
+      }>(`/api/projects/${code}/trash`, { method: 'DELETE' }),
     onSuccess: (data) => {
       if (data.success) {
         // Clear disk cache so drawer refetches fresh data
@@ -71,12 +73,15 @@ export function useDeleteSubfolder(code: string | null) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (params: { subfolder: string }) => {
-      const res = await fetch('/api/manage/delete-subfolder', {
+      const res = await fetch(`${API_URL}/api/manage/delete-subfolder`, {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(params),
       });
-      if (!res.ok) throw new Error((await res.json()).error || 'Delete failed');
+      if (!res.ok) {
+        const { error } = await res.json();
+        throw new Error((typeof error === 'string' ? error : error?.message) || 'Delete failed');
+      }
       return res.json() as Promise<{ success: boolean; deleted: number; subfolder: string }>;
     },
     onSuccess: () => {

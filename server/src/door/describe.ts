@@ -5,6 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { z } from 'zod';
 import {
+  DISCOVER_CAPABILITIES,
   DescribeDocument,
   JSONRPC_CODES,
   LIFECYCLE_CAPABILITIES,
@@ -15,10 +16,9 @@ import {
 } from '@flivideo/core';
 
 /**
- * FliHub's door, slice 1 (C4-07/08): FliHub describes itself and says how it is, through fli-core's shared door, so it
- * shows on FliStudio's map and in `fli apps`. Two read-only verbs, `system.describe` and `system.status`, on
- * `POST /api/rpc`, and the same document at `GET /api/describe`. Nothing else about FliHub changes: its REST routes
- * stay the way in for everything it does. Its other verbs (recordings, takes, sets) are not described yet.
+ * What FliHub says about itself on its door (fli-core's shared shapes): the verbs the door answers by itself,
+ * the failure names, and the describe and status documents, so it shows on FliStudio's map and in `fli apps`.
+ * Every other verb is a web route, reached through `POST /api/rpc` by `door/dispatch.ts`.
  */
 
 export const APP = 'flihub';
@@ -27,6 +27,9 @@ export const FAILURE_CODES = defineFailureCodes({
   'invalid-input': JSONRPC_CODES.invalidParams,
   'unknown-capability': JSONRPC_CODES.methodNotFound,
   internal: JSONRPC_CODES.internalError,
+  /** A route said no: its HTTP status and answer are in `data.details`. */
+  refused: -32011,
+  'not-found': -32010,
 });
 
 export const CAPABILITIES = {
@@ -43,6 +46,7 @@ export const CAPABILITIES = {
     failureModes: [],
   }),
   'system.status': LIFECYCLE_CAPABILITIES['system.status'],
+  ...DISCOVER_CAPABILITIES,
 };
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -95,8 +99,8 @@ export function flihubDescribe(identity: DoorIdentity): DescribeDocument {
           key: 'flihub',
           name: 'FliHub',
           purpose:
-            'Receives recordings, files them into video projects, and shows each project’s state. Slice 1 of its door ' +
-            'describes the app itself; everything else FliHub does is still reached through its REST routes under /api.',
+            'Receives recordings, files them into video projects, and shows each project’s state. Every verb in ' +
+            '/api/openrpc.json runs on POST /api/rpc; the same actions are web routes under /api.',
           version,
           owner: 'flivideo',
           dataFiles: [

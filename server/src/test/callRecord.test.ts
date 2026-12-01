@@ -16,6 +16,7 @@ import {
 } from '@flivideo/core/testing';
 import { createDoorRouter } from '../door/router.js';
 import { listening } from './helpers.listen.js';
+import { TOKEN, asCaller } from './helpers.caller.js';
 import { createFlihubEvents, forwardHeaders, installFrontDoor } from '../events/seam.js';
 import { flihubManifest, verbRoutes } from '../events/manifest.js';
 
@@ -24,7 +25,7 @@ const verbs = verbRoutes();
 
 async function build(publish: (e: ToolEvent) => void) {
   const app = express();
-  const events = createFlihubEvents({ publish, rollUpMs: 0 });
+  const events = createFlihubEvents({ publish, rollUpMs: 0, token: TOKEN });
   installFrontDoor(app, events);
   app.use(
     '/api',
@@ -44,7 +45,7 @@ async function build(publish: (e: ToolEvent) => void) {
 const rpc = (app: Server, method: string, params: object, principal: string) =>
   request(app)
     .post('/api/rpc')
-    .set('x-fli-principal', principal)
+    .set(asCaller(principal))
     .send({ jsonrpc: '2.0', id: 1, method, params });
 
 /** One call of a verb through its own route (or the door, for a door-only verb). */
@@ -58,7 +59,7 @@ function seam(app: Server) {
       )
     );
     const method = route.method.toLowerCase() as 'get';
-    const call = request(app)[method](path).query(input).set('x-fli-principal', principal);
+    const call = request(app)[method](path).query(input).set(asCaller(principal));
     return route.method === 'GET' ? call : call.send(input);
   };
 }
@@ -95,8 +96,7 @@ describe('the call record', () => {
       doors: {
         rpc: (verb) => rpc(app, verb, {}, 'agent:chat'),
         rest: () => request(app).get('/api/system/watchers'),
-        screen: () =>
-          request(app).get('/api/system/environment').set('x-fli-principal', 'human:ui'),
+        screen: () => request(app).get('/api/system/environment').set(asCaller('human:ui')),
       },
     });
     expect(recorder.events.map((e) => e.principal)).toEqual([
@@ -184,7 +184,7 @@ describe('the call record', () => {
       'x-fli-trace': 'trace-1',
       'x-fli-on-behalf-of': 'human:ui',
     });
-    const direct = await request(app).get('/api/config').set('x-fli-principal', 'human:ui');
+    const direct = await request(app).get('/api/config').set(asCaller('human:ui'));
     expect(direct.body.forward['x-fli-on-behalf-of']).toBe('human:ui');
     expect(forwardHeaders()).toEqual({});
   });
@@ -192,7 +192,7 @@ describe('the call record', () => {
   it('rolls identical reads up into one event, one per trace the caller sent', async () => {
     const recorder = createRecorder();
     const app = express();
-    const events = createFlihubEvents({ publish: recorder.publish });
+    const events = createFlihubEvents({ publish: recorder.publish, token: TOKEN });
     installFrontDoor(app, events);
     app.use('/api', (_req, res) => {
       res.json({ success: true, forward: forwardHeaders() });

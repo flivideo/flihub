@@ -182,26 +182,3 @@ describe('DELETE /:code/holding', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// Tests: POST /:code/hold
-// ---------------------------------------------------------------------------
-
-describe('POST /:code/hold', () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-  });
-
-  it('B064: returns 400 for path traversal code (e.g. "../evil")', async () => {
-    const { app } = createApp();
-
-    // Encode the slash so Express routes it to the handler
-    const res = await request(app)
-      .post('/api/projects/..%2Fevil/hold')
-      .send({});
-
-    expect(res.status).toBe(400);
-    expect(res.body.success).toBe(false);
-    expect(res.body.error).toBe('Invalid project code');
-  });
-
-});

@@ -4,7 +4,9 @@
  * `api/openrpc.json`). A new route needs a row here: `test/routeTable.test.ts` fails without one.
  *
  * Several routes may share a verb (the ones c3 calls "merged"). `star` marks a person-only verb
- * (c3 §4.3): DECLARED here, not yet enforced. Handlers are unchanged and nothing reads `effect`.
+ * (c3 §4.3, plus the Hold that deletes local files): the front door (`seam.ts`) refuses it to anyone
+ * but a proven person. `when` tells the door which of a verb's routes a call means. Handlers are
+ * unchanged and nothing reads `effect`.
  */
 
 export type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
@@ -36,6 +38,11 @@ export interface Route {
   star?: true;
   /** `POST /api/rpc`: the verb is in the body, and the door records it. */
   door?: true;
+  /**
+   * For a verb with several routes: on `/api/rpc` this one is meant when any of these inputs is given.
+   * A route without `when` is the verb's default.
+   */
+  when?: readonly string[];
 }
 
 /** A route that is not a verb, and so is not recorded: bytes, developer pages, the mic tick. */
@@ -46,7 +53,7 @@ export interface NotVerb {
   why: string;
 }
 
-type Extra = Pick<Route, 'ids' | 'star' | 'door'>;
+type Extra = Pick<Route, 'ids' | 'star' | 'door' | 'when'>;
 
 const row =
   (effect: Effect) =>
@@ -157,7 +164,9 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
   read('GET', '/api/segments/journal', 'segment.history', 'The segment change journal.'),
 
   // Batch and chapter operations
-  read('GET', '/api/manage/recordings-folder-path', 'edit.prep', 'The recordings folder’s path.'),
+  read('GET', '/api/manage/recordings-folder-path', 'edit.prep', 'The recordings folder’s path.', {
+    when: ['folderOnly'],
+  }),
   write('POST', '/api/manage/bulk-rename', 'recording.rename-batch', 'Rename several recordings.'),
   write('POST', '/api/manage/undo-rename', 'recording.batch.undo', 'Undo the last batch rename.'),
   write(
@@ -178,7 +187,8 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
     'POST',
     '/api/manage/regen-transcripts',
     'transcript.queue-all',
-    'Transcribe recordings again.'
+    'Transcribe recordings again.',
+    { when: ['files', 'force'] }
   ),
   write(
     'POST',
@@ -389,13 +399,12 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
     'Where a project’s files are.',
     code
   ),
-  // The old copy-only route (hold.ts, mounted first) answers this today; storage.ts's Hold is shadowed.
-  write(
+  destroy(
     'POST',
     '/api/projects/:code/hold',
     'storage.hold',
-    'Hold a project’s heavy files (today: the old route, copy only).',
-    code
+    'Move a project’s heavy files to the holding drive: copy, check, then delete locally.',
+    starredCode
   ),
   write(
     'POST',
@@ -442,7 +451,13 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
     'A project’s hold status.',
     code
   ),
-  read('GET', '/api/projects/archive-inventory', 'storage.status', 'What the holding drive holds.'),
+  read(
+    'GET',
+    '/api/projects/archive-inventory',
+    'storage.status',
+    'What the holding drive holds.',
+    { when: ['inventory'] }
+  ),
   read(
     'POST',
     '/api/projects/:code/hold/verify',
@@ -530,7 +545,9 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
 
   // Edit prep, opening things
   read('GET', '/api/edit/prep', 'edit.prep', 'What edit preparation would use.'),
-  write('POST', '/api/edit/create-folder', 'edit.folder.create', 'Make one edit folder.'),
+  write('POST', '/api/edit/create-folder', 'edit.folder.create', 'Make one edit folder.', {
+    when: ['folder'],
+  }),
   write('POST', '/api/edit/create-folders', 'edit.folder.create', 'Make the edit folders.'),
   outside('POST', '/api/system/open-folder', 'system.folder.open', 'Open a folder on this Mac.', {
     ids: { code: 'body.projectCode' },
@@ -540,7 +557,8 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
     'POST',
     '/api/system/open-file-by-path',
     'system.file.open',
-    'Open a file on this Mac by its path.'
+    'Open a file on this Mac by its path.',
+    { when: ['filePath'] }
   ),
   read('GET', '/api/system/path-exists', 'system.path.exists', 'Whether a path exists.'),
 
@@ -701,6 +719,7 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
   notVerb('GET', '/api/developer/project-state', 'developer page'),
   notVerb('GET', '/api/developer/config', 'developer page'),
   notVerb('GET', '/api/developer/telemetry', 'developer page'),
+  notVerb('GET', '/api/screen-token', 'the screen’s own proof of who it is'),
 ];
 
 export const isVerbRoute = (r: Route | NotVerb): r is Route => r.verb !== null;

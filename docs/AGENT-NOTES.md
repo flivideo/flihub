@@ -28,7 +28,11 @@ Overmind, live-instrument and refusal rules are in `CLAUDE.md`; they are not rep
 
 - A new or changed route needs its row in `server/src/events/routeTable.ts`, then `npm run api`
   (`test/routeTable.test.ts` and `npm run api:check` fail otherwise; `.githooks/pre-push` runs the latter). A row says the verb, effect and, for ids only,
-  where to read them. `star` there is declared, not enforced.
+  where to read them. `star` means a person only, enforced at the front door. A verb with several routes
+  needs `when` on all but its default, so `/api/rpc` can pick (`door/dispatch.ts`).
+- `human:*` needs `Authorization: Bearer <token>` from `~/Library/Application Support/flihub/control.json`
+  (new each start). The screen gets it from `GET /api/screen-token`. Bare callers are `agent:anonymous`.
+  This stops casual claims, not a hostile program running as David: it can read the file.
 - `installFrontDoor` (`events/seam.ts`) must stay ahead of every router. Don't add middleware that refuses before it.
 - A call to another Fli app spreads `forwardHeaders()` into its headers.
 
@@ -75,9 +79,12 @@ Overmind, live-instrument and refusal rules are in `CLAUDE.md`; they are not rep
   `.flihub-segment-journal.json`. The older paths (`/api/rename` Seq, `manage.ts` renumber) have
   neither guard nor journal.
 - **Mount order decides which router owns a route.** `projects.ts`, `hold.ts` and `storage.ts` all
-  mount on `/api/projects`. A duplicate path is silently answered by the first router mounted:
-  `POST /:code/hold` in `storage.ts` is dead code. Per-router tests can't see this, so test through
-  `server/src/index.ts`'s mount order.
+  mount on `/api/projects`. A duplicate path is silently answered by the first router mounted (that is how
+  the old copy-only Hold hid the new one until 2026-12-01). Per-router tests can't see this, so test through
+  the real server, as `test/holdDelete.test.ts` does (`FLIHUB_STATE_DIR` + temp `HOME`).
+- **Hold deletes local files and is switched off for real projects** until David says otherwise: it runs only
+  on a `throwaway` folder holding `.flihub-allow-hold-delete` (`utils/holdDeleteGuard.ts`). Don't lift
+  the guard without his word.
 - **Two `:code` resolvers.** Legacy routes use `projectResolver.ts`: prefix match, first
   alphabetical, never ambiguous. `/api/context` uses fli-core: whole code only, 409 when ambiguous.
 - **Probing the API can move real data.** `hold`, `archive`, `batch-offload`, `DELETE /:code/local`
@@ -112,7 +119,8 @@ Overmind, live-instrument and refusal rules are in `CLAUDE.md`; they are not rep
   at 0, and "?" when the folder can't be read, never a silent 0. What it counts must equal what
   empty removes.
 - **The API is loopback-only** (`server/src/utils/loopback.ts`): 127.0.0.1 + ::1, and a 403 for any
-  non-loopback browser Origin. There's no token. Don't reopen it to Tailscale: nothing remote uses it.
+  non-loopback browser Origin. The run token only proves a person; other calls need none. Don't reopen it
+  to Tailscale: nothing remote uses it.
   Vite (5100) binds 127.0.0.1 too.
 - **Cut, don't hide.** Relay, git sync and shadows are gone. B-roll (FR-161) and the FR-126 manifest
   are deprecated but still in the code. Don't extend either without David's ruling, and don't touch

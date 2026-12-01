@@ -3,8 +3,8 @@
   "info": {
     "title": "FliHub",
     "version": "1.0.0",
-    "x-principal-proof": "self-declared",
-    "description": "Every FliHub web route named as a verb, made from the route table. Only `x-door` verbs answer on POST /api/rpc; the rest are reached at `x-routes`. Inputs other than ids are not listed or checked. `x-human-only` is declared and NOT yet enforced. The caller name in `x-fli-principal`, `human:*` included, is self-declared: nothing proves it (`x-principal-proof`)."
+    "x-principal-proof": "screen-token",
+    "description": "Every FliHub web route named as a verb, made from the route table. Every verb runs on POST /api/rpc, which hands it to its web route (`x-routes`); inputs the route reads are sent by name. Only address parameters and ids are listed, and no input is checked by the door. A caller names itself in `x-fli-principal`; `human:*` is taken only with the bearer token in FliHub’s control.json. `x-human-only` verbs are refused to everyone else."
   },
   "servers": [
     {
@@ -20,12 +20,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/assets/assign"
       ]
@@ -34,15 +34,23 @@
       "name": "asset.delete",
       "summary": "Delete an image.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "filename",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/assets/images/:filename"
       ]
@@ -51,15 +59,23 @@
       "name": "asset.incoming.delete",
       "summary": "Delete a waiting image.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "encodedPath",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/assets/incoming/:encodedPath"
       ]
@@ -71,12 +87,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/assets/incoming"
       ]
@@ -88,12 +104,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/assets/clipboard/incoming"
       ]
@@ -115,12 +131,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/assets/images",
         "GET /api/query/projects/:code/images"
@@ -133,12 +149,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/assets/next-image-order"
       ]
@@ -150,12 +166,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/assets/clipboard/assign"
       ]
@@ -164,15 +180,23 @@
       "name": "asset.prompt.delete",
       "summary": "Delete an image prompt.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "filename",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/assets/prompt/:filename"
       ]
@@ -181,15 +205,23 @@
       "name": "asset.prompt.get",
       "summary": "An image’s prompt.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "filename",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/assets/prompt/:filename"
       ]
@@ -201,12 +233,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/assets/prompt"
       ]
@@ -218,12 +250,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/brands"
       ]
@@ -245,12 +277,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/brands/switch"
       ]
@@ -259,15 +291,23 @@
       "name": "broll.discard",
       "summary": "Discard a B-roll file.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "filename",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/broll/:filename"
       ]
@@ -279,12 +319,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/broll"
       ]
@@ -296,12 +336,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "external-side-effect",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/broll-register"
       ]
@@ -313,7 +353,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -323,12 +363,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/query/projects/:code/chapters"
       ]
@@ -339,23 +379,37 @@
       "paramStructure": "by-name",
       "params": [
         {
+          "name": "chapter",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "name",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/projects/:code/chapters/override/:chapter/:name"
       ]
@@ -367,7 +421,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -377,12 +431,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/projects/:code/chapters/overrides"
       ]
@@ -394,7 +448,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -404,12 +458,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects/:code/chapters/override"
       ]
@@ -421,12 +475,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/chapters/config"
       ]
@@ -438,12 +492,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "PUT /api/chapters/config"
       ]
@@ -455,12 +509,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/manage/regen-chapters",
         "POST /api/manage/regen-all",
@@ -474,12 +528,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/chapters/status"
       ]
@@ -491,12 +545,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/recordings/rename-chapter"
       ]
@@ -508,12 +562,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/manage/rename-chapter"
       ]
@@ -525,12 +579,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/manage/renumber-chapter"
       ]
@@ -542,12 +596,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/manage/split-chapter"
       ]
@@ -559,12 +613,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/manage/swap-chapters"
       ]
@@ -576,7 +630,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -586,12 +640,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/projects/:code/chapters"
       ]
@@ -603,7 +657,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -613,12 +667,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects/:code/chapters/verify"
       ]
@@ -629,8 +683,15 @@
       "paramStructure": "by-name",
       "params": [
         {
+          "name": "chapter",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -640,12 +701,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "PUT /api/projects/:code/chapters/:chapter/title"
       ]
@@ -657,12 +718,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/config",
         "GET /api/query/config"
@@ -675,12 +736,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/config"
       ]
@@ -692,12 +753,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/context"
       ]
@@ -737,12 +798,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/context"
       ]
@@ -754,12 +815,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/edit/create-folder",
         "POST /api/edit/create-folders"
@@ -772,12 +833,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/manage/recordings-folder-path",
         "GET /api/edit/prep"
@@ -790,22 +851,36 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "filename",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "subfolder",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/query/projects/:code/inbox/:subfolder/:filename"
       ]
@@ -817,7 +892,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -827,12 +902,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/query/projects/:code/inbox"
       ]
@@ -844,7 +919,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -854,12 +929,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects/:code/inbox/write"
       ]
@@ -871,12 +946,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/miccheck/session/abandon"
       ]
@@ -888,7 +963,7 @@
       "params": [
         {
           "name": "id",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -898,12 +973,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/miccheck/session/:id/event"
       ]
@@ -915,7 +990,7 @@
       "params": [
         {
           "name": "id",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -925,12 +1000,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/miccheck/session/:id/finish"
       ]
@@ -942,12 +1017,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/query/miccheck/live"
       ]
@@ -959,7 +1034,7 @@
       "params": [
         {
           "name": "id",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -969,12 +1044,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/miccheck/session/:id/room-reference"
       ]
@@ -986,7 +1061,7 @@
       "params": [
         {
           "name": "id",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
@@ -996,12 +1071,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/query/miccheck/sessions/:id"
       ]
@@ -1013,12 +1088,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/query/miccheck/sessions"
       ]
@@ -1030,12 +1105,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/miccheck/session/start"
       ]
@@ -1047,12 +1122,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/poem-wui/brand-config"
       ]
@@ -1064,12 +1139,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/poem-wui/brand-config"
       ]
@@ -1081,12 +1156,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/poem-wui/chapter-data"
       ]
@@ -1098,12 +1173,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "external-side-effect",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/poem-wui/resume"
       ]
@@ -1115,12 +1190,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "external-side-effect",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/poem-wui/send"
       ]
@@ -1132,12 +1207,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/poem-wui/status"
       ]
@@ -1149,12 +1224,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "external-side-effect",
       "x-human-only": true,
       "x-permission": "human",
-      "x-door": false,
       "x-routes": [
         "POST /api/poem-wui/send-ylo"
       ]
@@ -1176,12 +1251,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects"
       ]
@@ -1193,7 +1268,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1203,12 +1278,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": true,
       "x-permission": "human",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/projects/:code"
       ]
@@ -1220,7 +1295,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1230,12 +1305,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "PATCH /api/projects/:code/state/dictionary"
       ]
@@ -1247,7 +1322,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1257,12 +1332,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/projects/:code/disk"
       ]
@@ -1274,12 +1349,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects/disk/scan-all"
       ]
@@ -1291,7 +1366,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1301,12 +1376,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/query/projects/:code/export"
       ]
@@ -1318,7 +1393,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1328,12 +1403,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/projects/:code/final"
       ]
@@ -1345,7 +1420,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1355,12 +1430,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/query/projects/:code"
       ]
@@ -1372,12 +1447,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/query/projects"
       ]
@@ -1389,12 +1464,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/projects/next-code"
       ]
@@ -1406,7 +1481,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1416,12 +1491,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "PUT /api/projects/:code/priority"
       ]
@@ -1433,12 +1508,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/query/projects/resolve"
       ]
@@ -1450,7 +1525,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1460,12 +1535,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "PUT /api/projects/:code/ships"
       ]
@@ -1477,7 +1552,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1487,12 +1562,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "PUT /api/projects/:code/stage"
       ]
@@ -1504,7 +1579,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1514,12 +1589,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/projects/:code/state"
       ]
@@ -1531,7 +1606,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1541,12 +1616,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects/:code/state"
       ]
@@ -1558,12 +1633,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/projects/stats"
       ]
@@ -1575,12 +1650,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": true,
       "x-permission": "human",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/manage/delete-subfolder"
       ]
@@ -1592,7 +1667,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1602,12 +1677,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "PUT /api/projects/:code/title"
       ]
@@ -1619,7 +1694,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1629,12 +1704,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/projects/:code/transcript-sync"
       ]
@@ -1646,12 +1721,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/recordings/aspect-dismiss"
       ]
@@ -1663,12 +1738,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/manage/undo-rename"
       ]
@@ -1690,12 +1765,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/recordings",
         "GET /api/query/projects/:code/recordings"
@@ -1708,12 +1783,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/recordings/park"
       ]
@@ -1725,12 +1800,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/manage/bulk-rename"
       ]
@@ -1742,12 +1817,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/recordings/restore"
       ]
@@ -1759,12 +1834,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/recordings/safe"
       ]
@@ -1776,12 +1851,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/recordings/trash"
       ]
@@ -1793,15 +1868,30 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/recordings/unpark"
       ]
+    },
+    {
+      "name": "rpc.discover",
+      "summary": "This app's manifest: its OpenRPC document, every verb with its inputs and who may call it.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {},
+        "x-shape": "value"
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-routes": []
     },
     {
       "name": "segment.apply",
@@ -1810,12 +1900,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/segments/op"
       ]
@@ -1827,12 +1917,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/segments/journal"
       ]
@@ -1844,12 +1934,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/segments/placeholder"
       ]
@@ -1861,12 +1951,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/segments/preview"
       ]
@@ -1878,12 +1968,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/segments/undo"
       ]
@@ -1895,12 +1985,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/sets/active"
       ]
@@ -1912,12 +2002,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/sets"
       ]
@@ -1929,12 +2019,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/sets"
       ]
@@ -1946,7 +2036,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1956,12 +2046,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/projects/:code/storage-activity"
       ]
@@ -1973,7 +2063,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -1983,12 +2073,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": true,
       "x-permission": "human",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects/:code/archive"
       ]
@@ -2000,7 +2090,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -2010,12 +2100,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": true,
       "x-permission": "human",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects/:code/held-archive"
       ]
@@ -2027,12 +2117,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects/batch-delete-local"
       ]
@@ -2044,24 +2134,24 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects/batch-offload"
       ]
     },
     {
       "name": "storage.hold",
-      "summary": "Hold a project’s heavy files (today: the old route, copy only).",
+      "summary": "Move a project’s heavy files to the holding drive: copy, check, then delete locally.",
       "paramStructure": "by-name",
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -2071,12 +2161,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
-      "x-side-effects": "reversible-write",
-      "x-human-only": false,
-      "x-permission": "agent",
-      "x-door": false,
+      "x-side-effects": "destructive",
+      "x-human-only": true,
+      "x-permission": "human",
       "x-routes": [
         "POST /api/projects/:code/hold"
       ]
@@ -2088,7 +2178,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -2098,12 +2188,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects/:code/hold/restore"
       ]
@@ -2115,7 +2205,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -2125,12 +2215,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects/:code/hold/verify"
       ]
@@ -2142,7 +2232,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -2152,12 +2242,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/projects/:code/holding"
       ]
@@ -2169,7 +2259,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -2179,12 +2269,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/projects/:code/local"
       ]
@@ -2196,7 +2286,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -2206,12 +2296,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects/:code/restore-held"
       ]
@@ -2233,12 +2323,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/projects/ssd-status",
         "GET /api/projects/:code/hold/status",
@@ -2252,7 +2342,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -2262,12 +2352,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/projects/:code/storage-tree"
       ]
@@ -2279,7 +2369,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -2289,12 +2379,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects/:code/unarchive"
       ]
@@ -2306,12 +2396,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": true,
       "x-routes": [
         "GET /api/describe"
       ]
@@ -2323,12 +2413,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "external-side-effect",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/system/open-file",
         "POST /api/system/open-file-by-path"
@@ -2351,12 +2441,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "external-side-effect",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/system/open-folder"
       ]
@@ -2368,12 +2458,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/system/health"
       ]
@@ -2385,12 +2475,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/openrpc.json"
       ]
@@ -2402,12 +2492,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/system/path-exists"
       ]
@@ -2419,12 +2509,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": true,
       "x-routes": [
         "GET /api/system/environment",
         "GET /api/system/watchers"
@@ -2437,12 +2527,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/trash"
       ]
@@ -2451,15 +2541,23 @@
       "name": "take.forget",
       "summary": "Drop a take from the Incoming list.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "encodedPath",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/files/:encodedPath"
       ]
@@ -2471,12 +2569,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/files"
       ]
@@ -2488,12 +2586,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/rename"
       ]
@@ -2505,12 +2603,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/recordings/recent-renames"
       ]
@@ -2522,12 +2620,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/recordings/undo-rename"
       ]
@@ -2539,12 +2637,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/suggested-naming"
       ]
@@ -2553,15 +2651,23 @@
       "name": "thumb.delete",
       "summary": "Delete a thumbnail.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "filename",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/thumbs/:filename"
       ]
@@ -2573,12 +2679,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/thumbs/import"
       ]
@@ -2590,12 +2696,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/thumbs"
       ]
@@ -2607,12 +2713,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/thumbs/reorder"
       ]
@@ -2621,15 +2727,23 @@
       "name": "thumb.zip.contents",
       "summary": "What a thumbnail zip holds.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "filename",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/thumbs/zip/:filename/contents"
       ]
@@ -2638,15 +2752,23 @@
       "name": "thumb.zip.delete",
       "summary": "Delete a thumbnail zip.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "filename",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/thumbs/zip/:filename"
       ]
@@ -2658,12 +2780,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/thumbs/zips"
       ]
@@ -2675,12 +2797,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/transcriptions/combine-chapter"
       ]
@@ -2689,15 +2811,23 @@
       "name": "transcript.chapter.status",
       "summary": "A chapter’s transcript status.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/transcriptions/chapter-status/:chapter"
       ]
@@ -2719,12 +2849,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/transcriptions/combined",
         "GET /api/query/projects/:code/transcript/text"
@@ -2735,6 +2865,13 @@
       "summary": "Delete one transcript.",
       "paramStructure": "by-name",
       "params": [
+        {
+          "name": "filename",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
         {
           "name": "project",
           "required": false,
@@ -2747,12 +2884,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/transcriptions/transcript/:filename"
       ]
@@ -2764,12 +2901,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": true,
       "x-permission": "human",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/manage/delete-transcripts"
       ]
@@ -2787,16 +2924,30 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "filename",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "recording",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/transcriptions/transcript/:filename",
         "GET /api/query/projects/:code/transcripts/:recording"
@@ -2809,12 +2960,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/transcriptions"
       ]
@@ -2826,7 +2977,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -2836,12 +2987,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/query/projects/:code/transcripts"
       ]
@@ -2853,12 +3004,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/transcriptions/pending-count"
       ]
@@ -2870,12 +3021,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/transcriptions/queue"
       ]
@@ -2887,12 +3038,12 @@
       "params": [],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/manage/regen-transcripts",
         "POST /api/transcriptions/queue-all"
@@ -2904,23 +3055,37 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "name": "code",
+          "name": "chapterName",
           "required": false,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "code",
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "recording",
+          "required": false,
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/query/projects/:code/transcripts/:recording/srt",
         "GET /api/query/projects/:code/transcripts/chapters/:chapterName/srt"
@@ -2930,15 +3095,23 @@
       "name": "transcript.status",
       "summary": "One recording’s transcription status.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "filename",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/transcriptions/status/:filename"
       ]
@@ -2950,7 +3123,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -2960,12 +3133,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": true,
       "x-permission": "human",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/projects/:code/trash"
       ]
@@ -2977,7 +3150,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -2987,12 +3160,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/projects/:code/trash"
       ]
@@ -3004,7 +3177,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -3014,12 +3187,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "reversible-write",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "POST /api/projects/:code/words"
       ]
@@ -3031,7 +3204,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -3041,12 +3214,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "read-only",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "GET /api/projects/:code/words"
       ]
@@ -3058,7 +3231,7 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
@@ -3068,12 +3241,12 @@
       ],
       "result": {
         "name": "result",
-        "schema": {}
+        "schema": {},
+        "x-shape": "value"
       },
       "x-side-effects": "destructive",
       "x-human-only": false,
       "x-permission": "agent",
-      "x-door": false,
       "x-routes": [
         "DELETE /api/projects/:code/words"
       ]
@@ -3094,6 +3267,8 @@
     "app-busy": -32049,
     "invalid-input": -32602,
     "unknown-capability": -32601,
-    "internal": -32603
+    "internal": -32603,
+    "refused": -32011,
+    "not-found": -32010
   }
 }

@@ -28,7 +28,7 @@ export function useStorageTree(projectCode: string | null | undefined) {
     queryFn: async (init): Promise<StorageTreeResponse> => {
       const res = await fetch(
         `${API_URL}/api/projects/${encodeURIComponent(projectCode!)}/storage-tree`,
-        init,
+        init
       );
       if (!res.ok) {
         throw new Error(`Storage API error: ${res.status} ${res.statusText}`);
@@ -40,14 +40,17 @@ export function useStorageTree(projectCode: string | null | undefined) {
 }
 
 async function postMutation(code: string, verb: string): Promise<StorageMutationResponse> {
-  const res = await fetch(
-    `${API_URL}/api/projects/${encodeURIComponent(code)}/${verb}`,
-    { method: 'POST', headers: { 'Content-Type': 'application/json' } },
-  );
+  const res = await fetch(`${API_URL}/api/projects/${encodeURIComponent(code)}/${verb}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+  });
   // Server returns 4xx/5xx with a structured body — parse regardless.
   let body: StorageMutationResponse;
   try {
     body = (await res.json()) as StorageMutationResponse;
+    // The front door's refusal (JSON-RPC shape) carries its words in `error.message`.
+    const refused = body.error as unknown as { message?: string } | string | undefined;
+    if (typeof refused === 'object') body = { success: false, error: refused.message };
   } catch {
     body = { success: false, error: `HTTP ${res.status} ${res.statusText}` };
   }
@@ -56,7 +59,7 @@ async function postMutation(code: string, verb: string): Promise<StorageMutation
 
 function buildMutation(
   verb: 'hold' | 'restore-held' | 'archive' | 'unarchive' | 'held-archive',
-  successLabel: string,
+  successLabel: string
 ) {
   return function useStorageMutation() {
     const invalidate = useInvalidateProjectStorage();
@@ -92,7 +95,7 @@ export function useStorageActivity(projectCode: string | null | undefined, limit
     enabled: Boolean(projectCode),
     queryFn: async (): Promise<StorageActivityResponse> => {
       const res = await fetch(
-        `${API_URL}/api/projects/${encodeURIComponent(projectCode!)}/storage-activity?limit=${limit}`,
+        `${API_URL}/api/projects/${encodeURIComponent(projectCode!)}/storage-activity?limit=${limit}`
       );
       if (!res.ok) {
         throw new Error(`Storage activity API error: ${res.status} ${res.statusText}`);

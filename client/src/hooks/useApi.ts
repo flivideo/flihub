@@ -14,7 +14,9 @@ export async function fetchApi<T>(endpoint: string, options?: RequestInit): Prom
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: 'Request failed' }));
-    throw new Error(error.error || 'Request failed');
+    // A route's refusal is a string; the front door's (JSON-RPC shape) carries `error.message`.
+    const said = typeof error.error === 'string' ? error.error : error.error?.message;
+    throw new Error(said || 'Request failed');
   }
 
   return response.json();
