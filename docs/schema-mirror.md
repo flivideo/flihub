@@ -3,13 +3,13 @@
 > Generated from the code, not written about it. Do not hand-edit — every line below is anchored to a `file:line` and is re-derived on every run. `verify_mirror.py` fails when this page no longer matches its JSON. To record a gap the extractor cannot find, use `docs/schema-mirror.known-gaps.json`.
 
 - **stack** `typescript` · **extractor** `extract_typescript.py`
-- **commit** `9f505ab62e72` · **generated** 2026-11-29T08:07:23+00:00
+- **commit** `87d29dacff3d` · **generated** 2026-12-01T08:36:17+00:00
 - **scope** include `*.ts`, `*.tsx` · exclude `*.test.ts`, `*.test.tsx`, `*.spec.ts`, `*.spec.tsx`, `*.stories.tsx`, `*.config.ts`, `*/test/*`, `*/tests/*`, `*/__tests__/*`, `*/e2e/*`, `*/__mocks__/*`, `*/fixtures/*`, `*.d.ts`, `*/dist/*`, `*/build/*`, `*/out/*`
 - **zod bound** in 3 file(s) by a direct import, 0 through a re-export, 0 by call shape only
 
 | shapes | declared sets | derived sets | gaps | declared but not read | findings |
 |---|---|---|---|---|---|
-| 400 | 109 | 17 | 3 | 60 | 17 |
+| 404 | 109 | 17 | 3 | 64 | 17 |
 
 > **Read the gaps, the census and the never-read list before trusting the shape.** Derived sets have no declaring symbol and will drift silently. Gaps are things this mirror could not reach — they are not absences in the code.
 
@@ -46,14 +46,14 @@ Top-level entries by file, with the line each is declared on. Search the page fo
 - `client/src/components/ProjectsPanel.tsx` — `ProjectsPanelProps` :36
 - `client/src/components/RecentlyNamedStrip.tsx` — `RecentlyNamedStripProps` :14
 - `client/src/components/RecordingVideoModal.tsx` — `RecordingVideoModalProps` :17
-- `client/src/components/RecordingsView.tsx` — `ChapterGroup` :56 · `ChapterGroupWithTiming` :65
+- `client/src/components/RecordingsView.tsx` — `ChapterGroup` :57 · `ChapterGroupWithTiming` :66
 - `client/src/components/SendSeveralBar.tsx` — `SendSeveralBarProps` :5
 - `client/src/components/ThumbsPage.tsx` — `ThumbnailSize` (set) :24 · `PreviewData` :34
 - `client/src/components/TranscriptModal.tsx` — `TranscriptContentResponseExtended` :11 · `TranscriptModalProps` :21
 - `client/src/components/TranscriptSyncModal.tsx` — `Props` :7
 - `client/src/components/TranscriptSyncPanel.tsx` — `HighlightMode` (set) :16 · `Props` :18
 - `client/src/components/TranscriptionProgressBar.tsx` — `TranscriptionProgressBarProps` :7
-- `client/src/components/TranscriptionsPage.tsx` — `status (switch)` (set) :254
+- `client/src/components/TranscriptionsPage.tsx` — `status (switch)` (set) :258
 - `client/src/components/VideoTranscriptModal.tsx` — `VideoTranscriptModalProps` :9 · `CombinedTranscriptResponse` :13
 - `client/src/components/WatchPage.tsx` — `VideoSize` (set) :56 · `ChapterGroup` :82 · `VideoMeta` :158
 - `client/src/components/shared/BatchToolbar.tsx` — `BatchToolbarProps` :12 · `PopoverType` (set) :26
@@ -90,12 +90,13 @@ Top-level entries by file, with the line each is declared on. Search the page fo
 - `client/src/hooks/useBrandsApi.ts` — `BrandInfo` :5
 - `client/src/hooks/useBrollApi.ts` — `BrollFile` :6 · `BrollRegisterRequest` :35 · `BrollRegisterResponse` :40
 - `client/src/hooks/useConfigApi.ts` — `WatcherInfo` :52 · `BrandConfigAffiliate` :66 · `BrandConfigRaw` :71
-- `client/src/hooks/useEditApi.ts` — `PrepData` :15
+- `client/src/hooks/useEditApi.ts` — `PrepData` :16
 - `client/src/hooks/useMicAnalyser.ts` — `MicStatus` (set) :54 · `MicMode` (set) :61 · `MicMetrics` :63 · `ConstraintReport` :75 · `DeviceChoice` :86 · `MicError` :91 · `ProbeVerdict` (set) :99 · `ProbeResult` :101
 - `client/src/hooks/useOpenFolder.ts` — `OpenFolderOptions` :9
 - `client/src/hooks/usePoemWuiApi.ts` — `AwbJsonInfo` :6 · `FliHubChapter` :14 · `PoemWuiStatus` :20 · `SendResult` :36 · `YloResult` :70
+- `client/src/hooks/usePolledQuery.ts` — `Options` :18
 - `client/src/hooks/useProjectsApi.ts` — `NextCodeResponse` :286
-- `client/src/hooks/useRecordingsApi.ts` — `TrashArtifact` :67 · `TrashPreviewItem` :75 · `TrashRecordingsResponse` :81
+- `client/src/hooks/useRecordingsApi.ts` — `TrashArtifact` :68 · `TrashPreviewItem` :76 · `TrashRecordingsResponse` :82
 - `client/src/hooks/useSegmentsApi.ts` — `SegmentOpRequest` :6 · `SegmentOpResult` :27 · `SegmentOpPreview` :39
 - `client/src/hooks/useShiftHover.ts` — `ImagePreview` :3 · `TextPreview` :11 · `PreviewContent` :17 · `PreviewState` :19 · `UseShiftHoverReturn` :32
 - `client/src/hooks/useThumbsApi.ts` — `ThumbInfo` :6 · `ZipInfo` :14 · `ZipImagePreview` :22
@@ -111,10 +112,11 @@ Top-level entries by file, with the line each is declared on. Search the page fo
 - `client/src/utils/srt.ts` — `SrtEntry` :10 · `TimedWord` :20
 - `server/src/WatcherManager.ts` — `WatcherConfig` :19
 - `server/src/config/env.ts` — `envSchema` :5
-- `server/src/door/describe.ts` — `DoorIdentity` :71
-- `server/src/door/router.ts` — `DoorDeps` :6
-- `server/src/events/routeTable.ts` — `Method` (set) :10 · `Effect` (set) :11 · `ID_PATTERNS` (set) :14 · `Route` :28 · `NotVerb` :42
-- `server/src/events/seam.ts` — `CallContext` :44 · `FlihubEvents` :82
+- `server/src/door/describe.ts` — `DoorIdentity` :75
+- `server/src/door/dispatch.ts` — `RouteRequest` :15 · `Answer` :98 · `RestBody` :144
+- `server/src/door/router.ts` — `DoorDeps` :8
+- `server/src/events/routeTable.ts` — `Method` (set) :12 · `Effect` (set) :13 · `ID_PATTERNS` (set) :16 · `Route` :30 · `NotVerb` :49
+- `server/src/events/seam.ts` — `CallContext` :70 · `FlihubEvents` :117
 - `server/src/routes/assets.ts` — `IMAGE_EXTENSIONS` (set) :30
 - `server/src/routes/index.ts` — `RecentRename` :59
 - `server/src/routes/projects.ts` — `priority (membership)` (set) :148
@@ -177,10 +179,10 @@ These constructs are outside what this extractor reads **on every run, in every 
 
 ## Coverage census
 
-**469** top-level declarations counted = **406** mirrored + **3** listed as gaps + **60** declared but not read.
+**477** top-level declarations counted = **410** mirrored + **3** listed as gaps + **64** declared but not read.
 
 Counted: every top-level interface, enum, class and type alias (exported or not) and every exported constant, in the files in scope.
-Not counted, as not schema-bearing: 5 functions, 4 function types, 37 literal constants.
+Not counted, as not schema-bearing: 5 functions, 4 function types, 38 literal constants.
 
 | file | declared | mirrored | gaps | not read |
 |---|---|---|---|---|
@@ -200,13 +202,16 @@ Not counted, as not schema-bearing: 5 functions, 4 function types, 37 literal co
 | `client/src/hooks/useVideoPlayback.ts` | 5 | 2 | 0 | **3** |
 | `client/src/utils/micGrading.ts` | 6 | 5 | 0 | **1** |
 | `client/src/utils/micTrajectory.ts` | 6 | 5 | 0 | **1** |
+| `client/src/utils/screenPrincipal.ts` | 1 | 0 | 0 | **1** |
 | `server/src/WatcherManager.ts` | 2 | 1 | 0 | **1** |
 | `server/src/config/configManager.ts` | 2 | 0 | 0 | **2** |
 | `server/src/config/env.ts` | 2 | 0 | 0 | **2** |
 | `server/src/config/logger.ts` | 2 | 0 | 0 | **2** |
 | `server/src/door/describe.ts` | 3 | 1 | 1 | **1** |
+| `server/src/door/dispatch.ts` | 4 | 3 | 0 | **1** |
+| `server/src/events/manifest.ts` | 1 | 0 | 0 | **1** |
 | `server/src/events/routeTable.ts` | 9 | 6 | 0 | **3** |
-| `server/src/events/seam.ts` | 3 | 2 | 0 | **1** |
+| `server/src/events/seam.ts` | 4 | 2 | 0 | **2** |
 | `server/src/middleware/errorHandler.ts` | 1 | 0 | 0 | **1** |
 | `server/src/routes/miccheck.ts` | 1 | 0 | 0 | **1** |
 | `server/src/utils/aspectCheck.ts` | 3 | 2 | 0 | **1** |
@@ -533,14 +538,14 @@ Gate 3 — the system-processing probe.
 | `unreadable` | `client/src/hooks/useProjectsApi.ts:288` |
 | `exhausted` | `client/src/hooks/useProjectsApi.ts:288` |
 
-### `client/src/hooks/useRecordingsApi.TrashArtifact.kind` — `client/src/hooks/useRecordingsApi.ts:68`
+### `client/src/hooks/useRecordingsApi.TrashArtifact.kind` — `client/src/hooks/useRecordingsApi.ts:69`
 
 *literal union type of `kind` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `recording` | `client/src/hooks/useRecordingsApi.ts:68` |
-| `transcript` | `client/src/hooks/useRecordingsApi.ts:68` |
+| `recording` | `client/src/hooks/useRecordingsApi.ts:69` |
+| `transcript` | `client/src/hooks/useRecordingsApi.ts:69` |
 
 ### `client/src/hooks/useSegmentsApi.SegmentOpRequest.mode` — `client/src/hooks/useSegmentsApi.ts:6-25`
 
@@ -636,7 +641,7 @@ FR-41: Time format styles
 | `production` | `server/src/config/env.ts:6` |
 | `test` | `server/src/config/env.ts:6` |
 
-### `server/src/events/routeTable.Method` — `server/src/events/routeTable.ts:10`
+### `server/src/events/routeTable.Method` — `server/src/events/routeTable.ts:12`
 
 The ONE route table: every web route FliHub answers, named as a verb (plan §4 FliHub; names from
 
@@ -644,34 +649,34 @@ The ONE route table: every web route FliHub answers, named as a verb (plan §4 F
 
 | value | declared at |
 |---|---|
-| `GET` | `server/src/events/routeTable.ts:10` |
-| `POST` | `server/src/events/routeTable.ts:10` |
-| `PUT` | `server/src/events/routeTable.ts:10` |
-| `PATCH` | `server/src/events/routeTable.ts:10` |
-| `DELETE` | `server/src/events/routeTable.ts:10` |
+| `GET` | `server/src/events/routeTable.ts:12` |
+| `POST` | `server/src/events/routeTable.ts:12` |
+| `PUT` | `server/src/events/routeTable.ts:12` |
+| `PATCH` | `server/src/events/routeTable.ts:12` |
+| `DELETE` | `server/src/events/routeTable.ts:12` |
 
-### `server/src/events/routeTable.Effect` — `server/src/events/routeTable.ts:11`
+### `server/src/events/routeTable.Effect` — `server/src/events/routeTable.ts:13`
 
 *literal union type alias `Effect` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `read-only` | `server/src/events/routeTable.ts:11` |
-| `reversible-write` | `server/src/events/routeTable.ts:11` |
-| `destructive` | `server/src/events/routeTable.ts:11` |
-| `external-side-effect` | `server/src/events/routeTable.ts:11` |
+| `read-only` | `server/src/events/routeTable.ts:13` |
+| `reversible-write` | `server/src/events/routeTable.ts:13` |
+| `destructive` | `server/src/events/routeTable.ts:13` |
+| `external-side-effect` | `server/src/events/routeTable.ts:13` |
 
-### `server/src/events/routeTable.ID_PATTERNS` — `server/src/events/routeTable.ts:14-22`
+### `server/src/events/routeTable.ID_PATTERNS` — `server/src/events/routeTable.ts:16-24`
 
 *`as const` object keys `ID_PATTERNS`, typed from by `keyof typeof ID_PATTERNS` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `brand` | `server/src/events/routeTable.ts:15` |
-| `project` | `server/src/events/routeTable.ts:16` |
-| `code` | `server/src/events/routeTable.ts:17` |
-| `video` | `server/src/events/routeTable.ts:19` |
-| `id` | `server/src/events/routeTable.ts:21` |
+| `brand` | `server/src/events/routeTable.ts:17` |
+| `project` | `server/src/events/routeTable.ts:18` |
+| `code` | `server/src/events/routeTable.ts:19` |
+| `video` | `server/src/events/routeTable.ts:21` |
+| `id` | `server/src/events/routeTable.ts:23` |
 
 ### `server/src/scripts/scanProjects.DiscrepancyType` — `server/src/scripts/scanProjects.ts:30`
 
@@ -1480,16 +1485,16 @@ Each set below was read out of the real authority — control flow, membership t
 
 > **REFACTOR (minor): `VIEWABLE_EXTENSIONS` at client/src/components/InboxPage.tsx:19 names the set but does not type it. A z.enum or `as const` + `typeof VIEWABLE_EXTENSIONS[number]` would make a wrong value a static error rather than a runtime miss.**
 
-### `client/src/components/TranscriptionsPage.status (switch)` — `client/src/components/TranscriptionsPage.tsx:254`
+### `client/src/components/TranscriptionsPage.status (switch)` — `client/src/components/TranscriptionsPage.tsx:258`
 
 *`switch` on `status` - its type is not a literal union, no enum, no z.enum*
 
 | value | read from |
 |---|---|
-| `complete` | `client/src/components/TranscriptionsPage.tsx:255` |
-| `error` | `client/src/components/TranscriptionsPage.tsx:257` |
+| `complete` | `client/src/components/TranscriptionsPage.tsx:259` |
+| `error` | `client/src/components/TranscriptionsPage.tsx:261` |
 
-> **REFACTOR: `status` is a closed set enforced only by control flow at client/src/components/TranscriptionsPage.tsx:254. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.**
+> **REFACTOR: `status` is a closed set enforced only by control flow at client/src/components/TranscriptionsPage.tsx:258. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.**
 
 ### `client/src/utils/projectFilters.activePreset (branching)` — `client/src/utils/projectFilters.ts:39`
 
@@ -1997,24 +2002,24 @@ Each set below was read out of the real authority — control flow, membership t
 | `current` | `number` | — | `client/src/components/RecordingVideoModal.tsx:27` |
 | `total` | `number` | — | `client/src/components/RecordingVideoModal.tsx:27` |
 
-### `client/src/components/RecordingsView.ChapterGroup` — interface — `client/src/components/RecordingsView.tsx:56-62`
+### `client/src/components/RecordingsView.ChapterGroup` — interface — `client/src/components/RecordingsView.tsx:57-63`
 
 | field | type | default | at |
 |---|---|---|---|
-| `files` | `RecordingFile[] → shared/types.RecordingFile` | — | `client/src/components/RecordingsView.tsx:57` |
-| `activeCount` | `number` | — | `client/src/components/RecordingsView.tsx:58` |
-| `safeCount` | `number` | — | `client/src/components/RecordingsView.tsx:59` |
-| `parkedCount` | `number` | — | `client/src/components/RecordingsView.tsx:60` |
-| `totalDuration` | `number` | — | `client/src/components/RecordingsView.tsx:61` |
+| `files` | `RecordingFile[] → shared/types.RecordingFile` | — | `client/src/components/RecordingsView.tsx:58` |
+| `activeCount` | `number` | — | `client/src/components/RecordingsView.tsx:59` |
+| `safeCount` | `number` | — | `client/src/components/RecordingsView.tsx:60` |
+| `parkedCount` | `number` | — | `client/src/components/RecordingsView.tsx:61` |
+| `totalDuration` | `number` | — | `client/src/components/RecordingsView.tsx:62` |
 
-### `client/src/components/RecordingsView.ChapterGroupWithTiming` — interface — `client/src/components/RecordingsView.tsx:65-68`
+### `client/src/components/RecordingsView.ChapterGroupWithTiming` — interface — `client/src/components/RecordingsView.tsx:66-69`
 
 *extends* `ChapterGroup`
 
 | field | type | default | at |
 |---|---|---|---|
-| `chapterKey` | `string` | — | `client/src/components/RecordingsView.tsx:66` |
-| `startTime` | `number` | — | `client/src/components/RecordingsView.tsx:67` |
+| `chapterKey` | `string` | — | `client/src/components/RecordingsView.tsx:67` |
+| `startTime` | `number` | — | `client/src/components/RecordingsView.tsx:68` |
 
 ### `client/src/components/SendSeveralBar.SendSeveralBarProps` — interface — `client/src/components/SendSeveralBar.tsx:5-13`
 
@@ -2617,35 +2622,35 @@ B047: SplitMarker — amber dashed line between files showing chapter break poin
 | `legalDisclosure` | `string` | — | `client/src/hooks/useConfigApi.ts:76` |
 | `endNote` | `string` | — | `client/src/hooks/useConfigApi.ts:76` |
 
-### `client/src/hooks/useEditApi.PrepData` — interface — `client/src/hooks/useEditApi.ts:15-33`
+### `client/src/hooks/useEditApi.PrepData` — interface — `client/src/hooks/useEditApi.ts:16-34`
 
 | field | type | default | at |
 |---|---|---|---|
-| `success` | `boolean` | — | `client/src/hooks/useEditApi.ts:16` |
-| `error` | `?: string` | — | `client/src/hooks/useEditApi.ts:17` |
-| `project` | `{ code: string; name: string; fullCode: string; }` | — | `client/src/hooks/useEditApi.ts:18` |
-| `glingFilename` | `string` | — | `client/src/hooks/useEditApi.ts:23` |
-| `glingDictionary` | `string[]` | — | `client/src/hooks/useEditApi.ts:24` |
-| `globalDictionary` | `string[]` | — | `client/src/hooks/useEditApi.ts:25` |
-| `projectDictionary` | `string[]` | — | `client/src/hooks/useEditApi.ts:26` |
-| `recordings` | `{ name: string; size: number }[]` | — | `client/src/hooks/useEditApi.ts:27` |
-| `recordingsTotal` | `number` | — | `client/src/hooks/useEditApi.ts:28` |
-| `editFolders` | `{ allExist: boolean; folders: { name: string; exists: boolean }[]; }` | — | `client/src/hooks/useEditApi.ts:29` |
+| `success` | `boolean` | — | `client/src/hooks/useEditApi.ts:17` |
+| `error` | `?: string` | — | `client/src/hooks/useEditApi.ts:18` |
+| `project` | `{ code: string; name: string; fullCode: string; }` | — | `client/src/hooks/useEditApi.ts:19` |
+| `glingFilename` | `string` | — | `client/src/hooks/useEditApi.ts:24` |
+| `glingDictionary` | `string[]` | — | `client/src/hooks/useEditApi.ts:25` |
+| `globalDictionary` | `string[]` | — | `client/src/hooks/useEditApi.ts:26` |
+| `projectDictionary` | `string[]` | — | `client/src/hooks/useEditApi.ts:27` |
+| `recordings` | `{ name: string; size: number }[]` | — | `client/src/hooks/useEditApi.ts:28` |
+| `recordingsTotal` | `number` | — | `client/src/hooks/useEditApi.ts:29` |
+| `editFolders` | `{ allExist: boolean; folders: { name: string; exists: boolean }[]; }` | — | `client/src/hooks/useEditApi.ts:30` |
 
-### `client/src/hooks/useEditApi.PrepData.project` — type — `client/src/hooks/useEditApi.ts:18-22`
-
-| field | type | default | at |
-|---|---|---|---|
-| `code` | `string` | — | `client/src/hooks/useEditApi.ts:19` |
-| `name` | `string` | — | `client/src/hooks/useEditApi.ts:20` |
-| `fullCode` | `string` | — | `client/src/hooks/useEditApi.ts:21` |
-
-### `client/src/hooks/useEditApi.PrepData.editFolders` — type — `client/src/hooks/useEditApi.ts:29-32`
+### `client/src/hooks/useEditApi.PrepData.project` — type — `client/src/hooks/useEditApi.ts:19-23`
 
 | field | type | default | at |
 |---|---|---|---|
-| `allExist` | `boolean` | — | `client/src/hooks/useEditApi.ts:30` |
-| `folders` | `{ name: string; exists: boolean }[]` | — | `client/src/hooks/useEditApi.ts:31` |
+| `code` | `string` | — | `client/src/hooks/useEditApi.ts:20` |
+| `name` | `string` | — | `client/src/hooks/useEditApi.ts:21` |
+| `fullCode` | `string` | — | `client/src/hooks/useEditApi.ts:22` |
+
+### `client/src/hooks/useEditApi.PrepData.editFolders` — type — `client/src/hooks/useEditApi.ts:30-33`
+
+| field | type | default | at |
+|---|---|---|---|
+| `allExist` | `boolean` | — | `client/src/hooks/useEditApi.ts:31` |
+| `folders` | `{ name: string; exists: boolean }[]` | — | `client/src/hooks/useEditApi.ts:32` |
 
 ### `client/src/hooks/useMicAnalyser.MicMetrics` — interface — `client/src/hooks/useMicAnalyser.ts:63-73`
 
@@ -2765,6 +2770,15 @@ B047: SplitMarker — amber dashed line between files showing chapter break poin
 | `stage` | `?: number` | — | `client/src/hooks/usePoemWuiApi.ts:77` |
 | `message` | `?: string` | — | `client/src/hooks/usePoemWuiApi.ts:78` |
 
+### `client/src/hooks/usePolledQuery.Options` — type — `client/src/hooks/usePolledQuery.ts:18-23`
+
+*extends* `Omit<UseQueryOptions<T, Error, T, QueryKey>, 'queryFn' | 'refetchInterval'>`
+
+| field | type | default | at | note |
+|---|---|---|---|---|
+| `queryFn` | `(init: RequestInit) => Promise<T>` | — | `client/src/hooks/usePolledQuery.ts:20` | Pass `init` to the `fetch`: on a timer tick it carries the timer's name. |
+| `pollMs` | `number \| ((data: T \| undefined) => number \| false)` | — | `client/src/hooks/usePolledQuery.ts:22` | Milliseconds between ticks; a function may stop them (`false`) based on the latest data. |
+
 ### `client/src/hooks/useProjectsApi.NextCodeResponse` — interface — `client/src/hooks/useProjectsApi.ts:286-293`
 
 | field | type | default | at |
@@ -2776,37 +2790,37 @@ B047: SplitMarker — amber dashed line between files showing chapter break poin
 | `root` | `string` | — | `client/src/hooks/useProjectsApi.ts:291` |
 | `reason` | `?: string` | — | `client/src/hooks/useProjectsApi.ts:292` |
 
-### `client/src/hooks/useRecordingsApi.TrashArtifact` — interface — `client/src/hooks/useRecordingsApi.ts:67-73`
+### `client/src/hooks/useRecordingsApi.TrashArtifact` — interface — `client/src/hooks/useRecordingsApi.ts:68-74`
 
 | field | type | default | at |
 |---|---|---|---|
-| `kind` | `'recording' \| 'transcript'` | — | `client/src/hooks/useRecordingsApi.ts:68` |
-| `label` | `string` | — | `client/src/hooks/useRecordingsApi.ts:69` |
-| `path` | `string` | — | `client/src/hooks/useRecordingsApi.ts:70` |
-| `filename` | `string` | — | `client/src/hooks/useRecordingsApi.ts:71` |
-| `size` | `number` | — | `client/src/hooks/useRecordingsApi.ts:72` |
+| `kind` | `'recording' \| 'transcript'` | — | `client/src/hooks/useRecordingsApi.ts:69` |
+| `label` | `string` | — | `client/src/hooks/useRecordingsApi.ts:70` |
+| `path` | `string` | — | `client/src/hooks/useRecordingsApi.ts:71` |
+| `filename` | `string` | — | `client/src/hooks/useRecordingsApi.ts:72` |
+| `size` | `number` | — | `client/src/hooks/useRecordingsApi.ts:73` |
 
-### `client/src/hooks/useRecordingsApi.TrashPreviewItem` — interface — `client/src/hooks/useRecordingsApi.ts:75-79`
-
-| field | type | default | at |
-|---|---|---|---|
-| `filename` | `string` | — | `client/src/hooks/useRecordingsApi.ts:76` |
-| `artifacts` | `TrashArtifact[] → client/src/hooks/useRecordingsApi.TrashArtifact` | — | `client/src/hooks/useRecordingsApi.ts:77` |
-| `totalBytes` | `number` | — | `client/src/hooks/useRecordingsApi.ts:78` |
-
-### `client/src/hooks/useRecordingsApi.TrashRecordingsResponse` — interface — `client/src/hooks/useRecordingsApi.ts:81-91`
+### `client/src/hooks/useRecordingsApi.TrashPreviewItem` — interface — `client/src/hooks/useRecordingsApi.ts:76-80`
 
 | field | type | default | at |
 |---|---|---|---|
-| `success` | `boolean` | — | `client/src/hooks/useRecordingsApi.ts:82` |
-| `dryRun` | `?: boolean` | — | `client/src/hooks/useRecordingsApi.ts:83` |
-| `items` | `?: TrashPreviewItem[] → client/src/hooks/useRecordingsApi.TrashPreviewItem` | — | `client/src/hooks/useRecordingsApi.ts:84` |
-| `trashed` | `?: string[]` | — | `client/src/hooks/useRecordingsApi.ts:85` |
-| `count` | `?: number` | — | `client/src/hooks/useRecordingsApi.ts:86` |
-| `artifactCount` | `?: number` | — | `client/src/hooks/useRecordingsApi.ts:87` |
-| `totalBytes` | `?: number` | — | `client/src/hooks/useRecordingsApi.ts:88` |
-| `errors` | `?: string[]` | — | `client/src/hooks/useRecordingsApi.ts:89` |
-| `error` | `?: string` | — | `client/src/hooks/useRecordingsApi.ts:90` |
+| `filename` | `string` | — | `client/src/hooks/useRecordingsApi.ts:77` |
+| `artifacts` | `TrashArtifact[] → client/src/hooks/useRecordingsApi.TrashArtifact` | — | `client/src/hooks/useRecordingsApi.ts:78` |
+| `totalBytes` | `number` | — | `client/src/hooks/useRecordingsApi.ts:79` |
+
+### `client/src/hooks/useRecordingsApi.TrashRecordingsResponse` — interface — `client/src/hooks/useRecordingsApi.ts:82-92`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `client/src/hooks/useRecordingsApi.ts:83` |
+| `dryRun` | `?: boolean` | — | `client/src/hooks/useRecordingsApi.ts:84` |
+| `items` | `?: TrashPreviewItem[] → client/src/hooks/useRecordingsApi.TrashPreviewItem` | — | `client/src/hooks/useRecordingsApi.ts:85` |
+| `trashed` | `?: string[]` | — | `client/src/hooks/useRecordingsApi.ts:86` |
+| `count` | `?: number` | — | `client/src/hooks/useRecordingsApi.ts:87` |
+| `artifactCount` | `?: number` | — | `client/src/hooks/useRecordingsApi.ts:88` |
+| `totalBytes` | `?: number` | — | `client/src/hooks/useRecordingsApi.ts:89` |
+| `errors` | `?: string[]` | — | `client/src/hooks/useRecordingsApi.ts:90` |
+| `error` | `?: string` | — | `client/src/hooks/useRecordingsApi.ts:91` |
 
 ### `client/src/hooks/useSegmentsApi.SegmentOpRequest` — type-union on `mode` — `client/src/hooks/useSegmentsApi.ts:6-25`
 
@@ -3200,62 +3214,88 @@ WatcherManager centralizes all file system watchers.
 | `YLO_BEARER_TOKEN` | `z.string().optional()` | — | `server/src/config/env.ts:11` |
 | `YLO_INBOX_URL` | `z.string().url().optional()` | — | `server/src/config/env.ts:12` |
 
-### `server/src/door/describe.DoorIdentity` — interface — `server/src/door/describe.ts:71-75`
+### `server/src/door/describe.DoorIdentity` — interface — `server/src/door/describe.ts:75-79`
 
 | field | type | default | at |
 |---|---|---|---|
-| `gitSha` | `string \| null` | — | `server/src/door/describe.ts:72` |
-| `startedAt` | `string` | — | `server/src/door/describe.ts:73` |
-| `port` | `number` | — | `server/src/door/describe.ts:74` |
+| `gitSha` | `string \| null` | — | `server/src/door/describe.ts:76` |
+| `startedAt` | `string` | — | `server/src/door/describe.ts:77` |
+| `port` | `number` | — | `server/src/door/describe.ts:78` |
 
-### `server/src/door/router.DoorDeps` — interface — `server/src/door/router.ts:6-12`
+### `server/src/door/dispatch.RouteRequest` — interface — `server/src/door/dispatch.ts:15-19`
+
+| field | type | default | at |
+|---|---|---|---|
+| `method` | `Route['method'] → server/src/events/routeTable.Route` | — | `server/src/door/dispatch.ts:16` |
+| `path` | `string` | — | `server/src/door/dispatch.ts:17` |
+| `body` | `Params \| null → server/src/door/dispatch.Params` | — | `server/src/door/dispatch.ts:18` |
+
+### `server/src/door/dispatch.Answer` — interface — `server/src/door/dispatch.ts:98-102`
+
+| field | type | default | at |
+|---|---|---|---|
+| `status` | `number` | — | `server/src/door/dispatch.ts:99` |
+| `type` | `string` | — | `server/src/door/dispatch.ts:100` |
+| `text` | `string` | — | `server/src/door/dispatch.ts:101` |
+
+### `server/src/door/dispatch.RestBody` — interface — `server/src/door/dispatch.ts:144-148`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `?: unknown` | — | `server/src/door/dispatch.ts:145` |
+| `error` | `?: unknown` | — | `server/src/door/dispatch.ts:146` |
+| `message` | `?: unknown` | — | `server/src/door/dispatch.ts:147` |
+
+### `server/src/door/router.DoorDeps` — interface — `server/src/door/router.ts:8-14`
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `events` | `Pick<FlihubEvents, 'record' \| 'failed'> → server/src/events/seam.FlihubEvents` | — | `server/src/door/router.ts:8` | The call recorder: each verb asked for on /api/rpc is recorded here, the door's seam. |
-| `identity` | `DoorIdentity → server/src/door/describe.DoorIdentity` | — | `server/src/door/router.ts:9` |  |
-| `context` | `() => Promise<{ brand: string; project: string } \| null>` | — | `server/src/door/router.ts:11` | The brand + project FliHub is pointed at, or null. |
+| `events` | `Pick<FlihubEvents, 'record' \| 'failed'> → server/src/events/seam.FlihubEvents` | — | `server/src/door/router.ts:10` | The call recorder, for the calls the door answers itself. A verb run through its route is recorded there. |
+| `identity` | `DoorIdentity → server/src/door/describe.DoorIdentity` | — | `server/src/door/router.ts:11` |  |
+| `context` | `() => Promise<{ brand: string; project: string } \| null>` | — | `server/src/door/router.ts:13` | The brand + project FliHub is pointed at, or null. |
 
-### `server/src/events/routeTable.Route` — interface — `server/src/events/routeTable.ts:28-39`
+### `server/src/events/routeTable.Route` — interface — `server/src/events/routeTable.ts:30-46`
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `method` | `Method → server/src/events/routeTable.Method` | — | `server/src/events/routeTable.ts:29` |  |
-| `path` | `string` | — | `server/src/events/routeTable.ts:31` | The full Express path. |
-| `verb` | `string` | — | `server/src/events/routeTable.ts:32` |  |
-| `effect` | `Effect → server/src/events/routeTable.Effect` | — | `server/src/events/routeTable.ts:33` |  |
-| `description` | `string` | — | `server/src/events/routeTable.ts:34` |  |
-| `ids` | `?: Partial<Record<IdName, IdSource>> → server/src/events/routeTable.IdName, server/src/events/routeTable.IdSource` | — | `server/src/events/routeTable.ts:35` |  |
-| `star` | `?: true` | — | `server/src/events/routeTable.ts:36` |  |
-| `door` | `?: true` | — | `server/src/events/routeTable.ts:38` | `POST /api/rpc`: the verb is in the body, and the door records it. |
+| `method` | `Method → server/src/events/routeTable.Method` | — | `server/src/events/routeTable.ts:31` |  |
+| `path` | `string` | — | `server/src/events/routeTable.ts:33` | The full Express path. |
+| `verb` | `string` | — | `server/src/events/routeTable.ts:34` |  |
+| `effect` | `Effect → server/src/events/routeTable.Effect` | — | `server/src/events/routeTable.ts:35` |  |
+| `description` | `string` | — | `server/src/events/routeTable.ts:36` |  |
+| `ids` | `?: Partial<Record<IdName, IdSource>> → server/src/events/routeTable.IdName, server/src/events/routeTable.IdSource` | — | `server/src/events/routeTable.ts:37` |  |
+| `star` | `?: true` | — | `server/src/events/routeTable.ts:38` |  |
+| `door` | `?: true` | — | `server/src/events/routeTable.ts:40` | `POST /api/rpc`: the verb is in the body, and the door records it. |
+| `when` | `?: readonly string[]` | — | `server/src/events/routeTable.ts:45` | For a verb with several routes: on `/api/rpc` this one is meant when any of these inputs is given. |
 
-### `server/src/events/routeTable.NotVerb` — interface — `server/src/events/routeTable.ts:42-47`
+### `server/src/events/routeTable.NotVerb` — interface — `server/src/events/routeTable.ts:49-54`
 
 A route that is not a verb, and so is not recorded: bytes, developer pages, the mic tick.
 
 | field | type | default | at |
 |---|---|---|---|
-| `method` | `Method → server/src/events/routeTable.Method` | — | `server/src/events/routeTable.ts:43` |
-| `path` | `string` | — | `server/src/events/routeTable.ts:44` |
-| `verb` | `null` | — | `server/src/events/routeTable.ts:45` |
-| `why` | `string` | — | `server/src/events/routeTable.ts:46` |
+| `method` | `Method → server/src/events/routeTable.Method` | — | `server/src/events/routeTable.ts:50` |
+| `path` | `string` | — | `server/src/events/routeTable.ts:51` |
+| `verb` | `null` | — | `server/src/events/routeTable.ts:52` |
+| `why` | `string` | — | `server/src/events/routeTable.ts:53` |
 
-### `server/src/events/seam.CallContext` — interface — `server/src/events/seam.ts:44-47`
+### `server/src/events/seam.CallContext` — interface — `server/src/events/seam.ts:70-73`
 
 | field | type | default | at |
 |---|---|---|---|
-| `principal` | `string` | — | `server/src/events/seam.ts:45` |
-| `ids` | `ReturnType<typeof readCallIds> → readCallIds (@flivideo/core)` | — | `server/src/events/seam.ts:46` |
+| `principal` | `string` | — | `server/src/events/seam.ts:71` |
+| `ids` | `ReturnType<typeof readCallIds> → readCallIds (@flivideo/core)` | — | `server/src/events/seam.ts:72` |
 
-### `server/src/events/seam.FlihubEvents` — interface — `server/src/events/seam.ts:82-92`
+### `server/src/events/seam.FlihubEvents` — interface — `server/src/events/seam.ts:117-129`
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `record` | `(verb: string, input: unknown, req: Request): CallContext` | — | `server/src/events/seam.ts:84` | Record one call. Returns who made it and its ids. |
-| `refused` | `(verb: string, input: unknown, req: Request): CallContext` | — | `server/src/events/seam.ts:86` | Record a call that is refused before it reaches its handler: never counted as a read. |
-| `failed` | `(call: CallContext): void` | — | `server/src/events/seam.ts:88` | A recorded call was then refused or threw: it is sent as a change, on its own. |
-| `middleware` | `RequestHandler → RequestHandler (express)` | — | `server/src/events/seam.ts:90` | Records the call a request is, then runs the rest of the request under it. |
-| `flush` | `(): Promise<boolean>` | — | `server/src/events/seam.ts:91` |  |
+| `token` | `string` | — | `server/src/events/seam.ts:119` | This run's token: a caller that sends it may claim to be a person. |
+| `record` | `(verb: string, input: unknown, req: Request): CallContext` | — | `server/src/events/seam.ts:121` | Record one call. Returns who made it and its ids. |
+| `refused` | `(verb: string, input: unknown, req: Request): CallContext` | — | `server/src/events/seam.ts:123` | Record a call that is refused before it reaches its handler: never counted as a read. |
+| `failed` | `(call: CallContext): void` | — | `server/src/events/seam.ts:125` | A recorded call was then refused or threw: it is sent as a change, on its own. |
+| `middleware` | `RequestHandler → RequestHandler (express)` | — | `server/src/events/seam.ts:127` | Records the call a request is, then runs the rest of the request under it. |
+| `flush` | `(): Promise<boolean>` | — | `server/src/events/seam.ts:128` |  |
 
 ### `server/src/routes/index.RecentRename` — interface — `server/src/routes/index.ts:59-68`
 
@@ -5621,17 +5661,18 @@ The census found these top-level declarations and the extractor did not mirror t
 
 | family | count | declarations |
 |---|---|---|
-| array constant | 13 | `client/src/constants/stages.STAGE_ORDER` `client/src/constants/stages.ts:73`<br>`client/src/hooks/useBrollApi.BROLL_QUERY_KEY` `client/src/hooks/useBrollApi.ts:12`<br>`client/src/hooks/useOpenContextApi.OPEN_CONTEXT_KEY` `client/src/hooks/useOpenContextApi.ts:8`<br>`client/src/hooks/useSetsApi.SETS_QUERY_KEY` `client/src/hooks/useSetsApi.ts:12`<br>`client/src/utils/micGrading.SHORT_TERM_GREEN` `client/src/utils/micGrading.ts:38`<br>`server/src/config/configManager.DEFAULT_FILE_EXTENSIONS` `server/src/config/configManager.ts:18`<br>`server/src/events/routeTable.ROUTES` `server/src/events/routeTable.ts:78`<br>`server/src/utils/holdUtils.HOLD_EXCLUDES` `server/src/utils/holdUtils.ts:10`<br>`shared/apiRegistry.API_ENDPOINTS` `shared/apiRegistry.ts:38`<br>`shared/contextSchemas.REFUSAL_CODES` `shared/contextSchemas.ts:36`<br>`shared/naming.RECORDING_EXTENSIONS` `shared/naming.ts:21`<br>`shared/types.DEFAULT_PROJECT_STAGES` `shared/types.ts:333`<br>`shared/types.DEFAULT_TAGS` `shared/types.ts:294` |
-| object constant | 13 | `client/src/components/shared/ShipsSelector.SHIPS_LABEL` `client/src/components/shared/ShipsSelector.tsx:17`<br>`client/src/constants/queryKeys.QUERY_KEYS` `client/src/constants/queryKeys.ts:5`<br>`client/src/constants/stages.STAGE_DISPLAY` `client/src/constants/stages.ts:4`<br>`server/src/config/configManager.DEFAULT_DISK_THRESHOLDS` `server/src/config/configManager.ts:7`<br>`server/src/config/env.env` `server/src/config/env.ts:25`<br>`server/src/config/logger.log` `server/src/config/logger.ts:20`<br>`server/src/door/describe.CAPABILITIES` `server/src/door/describe.ts:32`<br>`server/src/utils/formatters.STATUS` `server/src/utils/formatters.ts:151`<br>`shared/constants.FILE_SIZE` `shared/constants.ts:6`<br>`shared/constants.WATCHER` `shared/constants.ts:14`<br>`shared/naming.NAMING_RULES` `shared/naming.ts:48`<br>`shared/naming.PATTERNS` `shared/naming.ts:87`<br>`shared/types.STAGE_LABELS` `shared/types.ts:346` |
-| const built by a call (helper or non-zod call) | 11 | `client/src/config.API_URL` `client/src/config.ts:14`<br>`client/src/hooks/useStorageApi.useArchiveProject` `client/src/hooks/useStorageApi.ts:79`<br>`client/src/hooks/useStorageApi.useHeldArchiveProject` `client/src/hooks/useStorageApi.ts:83`<br>`client/src/hooks/useStorageApi.useHoldProject` `client/src/hooks/useStorageApi.ts:77`<br>`client/src/hooks/useStorageApi.useRestoreHeld` `client/src/hooks/useStorageApi.ts:78`<br>`client/src/hooks/useStorageApi.useUnarchiveProject` `client/src/hooks/useStorageApi.ts:80`<br>`client/src/hooks/useVideoPlayback.SPEED_STORAGE_KEY` `client/src/hooks/useVideoPlayback.ts:15`<br>`client/src/hooks/useVideoPlayback.speedMemory` `client/src/hooks/useVideoPlayback.ts:19`<br>`server/src/config/logger.logger` `server/src/config/logger.ts:5`<br>`server/src/utils/brollRegister.DEFAULT_CONTROL_JSON` `server/src/utils/brollRegister.ts:52`<br>`server/src/utils/poemWuiUtils.BUNDLED_BRAND_CONFIG` `server/src/utils/poemWuiUtils.ts:11` |
+| object constant | 14 | `client/src/components/shared/ShipsSelector.SHIPS_LABEL` `client/src/components/shared/ShipsSelector.tsx:17`<br>`client/src/constants/queryKeys.QUERY_KEYS` `client/src/constants/queryKeys.ts:5`<br>`client/src/constants/stages.STAGE_DISPLAY` `client/src/constants/stages.ts:4`<br>`client/src/utils/screenPrincipal.POLL_HEADERS` `client/src/utils/screenPrincipal.ts:14`<br>`server/src/config/configManager.DEFAULT_DISK_THRESHOLDS` `server/src/config/configManager.ts:7`<br>`server/src/config/env.env` `server/src/config/env.ts:25`<br>`server/src/config/logger.log` `server/src/config/logger.ts:20`<br>`server/src/door/describe.CAPABILITIES` `server/src/door/describe.ts:35`<br>`server/src/utils/formatters.STATUS` `server/src/utils/formatters.ts:151`<br>`shared/constants.FILE_SIZE` `shared/constants.ts:6`<br>`shared/constants.WATCHER` `shared/constants.ts:14`<br>`shared/naming.NAMING_RULES` `shared/naming.ts:48`<br>`shared/naming.PATTERNS` `shared/naming.ts:87`<br>`shared/types.STAGE_LABELS` `shared/types.ts:346` |
+| array constant | 13 | `client/src/constants/stages.STAGE_ORDER` `client/src/constants/stages.ts:73`<br>`client/src/hooks/useBrollApi.BROLL_QUERY_KEY` `client/src/hooks/useBrollApi.ts:12`<br>`client/src/hooks/useOpenContextApi.OPEN_CONTEXT_KEY` `client/src/hooks/useOpenContextApi.ts:8`<br>`client/src/hooks/useSetsApi.SETS_QUERY_KEY` `client/src/hooks/useSetsApi.ts:12`<br>`client/src/utils/micGrading.SHORT_TERM_GREEN` `client/src/utils/micGrading.ts:38`<br>`server/src/config/configManager.DEFAULT_FILE_EXTENSIONS` `server/src/config/configManager.ts:18`<br>`server/src/events/routeTable.ROUTES` `server/src/events/routeTable.ts:85`<br>`server/src/utils/holdUtils.HOLD_EXCLUDES` `server/src/utils/holdUtils.ts:10`<br>`shared/apiRegistry.API_ENDPOINTS` `shared/apiRegistry.ts:38`<br>`shared/contextSchemas.REFUSAL_CODES` `shared/contextSchemas.ts:36`<br>`shared/naming.RECORDING_EXTENSIONS` `shared/naming.ts:21`<br>`shared/types.DEFAULT_PROJECT_STAGES` `shared/types.ts:333`<br>`shared/types.DEFAULT_TAGS` `shared/types.ts:294` |
+| const built by a call (helper or non-zod call) | 11 | `client/src/config.API_URL` `client/src/config.ts:14`<br>`client/src/hooks/useStorageApi.useArchiveProject` `client/src/hooks/useStorageApi.ts:84`<br>`client/src/hooks/useStorageApi.useHeldArchiveProject` `client/src/hooks/useStorageApi.ts:88`<br>`client/src/hooks/useStorageApi.useHoldProject` `client/src/hooks/useStorageApi.ts:82`<br>`client/src/hooks/useStorageApi.useRestoreHeld` `client/src/hooks/useStorageApi.ts:83`<br>`client/src/hooks/useStorageApi.useUnarchiveProject` `client/src/hooks/useStorageApi.ts:85`<br>`client/src/hooks/useVideoPlayback.SPEED_STORAGE_KEY` `client/src/hooks/useVideoPlayback.ts:15`<br>`client/src/hooks/useVideoPlayback.speedMemory` `client/src/hooks/useVideoPlayback.ts:19`<br>`server/src/config/logger.logger` `server/src/config/logger.ts:5`<br>`server/src/utils/brollRegister.DEFAULT_CONTROL_JSON` `server/src/utils/brollRegister.ts:52`<br>`server/src/utils/poemWuiUtils.BUNDLED_BRAND_CONFIG` `server/src/utils/poemWuiUtils.ts:11` |
 | class | 9 | `client/src/hooks/useConfigApi.BrandConfigSaveError` `client/src/hooks/useConfigApi.ts:92`<br>`client/src/utils/micTrajectory.TrajectoryTracker` `client/src/utils/micTrajectory.ts:69`<br>`server/src/WatcherManager.WatcherManager` `server/src/WatcherManager.ts:29`<br>`server/src/middleware/errorHandler.AppError` `server/src/middleware/errorHandler.ts:15`<br>`server/src/utils/flitoolsClient.FlitoolsError` `server/src/utils/flitoolsClient.ts:55`<br>`server/src/utils/managedBrandConfig.BrandWriteRefusedError` `server/src/utils/managedBrandConfig.ts:66`<br>`server/src/utils/managedBrandConfig.ChangedElsewhereError` `server/src/utils/managedBrandConfig.ts:54`<br>`server/src/utils/segmentOps.SegmentOpFailed` `server/src/utils/segmentOps.ts:522`<br>`server/src/utils/segmentOps.SegmentOpRefused` `server/src/utils/segmentOps.ts:79` |
-| utility-type alias (`Pick` / `Omit` / `Record` / generic instance) | 5 | `client/src/components/MicCheckSnapshot.Analyser` `client/src/components/MicCheckSnapshot.tsx:34`<br>`server/src/events/routeTable.Extra` `server/src/events/routeTable.ts:49`<br>`server/src/events/seam.Input` `server/src/events/seam.ts:62`<br>`server/src/routes/miccheck.IO` `server/src/routes/miccheck.ts:32`<br>`server/src/utils/openContext.ContextController` `server/src/utils/openContext.ts:281` |
+| utility-type alias (`Pick` / `Omit` / `Record` / generic instance) | 6 | `client/src/components/MicCheckSnapshot.Analyser` `client/src/components/MicCheckSnapshot.tsx:34`<br>`server/src/door/dispatch.Params` `server/src/door/dispatch.ts:13`<br>`server/src/events/routeTable.Extra` `server/src/events/routeTable.ts:56`<br>`server/src/events/seam.Input` `server/src/events/seam.ts:88`<br>`server/src/routes/miccheck.IO` `server/src/routes/miccheck.ts:32`<br>`server/src/utils/openContext.ContextController` `server/src/utils/openContext.ts:281` |
 | union of named or mixed types | 4 | `client/src/App.ConfigFocusSection` `client/src/App.tsx:88`<br>`client/src/hooks/useShiftHover.LegacyImageData` `client/src/hooks/useShiftHover.ts:25`<br>`server/src/utils/openContext.LaunchResult` `server/src/utils/openContext.ts:62`<br>`shared/types.ProjectStageOverride` `shared/types.ts:329` |
-| alias of another value (`X = Y`) | 1 | `client/src/hooks/useVideoPlayback.SPEED_PRESETS` `client/src/hooks/useVideoPlayback.ts:13` |
+| alias of another value (`X = Y`) | 2 | `client/src/hooks/useVideoPlayback.SPEED_PRESETS` `client/src/hooks/useVideoPlayback.ts:13`<br>`server/src/events/seam.UNNAMED` `server/src/events/seam.ts:40` |
 | constant (other form) | 1 | `client/src/hooks/useVideoAspect.DEFAULT_ASPECT` `client/src/hooks/useVideoAspect.ts:12` |
 | derived type (`keyof typeof`, indexed access, `typeof`) | 1 | `server/src/config/env.Env` `server/src/config/env.ts:33` |
 | generic type alias | 1 | `server/src/utils/aspectCheck.Same` `server/src/utils/aspectCheck.ts:14` |
-| template-literal type or union | 1 | `server/src/events/routeTable.IdSource` `server/src/events/routeTable.ts:26` |
+| instance constant (`new ...`) | 1 | `server/src/events/manifest.STARRED_VERBS` `server/src/events/manifest.ts:35` |
+| template-literal type or union | 1 | `server/src/events/routeTable.IdSource` `server/src/events/routeTable.ts:28` |
 
 ## Findings — changes needed in the target application
 
@@ -5642,7 +5683,7 @@ These are refactors of the **application**, not of this mirror. Each one convert
 3. `client/src/components/AssetsPage.tsx:214` — REFACTOR: the set for `stored` is inlined at client/src/components/AssetsPage.tsx:214. Name it once (z.enum / literal union) so it has one authority.
 4. `client/src/components/ConfigPanel.tsx:844` — REFACTOR: `preset` is a closed set enforced only by control flow at client/src/components/ConfigPanel.tsx:844. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.
 5. `client/src/components/InboxPage.tsx:19-30` — REFACTOR (minor): `VIEWABLE_EXTENSIONS` at client/src/components/InboxPage.tsx:19 names the set but does not type it. A z.enum or `as const` + `typeof VIEWABLE_EXTENSIONS[number]` would make a wrong value a static error rather than a runtime miss.
-6. `client/src/components/TranscriptionsPage.tsx:254` — REFACTOR: `status` is a closed set enforced only by control flow at client/src/components/TranscriptionsPage.tsx:254. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.
+6. `client/src/components/TranscriptionsPage.tsx:258` — REFACTOR: `status` is a closed set enforced only by control flow at client/src/components/TranscriptionsPage.tsx:258. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.
 7. `client/src/utils/projectFilters.ts:39` — REFACTOR: `activePreset` is a closed set enforced only by control flow at client/src/utils/projectFilters.ts:39. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.
 8. `server/src/routes/assets.ts:30` — REFACTOR (minor): `IMAGE_EXTENSIONS` at server/src/routes/assets.ts:30 names the set but does not type it. A z.enum or `as const` + `typeof IMAGE_EXTENSIONS[number]` would make a wrong value a static error rather than a runtime miss.
 9. `server/src/routes/projects.ts:148` — REFACTOR: the set for `priority` is inlined at server/src/routes/projects.ts:148. Name it once (z.enum / literal union) so it has one authority.
