@@ -57,7 +57,9 @@ const NOT_A_PERSON: Record<string, string>[] = [
 
 describe('★: a person only', () => {
   it('is the seven declared verbs and the Hold that deletes', () => {
-    expect(STARRED_VERBS.size).toBe(8);
+    expect(STARRED_VERBS.size).toBe(11);
+    // Every route that deletes local or held copies is person-only (Hold rule, 1 Dec).
+    for (const v of ['storage.local.delete', 'storage.holding.delete', 'storage.batch.delete-local']) expect(STARRED_VERBS.has(v)).toBe(true);
     expect(STARRED_VERBS.has('storage.hold')).toBe(true);
   });
 

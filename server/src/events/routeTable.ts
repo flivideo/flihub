@@ -470,7 +470,7 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
     '/api/projects/:code/local',
     'storage.local.delete',
     'Old flow: delete the local copy.',
-    code
+    starredCode
   ),
   write(
     'POST',
@@ -484,7 +484,7 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
     '/api/projects/:code/holding',
     'storage.holding.delete',
     'Old flow: delete the held copy.',
-    code
+    starredCode
   ),
   write(
     'POST',
@@ -496,7 +496,8 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
     'POST',
     '/api/projects/batch-delete-local',
     'storage.batch.delete-local',
-    'Old flow: delete several local copies.'
+    'Old flow: delete several local copies.',
+    starred
   ),
 
   // Assets

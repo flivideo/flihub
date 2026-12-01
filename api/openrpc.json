@@ -2121,8 +2121,8 @@
         "x-shape": "value"
       },
       "x-side-effects": "destructive",
-      "x-human-only": false,
-      "x-permission": "agent",
+      "x-human-only": true,
+      "x-permission": "human",
       "x-routes": [
         "POST /api/projects/batch-delete-local"
       ]
@@ -2246,8 +2246,8 @@
         "x-shape": "value"
       },
       "x-side-effects": "destructive",
-      "x-human-only": false,
-      "x-permission": "agent",
+      "x-human-only": true,
+      "x-permission": "human",
       "x-routes": [
         "DELETE /api/projects/:code/holding"
       ]
@@ -2273,8 +2273,8 @@
         "x-shape": "value"
       },
       "x-side-effects": "destructive",
-      "x-human-only": false,
-      "x-permission": "agent",
+      "x-human-only": true,
+      "x-permission": "human",
       "x-routes": [
         "DELETE /api/projects/:code/local"
       ]
