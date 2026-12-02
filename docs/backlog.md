@@ -124,6 +124,8 @@ folders) still awaits David's word.
 | NFR-66  | [Consolidate TypeScript Response Types](prd/nfr-66-consolidate-response-types.md) | 2025-12-14 | Pending                                                                                                      |
 | NFR-65  | [Extract Shared Server Utilities](prd/nfr-65-extract-shared-utilities.md)         | 2025-12-14 | Pending                                                                                                      |
 
+**Podcast mode (2026-12-02, B838):** David wants FliHub to record the live parts (a live hook, a take, hand over to a voiced presenter, take back) of a video built from chapters and segments. Main item, with what exists and the open questions: FliStudio `docs/backlog.md` § "Podcast mode". Pointer only here.
+
 ## UX Improvements
 
 See [ux-improvements.md](prd/ux-improvements.md) for detailed list.
