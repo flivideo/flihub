@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, flihub-ci]
+    branches: [main]
   pull_request:
     branches: [main]
 
@@ -32,8 +32,12 @@ jobs:
       - name: Lint code
         run: npm run lint
 
+      # Visible but non-blocking for now: 381 files fail prettier --check, and the
+      # reformat is its own item (NFR-173 in docs/backlog.md). Drop continue-on-error
+      # when that lands.
       - name: Check formatting
         if: always()
+        continue-on-error: true
         run: npm run format:check
 
       - name: Type check

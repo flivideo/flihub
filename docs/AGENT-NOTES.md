@@ -42,8 +42,10 @@ Overmind, live-instrument and refusal rules are in `CLAUDE.md`; they are not rep
 - `npm test` (root, or `-w client` / `-w server`) is a one-shot `vitest run` that exits. For watch
   mode use `npm run test:watch -w <workspace>`. `server/vitest.config.ts` collects only `src/**/*.test.ts`: a stale
   `server/dist/` would otherwise double the count.
-- CI is red on every push. `npm ci` fetches `flivideo/fli-core` over git+ssh (the lockfile form of
-  the `github:` dependency), and CI has no SSH key. The repo is public, so privacy isn't the cause. A red CI badge says nothing about your change; local tests are the only gate.
+- CI (`.github/workflows/ci.yml`) runs lint, format check, type check and tests on every push to main,
+  each step even when an earlier one is red. Lint, type check and tests gate the run. The format check is
+  shown but does not fail it until the 381-file reformat lands (NFR-173). `npm ci` works there: the old
+  note that it could not fetch fli-core was wrong by 2026-12-07.
 - After bumping the fli-core pin, run
   `npm install @flivideo/core@github:flivideo/fli-core#vX -w server -w shared`, then check that
   `package-lock.json` resolves to the tag's commit. A plain `npm install` kept the old lock entry
@@ -51,7 +53,7 @@ Overmind, live-instrument and refusal rules are in `CLAUDE.md`; they are not rep
 - **Never commit tsc output next to a `.ts` source.** Vite loads `vite.config.js` before the `.ts`, and
   vitest loads `shared/*.js` before the `.ts`. Both did, and both bit us (Vite stayed on 0.0.0.0). They
   were removed on 2026-09-23 and are now gitignored; `client/tsconfig.node.json` emits to `node_modules/.tmp`.
-- The lint baseline has known errors (NFR-172). The bar is "no new lint problems", not a clean lint.
+- Lint has 0 errors and 20 warnings (2026-12-07). The bar is no errors and no new warnings.
 - **Don't edit the main checkout while David's FliHub is running.** nodemon recycles the server on any
   `server/src` change, and Vite HMR pushes client edits into his open tab. Work in a git worktree,
   push with `git push origin HEAD:main`, and tell him the pull-and-restart line. It is
