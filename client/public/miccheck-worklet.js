@@ -30,8 +30,8 @@
 
 /** Stage 1: high-frequency shelving filter ("pre-filter", head acoustics). */
 function shelfCoefficients(rate) {
-  const f0 = 1681.9744509555319;
-  const G = 3.9998438533703346;
+  const f0 = 1681.974450955532;
+  const G = 3.9998438533703347;
   const Q = 0.7071752369554196;
 
   const K = Math.tan((Math.PI * f0) / rate);

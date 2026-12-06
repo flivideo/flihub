@@ -72,7 +72,10 @@ describe('loopback-only server', () => {
   it('refuses a connection on the LAN address', async () => {
     const lan = lanAddress();
     if (!lan) return; // no external interface on this runner
+    // A host firewall may drop the SYN (client times out) instead of answering
+    // RST (ECONNREFUSED). Either way nothing served the request; what must never
+    // happen is a resolved response.
     await start();
-    await expect(get(lan, PORT)).rejects.toThrow(/ECONNREFUSED/);
+    await expect(get(lan, PORT)).rejects.toThrow(/ECONNREFUSED|timeout/);
   });
 });
