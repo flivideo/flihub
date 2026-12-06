@@ -609,6 +609,37 @@ export interface TranscriptionJob {
   streamedText?: string; // Accumulated text during transcription
   force?: boolean; // B584: explicit redo — re-transcribe even when a fresh transcript exists
   health?: TranscriptHealth; // B584: FliTools' verdict (suspect = still bad after its one retry)
+  /** The FliTools job behind an active FliHub job, as last seen (cancel: only a QUEUED edit-grade one can go). */
+  flitools?: FlitoolsJobRef;
+  /** Cancelled by a person (FliHub queue, or queued in FliTools): it ends as status 'error' with this set. */
+  cancelled?: boolean;
+}
+
+/** A FliTools job as FliHub last saw it. */
+export interface FlitoolsJobRef {
+  jobId: string;
+  status: 'queued' | 'running' | 'done' | 'failed';
+  phase?: string;
+}
+
+/** FliTools' background edit-grade pass 2 for a take FliHub transcribed, as FliHub last saw it. */
+export interface Pass2JobView {
+  jobId: string;
+  /** 'unknown' = FliHub has not asked FliTools yet (a watch saved by an older FliHub). */
+  status: 'queued' | 'running' | 'unknown';
+  phase?: string;
+  videoFilename: string;
+}
+
+/** POST /api/transcriptions/cancel — what happened, never a silent no-op. */
+export interface TranscriptionCancelResponse {
+  success: boolean;
+  cancelled: boolean;
+  /** flihub-queue = removed before FliTools got it; flitools = FliTools cancelled its queued job. */
+  where?: 'flihub-queue' | 'flitools';
+  /** On a refusal: why (FliTools' own reason when it refused). */
+  reason?: string;
+  message?: string;
 }
 
 // B584: FliTools transcript health. suspect:true means FliTools already retried once on the
@@ -629,6 +660,8 @@ export interface TranscriptionsResponse {
   active: TranscriptionJob | null;
   queue: TranscriptionJob[];
   recent: TranscriptionJob[]; // Last 5 completed/failed
+  /** FliTools pass-2 (edit-grade) jobs FliHub is watching, queued or running. */
+  pass2?: Pass2JobView[];
 }
 
 // FR-30: Single file transcription status

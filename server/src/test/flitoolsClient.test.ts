@@ -110,3 +110,29 @@ describe('runFlitoolsJob', () => {
     await expect(runFlitoolsJob(client, '/v.mov', { sleep: noSleep })).rejects.toMatchObject({ failure: 'refused' });
   });
 });
+
+describe('cancel (transcribe.cancel over JSON-RPC)', () => {
+  const rpc = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+
+  it('POSTs transcribe.cancel to /api/rpc as agent:flihub and returns the result', async () => {
+    const { client, calls } = fakeFlitools([() => rpc({ jsonrpc: '2.0', id: 1, result: { id: 'e1', cancelled: true, status: 'failed' } })]);
+    expect(await client.cancel!('e1')).toEqual({ id: 'e1', cancelled: true, status: 'failed' });
+    expect(calls[0]!.url).toBe('http://ft/api/rpc');
+    expect(JSON.parse(String(calls[0]!.init!.body))).toEqual({ jsonrpc: '2.0', id: 1, method: 'transcribe.cancel', params: { id: 'e1' } });
+    expect((calls[0]!.init!.headers as Record<string, string>)['x-fli-principal']).toBe('agent:flihub');
+  });
+
+  it("a running job: refused with FliTools' own reason", async () => {
+    const why = 'Job e1 is claimed, not queued: a job that is running (CrisperWhisper, or handed to the pass-2 server) is not interrupted.';
+    const { client } = fakeFlitools([() => rpc({ jsonrpc: '2.0', id: 1, error: { code: -32602, message: why, data: { failureMode: 'invalid-input' } } })]);
+    await expect(client.cancel!('e1')).rejects.toMatchObject({ failure: 'refused', message: why });
+  });
+
+  it('job-not-found and FliTools down are named', async () => {
+    const { client } = fakeFlitools([() => rpc({ jsonrpc: '2.0', id: 1, error: { code: -32004, message: 'No job e9.', data: { failureMode: 'job-not-found' } } })]);
+    await expect(client.cancel!('e9')).rejects.toMatchObject({ failure: 'job-not-found' });
+    const down = createFlitoolsClient({ baseUrl: 'http://ft', fetchImpl: async () => { throw new Error('ECONNREFUSED'); } });
+    await expect(down.cancel!('e1')).rejects.toBeInstanceOf(FlitoolsError);
+    await expect(down.cancel!('e1')).rejects.toMatchObject({ failure: 'unavailable' });
+  });
+});

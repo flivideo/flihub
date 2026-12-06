@@ -2,6 +2,7 @@
 // FR-52: Added TranscriptionProgressBar for project-wide status
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { getSocket } from '../hooks/useSocket';
 import { OpenFolderButton } from './shared';
 import { TranscriptModal } from './TranscriptModal';
@@ -9,7 +10,13 @@ import { TranscriptionProgressBar } from './TranscriptionProgressBar';
 import { QUERY_KEYS } from '../constants/queryKeys';
 import { API_URL } from '../config';
 import { formatDuration, formatFileSize } from '../utils/formatting';
-import { useConfig } from '../hooks/useApi';
+import { useConfig, useCancelTranscription } from '../hooks/useApi';
+import {
+  activeCancelState,
+  pass2CancelState,
+  FLIHUB_QUEUE_CANCEL,
+  type CancelState,
+} from '../utils/transcriptionCancel';
 import type { TranscriptionsResponse, QueryTranscript } from '../../../shared/types';
 import { usePolledQuery } from '../hooks/usePolledQuery';
 
@@ -96,6 +103,7 @@ export function TranscriptionsPage() {
   }, [refetch, queryClient, activeProject]);
 
   const { active, queue, recent } = data || { active: null, queue: [], recent: [] };
+  const pass2 = data?.pass2 ?? [];
   const transcripts = transcriptsData?.transcripts || [];
 
   return (
@@ -173,9 +181,18 @@ export function TranscriptionsPage() {
                 {active.size ? formatFileSize(active.size) : '-'}
               </span>
             </div>
-            <div className="text-xs text-warm-muted mb-3">
-              Started{' '}
-              {active.startedAt ? new Date(active.startedAt).toLocaleTimeString() : 'just now'}
+            <div className="flex items-center justify-between text-xs text-warm-muted mb-3">
+              <span>
+                Started{' '}
+                {active.startedAt ? new Date(active.startedAt).toLocaleTimeString() : 'just now'}
+                {active.flitools && (
+                  <span className="ml-2">
+                    · FliTools: {active.flitools.status}
+                    {active.flitools.phase ? ` (${active.flitools.phase})` : ''}
+                  </span>
+                )}
+              </span>
+              <CancelButton jobId={active.jobId} label={active.videoFilename} state={activeCancelState(active.flitools)} />
             </div>
             <div className="bg-surface rounded border p-3 max-h-48 overflow-y-auto font-mono text-sm whitespace-pre-wrap">
               {streamingText || active.streamedText || 'Processing...'}
@@ -201,6 +218,32 @@ export function TranscriptionsPage() {
                 </span>
                 <span className="text-sm text-warm-muted">
                   {job.size ? formatFileSize(job.size) : '-'}
+                </span>
+                <span className="ml-auto">
+                  <CancelButton jobId={job.jobId} label={job.videoFilename} state={FLIHUB_QUEUE_CANCEL} />
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* FliTools' high-quality pass 2 (edit-grade), still queued or running there */}
+      {pass2.length > 0 && (
+        <section>
+          <h3 className="text-sm font-medium text-warm-muted mb-2">
+            HIGH-QUALITY PASS IN FLITOOLS <span className="text-warm-muted">({pass2.length})</span>
+          </h3>
+          <div className="bg-surface border rounded-lg divide-y">
+            {pass2.map((job) => (
+              <div key={job.jobId} className="p-3 flex items-center gap-3">
+                <span className="font-mono text-sm">{job.videoFilename}</span>
+                <span className="text-xs text-warm-muted">
+                  {job.status}
+                  {job.phase ? ` — ${job.phase}` : ''}
+                </span>
+                <span className="ml-auto">
+                  <CancelButton jobId={job.jobId} label={`${job.videoFilename} (pass 2)`} state={pass2CancelState(job)} />
                 </span>
               </div>
             ))}
@@ -251,6 +294,38 @@ export function TranscriptionsPage() {
         <TranscriptModal filename={viewingTranscript} onClose={() => setViewingTranscript(null)} />
       )}
     </div>
+  );
+}
+
+/** Cancel for one job. Disabled (with the reason beside it) when FliTools can't cancel it. */
+function CancelButton({ jobId, label, state }: { jobId: string; label: string; state: CancelState }) {
+  const cancel = useCancelTranscription();
+  if (!state.can) {
+    return (
+      <span className="text-xs text-warm-muted" title={state.why} data-testid="cancel-disabled">
+        <button disabled className="px-2 py-1 rounded border opacity-40 cursor-not-allowed mr-2">
+          Cancel
+        </button>
+        {state.why}
+      </span>
+    );
+  }
+  return (
+    <button
+      title={state.why}
+      disabled={cancel.isPending}
+      onClick={() =>
+        cancel.mutate(jobId, {
+          onSuccess: (r) => {
+            if (r.cancelled) toast.success(r.message ?? `Cancelled ${label}`);
+            else toast.error(`${label}: not cancelled — ${r.reason ?? 'no reason given'}`);
+          },
+        })
+      }
+      className="text-xs text-red-600 hover:text-red-700 px-2 py-1 border border-red-200 hover:bg-red-50 rounded disabled:opacity-50"
+    >
+      {cancel.isPending ? 'Cancelling…' : 'Cancel'}
+    </button>
   );
 }
 

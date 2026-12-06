@@ -238,6 +238,12 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
   ),
   write(
     'POST',
+    '/api/transcriptions/cancel',
+    'transcript.cancel',
+    'Cancel a queued transcription: one still in FliHub’s queue, or a FliTools job still queued (pass 2 included). A running one is refused with the reason.'
+  ),
+  write(
+    'POST',
     '/api/transcriptions/queue-all',
     'transcript.queue-all',
     'Queue every pending recording.'

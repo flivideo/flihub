@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import type { QueueAllResponse } from '../../../shared/types';
+import type { QueueAllResponse, TranscriptionCancelResponse } from '../../../shared/types';
+import { API_URL } from '../config';
 import { QUERY_KEYS } from '../constants/queryKeys';
 import { fetchApi } from './useApi';
 
@@ -67,3 +68,30 @@ export function useDeleteTranscript() {
   });
 }
 
+
+// Cancel a queued transcription (FliHub queue, or a job FliTools still has queued). A refusal is an
+// answer, not an exception: the caller shows its `reason` (FliTools' own, when it refused).
+export function useCancelTranscription() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (jobId: string): Promise<TranscriptionCancelResponse> => {
+      let res: Response;
+      try {
+        res = await fetch(`${API_URL}/api/transcriptions/cancel`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jobId }),
+        });
+      } catch {
+        return { success: false, cancelled: false, reason: 'FliHub server not reachable' };
+      }
+      const body = (await res.json().catch(() => null)) as TranscriptionCancelResponse | null;
+      return body ?? { success: false, cancelled: false, reason: `No answer (${res.status})` };
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.transcriptions });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.pendingTranscriptionCount });
+    },
+  });
+}
