@@ -15,6 +15,7 @@ what you learned → what to do about it.
   request; macOS may pick one another process holds on `127.0.0.1`, which then replies (seen: a 404 `not found`
   this app never sends). A likely cause of the stray server-test failures. Await a server bound to `127.0.0.1`
   and hand supertest that (`test/helpers.listen.ts`). `listen(0, host)` is async: not awaiting it brings the bug back.
+  See also captains-log `docs/kdd/learnings/supertest-wildcard-bind-lets-another-process-answer.md` (same lesson).
 
 ## 2026-09-22
 
