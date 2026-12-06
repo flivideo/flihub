@@ -6,7 +6,9 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'jsdom',
-    setupFiles: './src/test/setup.ts',
+    // AS-13a: HOME is a temp folder and the event / trace addresses are off (scripts/vitest-seal-*.ts).
+    globalSetup: ['../scripts/vitest-seal-global.ts'],
+    setupFiles: ['../scripts/vitest-seal-setup.ts', './src/test/setup.ts'],
     testTimeout: 10000,
     hookTimeout: 10000,
     coverage: {
