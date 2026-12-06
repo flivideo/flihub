@@ -43,6 +43,8 @@ interface Pass2Watch {
   path: string; // the recording path FliHub submitted
   since: number; // ms epoch of that submit — renames after it are followed
   retried?: boolean; // FliHub already re-asked for pass 2 at the current name once
+  status?: 'queued' | 'running'; // as last seen by checkPass2 (shown on the Transcriptions page)
+  phase?: string;
 }
 
 export interface FollowOptions {
@@ -257,7 +259,11 @@ export function createTranscriptionRoutes(
           language,
           ...runOptions,
           isAborted: () => aborting || activeJob?.jobId !== currentJobId,
+          onSubmit: (view) => {
+            job.flitools = { jobId: view.id, status: view.status, ...(view.phase ? { phase: view.phase } : {}) };
+          },
           onProgress: (view) => {
+            job.flitools = { jobId: view.id, status: view.status, ...(view.phase ? { phase: view.phase } : {}) };
             const text = `[FliTools] ${view.phase ?? view.status}${view.pct !== undefined ? ` ${view.pct}%` : ''}\n`;
             job.streamedText = text;
             io.emit('transcription:progress', { jobId: currentJobId, text });
@@ -280,7 +286,7 @@ export function createTranscriptionRoutes(
         }
         const up = view.upgrade;
         if (up?.jobId && (up.status === 'queued' || up.status === 'running')) {
-          watchPass2({ jobId: up.jobId, path: videoPath, since: submittedAt });
+          watchPass2({ jobId: up.jobId, path: videoPath, since: submittedAt, status: up.status });
         }
         job.status = 'complete';
         job.completedAt = new Date().toISOString();
@@ -335,7 +341,11 @@ export function createTranscriptionRoutes(
       .catch((err: unknown) => {
         job.status = 'error';
         job.completedAt = new Date().toISOString();
-        job.error = err instanceof Error ? err.message : String(err);
+        job.error = job.cancelled
+          ? 'Cancelled while queued in FliTools (no transcript made)'
+          : err instanceof Error
+            ? err.message
+            : String(err);
         console.error(`Transcription failed: ${job.videoFilename} — ${job.error}`);
         io.emit('transcription:error', { jobId: currentJobId, videoPath, error: job.error });
         // Renamed while this ran (FliTools may have lost the file under it): run it at the new name
@@ -375,7 +385,14 @@ export function createTranscriptionRoutes(
           if (err instanceof FlitoolsError && err.failure === 'job-not-found') lost = true;
           else continue; // FliTools not answering: ask next round
         }
-        if (view && (view.status === 'queued' || view.status === 'running')) continue;
+        if (view && (view.status === 'queued' || view.status === 'running')) {
+          if (w.status !== view.status || w.phase !== view.phase) {
+            w.status = view.status;
+            w.phase = view.phase;
+            saveFollowState();
+          }
+          continue;
+        }
 
         pass2Watches = pass2Watches.filter((x) => x !== w);
         const current = currentPathOf(w.path, w.since);
@@ -406,6 +423,8 @@ export function createTranscriptionRoutes(
                 path: current,
                 since: Date.now(),
                 retried: again.id === w.jobId ? w.retried : true,
+                status: again.status,
+                ...(again.phase ? { phase: again.phase } : {}),
               });
             }
           } catch (err) {
@@ -515,6 +534,12 @@ export function createTranscriptionRoutes(
       active: activeJob,
       queue: queue,
       recent: recentJobs,
+      pass2: pass2Watches.map((w) => ({
+        jobId: w.jobId,
+        videoFilename: path.basename(currentPathOf(w.path, w.since)),
+        status: w.status ?? 'unknown',
+        ...(w.phase ? { phase: w.phase } : {}),
+      })),
     });
   });
 
@@ -673,6 +698,90 @@ export function createTranscriptionRoutes(
       return;
     }
     res.json({ success: true, job });
+  });
+
+  // POST /api/transcriptions/cancel {jobId} — cancel a QUEUED transcription (David 2026-12-06: a stuck
+  // CrisperWhisper job and no way to stop it). jobId is one of: a FliHub queue entry (removed here, FliTools never
+  // had it), the active FliHub job (its FliTools job is cancelled), or a watched FliTools pass-2 job id. FliTools
+  // cancels only a QUEUED edit-grade job; anything running is refused with the reason, never a silent success.
+  router.post('/cancel', async (req: Request, res: Response) => {
+    const { jobId } = req.body as { jobId?: unknown };
+    if (typeof jobId !== 'string' || !jobId) {
+      res.status(400).json({ success: false, cancelled: false, reason: 'jobId required' });
+      return;
+    }
+
+    // 1. Still in FliHub's own queue: nothing has reached FliTools yet.
+    const queued = queue.find((j) => j.jobId === jobId);
+    if (queued) {
+      queue = queue.filter((j) => j !== queued);
+      queued.status = 'error';
+      queued.cancelled = true;
+      queued.completedAt = new Date().toISOString();
+      queued.error = "Cancelled before it reached FliTools (removed from FliHub's queue)";
+      const base = getBaseName(queued.videoFilename);
+      recentJobs = [queued, ...recentJobs.filter((j) => getBaseName(j.videoFilename) !== base)].slice(0, 5);
+      console.log(`[transcription] cancelled ${queued.videoFilename}: removed from FliHub's queue`);
+      io.emit('transcription:error', { jobId: queued.jobId, videoPath: queued.videoPath, error: queued.error });
+      res.json({ success: true, cancelled: true, where: 'flihub-queue', message: queued.error });
+      return;
+    }
+
+    // 2. The active job, or a watched pass 2: FliTools decides.
+    const active = activeJob && (activeJob.jobId === jobId || activeJob.flitools?.jobId === jobId) ? activeJob : null;
+    const watch = active ? null : pass2Watches.find((w) => w.jobId === jobId);
+    if (!active && !watch) {
+      res.status(404).json({
+        success: false,
+        cancelled: false,
+        reason: `No queued or watched transcription ${jobId} (it may have finished already)`,
+      });
+      return;
+    }
+    const flitoolsId = active ? active.flitools?.jobId : watch!.jobId;
+    if (!flitoolsId) {
+      res.status(409).json({
+        success: false,
+        cancelled: false,
+        reason: 'FliHub is still handing this job to FliTools; try again in a moment',
+      });
+      return;
+    }
+    if (!flitools.cancel) {
+      res.status(501).json({ success: false, cancelled: false, reason: 'This FliHub cannot ask FliTools to cancel' });
+      return;
+    }
+
+    if (active) active.cancelled = true; // so its poll loop reports "cancelled", not an engine failure
+    try {
+      const out = await flitools.cancel(flitoolsId);
+      if (!out.cancelled) throw new FlitoolsError(`FliTools did not cancel job ${flitoolsId} (${out.status})`, 'refused');
+      if (watch) {
+        pass2Watches = pass2Watches.filter((w) => w !== watch);
+        saveFollowState();
+      }
+      const name = active ? active.videoFilename : path.basename(currentPathOf(watch!.path, watch!.since));
+      const message = active
+        ? `Cancelled ${name}: FliTools dropped its queued job`
+        : `Cancelled the pass-2 (edit-grade) job for ${name}; the pass-1 transcript stays`;
+      console.log(`[transcription] ${message} (FliTools job ${flitoolsId})`);
+      if (watch) io.emit('transcription:error', { jobId: watch.jobId, videoPath: watch.path, error: message });
+      res.json({ success: true, cancelled: true, where: 'flitools', message });
+    } catch (err) {
+      if (active) active.cancelled = false;
+      const reason = err instanceof Error ? err.message : String(err);
+      const failure = err instanceof FlitoolsError ? err.failure : 'refused';
+      if (failure === 'job-not-found' && watch) {
+        // FliTools forgot it (restart): nothing left to cancel; stop watching so it does not linger here.
+        pass2Watches = pass2Watches.filter((w) => w !== watch);
+        saveFollowState();
+      }
+      res.status(failure === 'unavailable' ? 503 : failure === 'job-not-found' ? 404 : 409).json({
+        success: false,
+        cancelled: false,
+        reason,
+      });
+    }
   });
 
   // Enhancement B: GET /api/transcriptions/chapter-status/:chapter - Check chapter transcript status

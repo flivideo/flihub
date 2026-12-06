@@ -2791,6 +2791,23 @@
       ]
     },
     {
+      "name": "transcript.cancel",
+      "summary": "Cancel a queued transcription: one still in FliHub’s queue, or a FliTools job still queued (pass 2 included). A running one is refused with the reason.",
+      "paramStructure": "by-name",
+      "params": [],
+      "result": {
+        "name": "result",
+        "schema": {},
+        "x-shape": "value"
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-routes": [
+        "POST /api/transcriptions/cancel"
+      ]
+    },
+    {
       "name": "transcript.chapter.combine",
       "summary": "Combine a chapter’s transcripts.",
       "paramStructure": "by-name",

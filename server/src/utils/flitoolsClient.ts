@@ -69,6 +69,18 @@ export interface FlitoolsClient {
     opts?: { force?: boolean; forceSave?: boolean; language?: string; tier?: 'fast' | 'edit' | 'both' },
   ): Promise<FlitoolsJobView>;
   job(id: string): Promise<FlitoolsJobView>;
+  /**
+   * FliTools `transcribe.cancel` (JSON-RPC, POST /api/rpc): only a QUEUED edit-grade job can be cancelled. A running
+   * job, or a fast-tier one, is refused with FliTools' own reason (FlitoolsError 'refused'). Optional so test fakes
+   * that never cancel need not carry it; the route says so when it is missing.
+   */
+  cancel?(id: string): Promise<FlitoolsCancelResult>;
+}
+
+export interface FlitoolsCancelResult {
+  id: string;
+  cancelled: boolean;
+  status: string;
 }
 
 type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
@@ -133,6 +145,23 @@ export function createFlitoolsClient(
       }
       throw new FlitoolsError(`FliTools job ${id} unreadable (${status}): ${describe(json?.ok === false ? json.error : json)}`, 'refused');
     },
+    async cancel(id) {
+      // No REST shortcut for this verb: it goes through FliTools' JSON-RPC door.
+      const { status, json } = await call('POST', '/api/rpc', {
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'transcribe.cancel',
+        params: { id },
+      });
+      const rpc = json as unknown as
+        | { result?: FlitoolsCancelResult; error?: { message?: string; data?: { failureMode?: string; message?: string } } }
+        | null;
+      if (rpc?.result && typeof rpc.result.cancelled === 'boolean') return rpc.result;
+      const mode = rpc?.error?.data?.failureMode ?? '';
+      const why = rpc?.error?.data?.message ?? rpc?.error?.message ?? `no answer (${status})`;
+      if (mode === 'job-not-found') throw new FlitoolsError(`FliTools has no job ${id}`, 'job-not-found');
+      throw new FlitoolsError(why, 'refused');
+    },
   };
 }
 
@@ -142,6 +171,8 @@ export interface RunOptions {
   language?: string;
   pollMs?: number;
   onProgress?: (view: FlitoolsJobView) => void;
+  /** Each submit's answer (the first, and a resubmit after FliTools forgot the job): which FliTools job this is. */
+  onSubmit?: (view: FlitoolsJobView) => void;
   isAborted?: () => boolean;
   sleep?: (ms: number) => Promise<void>;
 }
@@ -159,6 +190,7 @@ export async function runFlitoolsJob(
   const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const pollMs = o.pollMs ?? 2000;
   let view = await client.submit(videoPath, { force: o.force, forceSave: o.forceSave, language: o.language });
+  o.onSubmit?.(view);
   let resubmitted = false;
   // A reused answer comes back done at once, as the job WITHOUT its result (wait:false answers the
   // job view): read the job for the result, or a good transcript reads as "did not save" (D08).
@@ -176,6 +208,7 @@ export async function runFlitoolsJob(
       if (err instanceof FlitoolsError && err.failure === 'job-not-found' && !resubmitted) {
         resubmitted = true; // FliTools restarted and forgot its queue — submit again
         view = await client.submit(videoPath, { force: o.force, forceSave: o.forceSave, language: o.language });
+        o.onSubmit?.(view);
         continue;
       }
       throw err;
