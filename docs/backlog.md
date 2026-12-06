@@ -157,3 +157,8 @@ See [ux-improvements.md](prd/ux-improvements.md) for detailed list.
 1. Create new file: `docs/prd/fr-XX-short-name.md` or `docs/prd/nfr-XX-short-name.md`
 2. Add row to appropriate table above
 3. Update status as work progresses
+
+## From the shared-drift review (6 Dec 2026)
+
+### Move onto fli-core: FliTools job client
+Filed from the shared-drift review (`/Users/davidcruwys/dev/ad/brains/openrig/rigs/exec/flivideo/pages/shared-drift/report.md`). **S.** `server/src/utils/flitoolsClient.ts` (193) onto fli-core `src/flitools.ts` (`flitoolsCall`, `submitAndWait`, `runJob`). Fli-core item: `/Users/davidcruwys/dev/ad/flivideo/fli-core/docs/backlog.md` item 2.
