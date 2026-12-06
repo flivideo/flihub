@@ -21,13 +21,13 @@ button:not(:disabled) {
   --color-warm-strong: #b8a99a;
   --color-warm: #d4cdc4;
 
-  /* Text hierarchy (darkest → lightest) */
-  --color-text-warm-primary: #2a2018;
-  --color-text-warm-secondary: #4a3e30;
-  --color-text-warm-muted: #7a6e5e;
-  --color-text-warm-faint: #9a8a78;
-  --color-warm-muted: #7a6e5e;
+  /* Text hierarchy (darkest → lightest). Tailwind turns --color-X into text-X / bg-X / border-X,
+     so these are `warm-*`, NOT `text-warm-*` (that family was dead: it produced text-text-warm-*). */
+  --color-warm-primary: #2a2018;
   --color-warm-secondary: #4a3e30;
+  --color-warm-muted: #7a6e5e;
+  --color-warm-faint: #9a8a78;
+  --color-warm-subtle: #eee8de;
 }
 
 /* FR-107: Pulsing glow animation for input focus attention (blue - name field) */
