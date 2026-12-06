@@ -53,6 +53,7 @@ export function useVideoPlayback(options: UseVideoPlaybackOptions = {}): UseVide
 
   // Stable refs to avoid re-registering listener
   const onEscapeRef = useRef(onEscape);
+  // eslint-disable-next-line react-hooks/refs -- deliberate latest-ref pattern; changing it would alter timing
   onEscapeRef.current = onEscape;
   const handlePlayPauseRef = useRef(() => {});
   const speedRef = useRef(playbackSpeed);
@@ -76,6 +77,7 @@ export function useVideoPlayback(options: UseVideoPlaybackOptions = {}): UseVide
       videoRef.current.pause();
     }
   }, []);
+  // eslint-disable-next-line react-hooks/refs -- deliberate latest-ref pattern; changing it would alter timing
   handlePlayPauseRef.current = handlePlayPause;
 
   // Keep the key handler's view of speed / playing fresh without re-registering the listener

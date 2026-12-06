@@ -16,9 +16,9 @@ vi.mock('child_process', () => {
     spawn: (cmd: string, args: string[]) => {
       lastSpawnArgs = { cmd, args };
       // Return an EventEmitter-like mock
-      const listeners: Record<string, Function[]> = {};
+      const listeners: Record<string, ((...args: unknown[]) => unknown)[]> = {};
       const proc = {
-        on(event: string, cb: Function) {
+        on(event: string, cb: (...args: unknown[]) => unknown) {
           if (!listeners[event]) listeners[event] = [];
           listeners[event].push(cb);
           return proc;

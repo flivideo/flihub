@@ -30,10 +30,13 @@ jobs:
         run: npm run lint
 
       - name: Check formatting
+        if: always()
         run: npm run format:check
 
       - name: Type check
+        if: always()
         run: npm run build
 
       - name: Run tests
+        if: always()
         run: npm test

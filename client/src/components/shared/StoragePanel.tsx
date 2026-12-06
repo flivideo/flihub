@@ -52,17 +52,6 @@ export function StoragePanel({ projectCode }: StoragePanelProps) {
   const { data: config } = useConfig();
   const { data: tree, isLoading, error, refetch } = useStorageTree(projectCode);
 
-  // P2 (review): defense-in-depth. If the caller deep-linked into Storage for
-  // project X but the active project is still Y (config mutation in flight /
-  // not yet propagated), show a brief gate so we don't query the wrong tree.
-  const activeProject = config?.activeProject;
-  if (projectCode && activeProject && projectCode !== activeProject) {
-    return (
-      <div className="flex items-center justify-center h-64 text-warm-muted text-sm">
-        Switching project…
-      </div>
-    );
-  }
   const hold = useHoldProject();
   const restore = useRestoreHeld();
   const archive = useArchiveProject();
@@ -75,6 +64,17 @@ export function StoragePanel({ projectCode }: StoragePanelProps) {
     useState<null | 'hold' | 'restore' | 'archive' | 'held-archive'>(null);
   const [unarchivePopoverOpen, setUnarchivePopoverOpen] = useState(false);
 
+  // P2 (review): defense-in-depth. If the caller deep-linked into Storage for
+  // project X but the active project is still Y (config mutation in flight /
+  // not yet propagated), show a brief gate so we don't query the wrong tree.
+  const activeProject = config?.activeProject;
+  if (projectCode && activeProject && projectCode !== activeProject) {
+    return (
+      <div className="flex items-center justify-center h-64 text-warm-muted text-sm">
+        Switching project…
+      </div>
+    );
+  }
   if (!projectCode) {
     return (
       <div className="flex items-center justify-center h-64 text-warm-muted text-sm">
