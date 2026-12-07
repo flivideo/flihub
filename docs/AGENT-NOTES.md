@@ -65,13 +65,15 @@ Overmind, live-instrument and refusal rules are in `CLAUDE.md`; they are not rep
   `getProjectPaths(projectDir)`, which delegates to fli-core's `projectLayoutSync`. To go from a
   recording back to its project, use `projectDirFromRecordingPath`; `indexOf('recordings')` returns
   `<project>/hub`. A missed site fails silently: the project just looks empty.
-- **A new `Config` field needs three edits** or it disappears on the next save:
+- **A new `Config` field that FliHub changes needs three edits** or the change never reaches disk:
   - the `POST /api/config` destructure in `server/src/routes/index.ts`;
   - the `updateConfig` copy list in `server/src/index.ts`;
-  - `toSave` in `saveConfig` in `server/src/config/configManager.ts`.
+  - `toSave` and `MANAGED_KEYS` in `saveConfig` in `server/src/config/configManager.ts`.
 
-  `whisperBinary`, `whisperModel`, `whisperLanguage` and `diskThresholds` are already dropped this
-  way. A new `ProjectState` field needs the same treatment in `writeProjectState()`. A new
+  Since AUD-02 (7 Dec 2026) a save keeps every field on disk it does not manage (`diskThresholds`,
+  `whisper*`, unknown fields), so nothing is lost, but an in-memory change to one is not saved either.
+  An unreadable `config.json` is never saved over: FliHub runs on defaults and every save is refused
+  with a reason naming the file until it is fixed and FliHub restarted. A new `ProjectState` field needs the same treatment in `writeProjectState()`. A new
   `RecordingState` field also has to be added to `isEmptyRecordingState` in `projectState.ts`, the one
   "is this entry empty?" list every setter uses. Otherwise un-parking a take deletes the whole entry,
   new field included. `aspectWarning` hit this on 2026-09-23.

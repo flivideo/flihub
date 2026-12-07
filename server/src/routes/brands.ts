@@ -64,7 +64,10 @@ export function createBrandsRouter(
       });
     } catch (error) {
       console.error('[brands] switch failed:', error);
-      res.status(500).json({ success: false, error: 'Failed to switch brand' });
+      res.status(500).json({
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to switch brand',
+      });
     }
   });
 

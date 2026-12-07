@@ -37,74 +37,77 @@
  * - POST /api/system/restart-watchers - Reinitialize file watchers
  */
 import { Router, Request, Response } from 'express';
-import { exec, execSync } from 'child_process';
-import { promisify } from 'util';
+import { execFile, execFileSync } from 'child_process';
 import path from 'path';
 import fs from 'fs-extra';
 import os from 'os';
 
-const execAsync = promisify(exec);
 import { expandPath } from '../utils/pathUtils.js';
 import { getProjectPaths } from '../../../shared/paths.js';
 import type { Config, EnvironmentResponse, FolderKey } from '../../../shared/types.js';
 
 /**
- * FR-89 Part 3: Cross-platform file explorer opener
- * Opens a folder in the native file explorer for the current OS.
- *
- * @param folderPath - The path to open
- * @returns Promise that resolves when the command completes
+ * AUD-03: the command that opens a folder or file on each platform, with the path as ONE argument.
+ * Run with execFile (no shell), so a name with `$(…)`, backticks or quotes is just a name.
+ * win32 uses explorer.exe rather than cmd's `start` builtin, which would need a shell.
  */
-function openInFileExplorer(folderPath: string): Promise<{ windowsPath?: string }> {
+export function openerFor(
+  platform: string,
+  target: string
+): { cmd: string; args: string[] } | null {
+  switch (platform) {
+    case 'darwin':
+      return { cmd: 'open', args: [target] };
+    case 'win32':
+      return { cmd: 'explorer.exe', args: [target] };
+    case 'linux':
+      return { cmd: 'xdg-open', args: [target] };
+    default:
+      return null;
+  }
+}
+
+function isWSL(): boolean {
+  return (
+    fs.existsSync('/proc/version') &&
+    fs.readFileSync('/proc/version', 'utf8').toLowerCase().includes('microsoft')
+  );
+}
+
+/** Open `target` (folder or file). WSL converts the path and hands it to explorer.exe. */
+function openPath(target: string, kind: string): Promise<{ windowsPath?: string }> {
   return new Promise((resolve, reject) => {
     const platform = os.platform();
-    let command: string;
+    console.log(`[system] ${kind}: ${target} (platform: ${platform})`);
 
-    console.log(`[system] openInFileExplorer: ${folderPath} (platform: ${platform})`);
-
-    // Verify folder exists before trying to open
-    if (!fs.existsSync(folderPath)) {
-      reject(new Error(`Folder does not exist: ${folderPath}`));
+    if (!fs.existsSync(target)) {
+      reject(new Error(`${kind === 'openInFileExplorer' ? 'Folder' : 'File'} does not exist: ${target}`));
       return;
     }
 
-    switch (platform) {
-      case 'darwin':
-        command = `open "${folderPath}"`;
-        break;
-      case 'win32':
-        command = `start "" "${folderPath}"`;
-        break;
-      case 'linux': {
-        const isWSLExplorer =
-          fs.existsSync('/proc/version') &&
-          fs.readFileSync('/proc/version', 'utf8').toLowerCase().includes('microsoft');
-
-        if (isWSLExplorer) {
-          let windowsPath: string;
-          try {
-            windowsPath = execSync(`wslpath -w "${folderPath}"`).toString().trim();
-          } catch (err) {
-            reject(new Error(`wslpath failed to convert path: ${folderPath} — ${err}`));
-            return;
-          }
-          console.log(`[system] WSL path: ${windowsPath}`);
-          // explorer.exe often returns exit code 1 even on success, so fire-and-forget
-          exec(`explorer.exe "${windowsPath}"`);
-          resolve({ windowsPath });
-          return;
-        } else {
-          command = `xdg-open "${folderPath}"`;
-        }
-        break;
-      }
-      default:
-        reject(new Error(`Unsupported platform: ${platform}`));
+    if (platform === 'linux' && isWSL()) {
+      let windowsPath: string;
+      try {
+        windowsPath = execFileSync('wslpath', ['-w', target]).toString().trim();
+      } catch (err) {
+        reject(new Error(`wslpath failed to convert path: ${target} — ${err}`));
         return;
+      }
+      console.log(`[system] WSL path: ${windowsPath}`);
+      // explorer.exe often returns exit code 1 even on success, so fire-and-forget
+      execFile('explorer.exe', [windowsPath], () => {});
+      resolve({ windowsPath });
+      return;
     }
 
-    exec(command, (error) => {
-      if (error) {
+    const opener = openerFor(platform, target);
+    if (!opener) {
+      reject(new Error(`Unsupported platform: ${platform}`));
+      return;
+    }
+    execFile(opener.cmd, opener.args, (error) => {
+      // explorer.exe exits 1 even when it opened the window
+      if (error && !(platform === 'win32' && (error as { code?: unknown }).code === 1)) {
         reject(error);
       } else {
         resolve({});
@@ -114,66 +117,19 @@ function openInFileExplorer(folderPath: string): Promise<{ windowsPath?: string 
 }
 
 /**
+ * FR-89 Part 3: Cross-platform file explorer opener
+ * Opens a folder in the native file explorer for the current OS.
+ */
+function openInFileExplorer(folderPath: string): Promise<{ windowsPath?: string }> {
+  return openPath(folderPath, 'openInFileExplorer');
+}
+
+/**
  * FR-89 Part 3: Cross-platform file opener
  * Opens a file in its default application.
- *
- * @param filePath - The path to the file to open
- * @returns Promise that resolves when the command completes
  */
 function openInDefaultApp(filePath: string): Promise<{ windowsPath?: string }> {
-  return new Promise((resolve, reject) => {
-    const platform = os.platform();
-    let command: string;
-
-    console.log(`[system] openInDefaultApp: ${filePath} (platform: ${platform})`);
-
-    if (!fs.existsSync(filePath)) {
-      reject(new Error(`File does not exist: ${filePath}`));
-      return;
-    }
-
-    switch (platform) {
-      case 'darwin':
-        command = `open "${filePath}"`;
-        break;
-      case 'win32':
-        command = `start "" "${filePath}"`;
-        break;
-      case 'linux': {
-        const isWSLApp =
-          fs.existsSync('/proc/version') &&
-          fs.readFileSync('/proc/version', 'utf8').toLowerCase().includes('microsoft');
-
-        if (isWSLApp) {
-          let windowsPath: string;
-          try {
-            windowsPath = execSync(`wslpath -w "${filePath}"`).toString().trim();
-          } catch (err) {
-            reject(new Error(`wslpath failed to convert path: ${filePath} — ${err}`));
-            return;
-          }
-          console.log(`[system] WSL path: ${windowsPath}`);
-          exec(`explorer.exe "${windowsPath}"`);
-          resolve({ windowsPath });
-          return;
-        } else {
-          command = `xdg-open "${filePath}"`;
-        }
-        break;
-      }
-      default:
-        reject(new Error(`Unsupported platform: ${platform}`));
-        return;
-    }
-
-    exec(command, (error) => {
-      if (error) {
-        reject(error);
-      } else {
-        resolve({});
-      }
-    });
-  });
+  return openPath(filePath, 'openInDefaultApp');
 }
 
 // FR-90: Import WatcherManager type

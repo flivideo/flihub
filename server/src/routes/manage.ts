@@ -510,6 +510,7 @@ export function createManageRoutes(
       );
 
       let renamedCount = 0;
+      const errors: { file: string; error: string }[] = [];
 
       // Rename each file
       for (const oldFilename of chapterFiles) {
@@ -533,6 +534,9 @@ export function createManageRoutes(
 
         if (result.success) {
           renamedCount++;
+        } else {
+          // AUD-01: a refused take is named, never counted silently
+          errors.push({ file: oldFilename, error: result.error || 'Rename failed' });
         }
       }
 
@@ -542,8 +546,11 @@ export function createManageRoutes(
       console.log(`[FR-140] Rename chapter complete: ${renamedCount}/${chapterFiles.length} files`);
 
       return res.json({
-        success: true,
+        success: errors.length === 0,
         filesRenamed: renamedCount,
+        ...(errors.length > 0
+          ? { errors, error: `${errors.length} of ${chapterFiles.length} files not renamed` }
+          : {}),
       });
     } catch (err) {
       console.error('[FR-140] Rename chapter error:', err);
