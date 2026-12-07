@@ -186,8 +186,8 @@ describe('the pre-push hook', () => {
     Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_'))
   );
 
-  /** A real `git push` between throwaway repos, with our hook and a stand-in `api:check`. */
-  function push(exit: number) {
+  /** A real `git push` between throwaway repos, with our hook and stand-in `api:check` and `typecheck` scripts. */
+  function push(exit: number, typecheckExit = 0) {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flihub-prepush-'));
     made.push(dir);
     const work = path.join(dir, 'work');
@@ -202,7 +202,9 @@ describe('the pre-push hook', () => {
     );
     fs.writeFileSync(
       path.join(work, 'package.json'),
-      JSON.stringify({ scripts: { 'api:check': `exit ${exit}` } })
+      JSON.stringify({
+        scripts: { 'api:check': `exit ${exit}`, typecheck: `exit ${typecheckExit}` },
+      })
     );
     git('config', 'core.hooksPath', '.githooks');
     git('add', '.');
@@ -220,6 +222,18 @@ describe('the pre-push hook', () => {
     expect(refused.status).not.toBe(0);
     expect(refused.stderr).toContain('api:check failed');
   }, 30_000);
+
+  // AS-02b: the hook runs the fast checks only (manifest + typecheck); the full suite is CI's job.
+  it('refuses a push when the typecheck fails', () => {
+    const refused = push(0, 1);
+    expect(refused.status).not.toBe(0);
+    expect(refused.stderr).toContain('typecheck failed');
+  }, 30_000);
+
+  it('runs no test suite itself', () => {
+    const hook = fs.readFileSync(root('.githooks/pre-push'), 'utf8');
+    expect(hook).not.toMatch(/npm (run --silent )?test|vitest/);
+  });
 
   it('is switched on by npm install', () => {
     const { scripts } = JSON.parse(fs.readFileSync(root('package.json'), 'utf8'));
