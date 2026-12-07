@@ -56,8 +56,9 @@ export function getDefaultConfig(): Config {
  *     fileExtensions, chapterRecordings, whisper*, …). It used to rewrite the file from a fixed list.
  *  3. A save is atomic (temp file + rename in the same folder) and keeps the file's mode.
  *
- * App-local on purpose: fli-core's atomicWrite / readJsonFile are not exported from its root at
- * the pinned version, and these must be synchronous (start-up load, sync route handlers).
+ * App-local for now: these must be synchronous (start-up load, sync route handlers). fli-core
+ * v0.57.0 exports atomicWriteSync (which also writes through a symlink); moving onto it is a
+ * separate change.
  */
 
 /** Paths whose config.json was present but unreadable at load, with why. */

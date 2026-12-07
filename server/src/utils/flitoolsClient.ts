@@ -109,7 +109,7 @@ export function createFlitoolsClient(
       principal,
       headers: forwardHeaders(),
       // FliHub never put a time limit on a call; fli-core's 10 s default would be a new one. Keep it out of the way.
-      timeoutMs: 45 * 60_000,
+      requestTimeoutMs: 45 * 60_000,
       ...(opts.fetchImpl ? { fetch: opts.fetchImpl as typeof fetch } : {}),
     });
   }
