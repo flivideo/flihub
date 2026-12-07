@@ -415,7 +415,8 @@ describe('a two-set project', () => {
     const t = new Date(Date.now() - 60_000);
     fs.utimesSync(rootFile, t, t);
     await request(app()).post('/api/recordings/park').send({ chapter: '01' }).expect(200);
-    expect(fs.statSync(rootFile).mtimeMs).toBe(t.getTime());
+    // utimes goes through seconds as a float, so the ms can come back as …503.999 (CI flake, 7 Dec 2026)
+    expect(Math.round(fs.statSync(rootFile).mtimeMs)).toBe(t.getTime());
     expect(before).toBeGreaterThan(0);
   });
 
