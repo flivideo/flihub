@@ -179,7 +179,16 @@ export function createProjectRoutes(
       delete config.projectPriorities;
     }
 
-    saveConfig(config);
+    try {
+      saveConfig(config);
+    } catch (error) {
+      // AUD-02: config.json could not be saved — refuse visibly
+      res.status(409).json({
+        success: false,
+        error: error instanceof Error ? error.message : 'Config not saved',
+      });
+      return;
+    }
 
     console.log(`Updated priority for ${code}: ${priority}`);
     res.json({ success: true, code, priority });
@@ -234,7 +243,16 @@ export function createProjectRoutes(
       delete config.projectStageOverrides;
     }
 
-    saveConfig(config);
+    try {
+      saveConfig(config);
+    } catch (error) {
+      // AUD-02: config.json could not be saved — refuse visibly
+      res.status(409).json({
+        success: false,
+        error: error instanceof Error ? error.message : 'Config not saved',
+      });
+      return;
+    }
 
     console.log(`Updated stage for ${code}: ${stage}`);
     res.json({ success: true, code, stage });

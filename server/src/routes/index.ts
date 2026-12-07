@@ -189,18 +189,28 @@ export function createRoutes(
       holdingPath,
       publishedPath,
     } = req.body;
-    const updatedConfig = updateConfig({
-      watchDirectory,
-      projectDirectory,
-      projectsRootDirectory,
-      activeProject,
-      imageSourceDirectory,
-      glingDictionary,
-      commonNames,
-      machineRole,
-      holdingPath,
-      publishedPath,
-    });
+    let updatedConfig: Config;
+    try {
+      updatedConfig = updateConfig({
+        watchDirectory,
+        projectDirectory,
+        projectsRootDirectory,
+        activeProject,
+        imageSourceDirectory,
+        glingDictionary,
+        commonNames,
+        machineRole,
+        holdingPath,
+        publishedPath,
+      });
+    } catch (error) {
+      // AUD-02: the save was refused (config.json unreadable) — say so, never a silent success
+      res.status(409).json({
+        success: false,
+        error: error instanceof Error ? error.message : 'Config not saved',
+      });
+      return;
+    }
     console.log('Config updated:', updatedConfig);
     res.json(updatedConfig);
   });
@@ -498,7 +508,10 @@ export function createRoutes(
       res.json({ success: true, ...result });
     } catch (error) {
       console.error('[FR-163] next-code failed:', error);
-      res.status(500).json({ success: false, error: 'Failed to compute next code' });
+      res.status(500).json({
+        success: false,
+        error: error instanceof Error ? error.message : 'Failed to compute next code',
+      });
     }
   });
 
@@ -553,18 +566,25 @@ export function createRoutes(
       console.log(`Created project: ${code} at ${projectPath}`);
 
       // FR-163: raise the per-root high-water mark if this code tops it (never decreases)
+      let highWaterWarning: string | null = null;
       const createdSeries = parseSeriesCode(code);
       if (createdSeries) {
         const rootKey = expandPath(config.projectsRootDirectory!);
         const current = config.projectCodeHighWater?.[rootKey];
         const currentSeries = current ? parseSeriesCode(current) : null;
         if (!currentSeries || compareSeriesCodes(createdSeries, currentSeries) > 0) {
-          updateConfig({ projectCodeHighWater: { [rootKey]: codeToString(createdSeries) } });
+          try {
+            updateConfig({ projectCodeHighWater: { [rootKey]: codeToString(createdSeries) } });
+          } catch (error) {
+            // AUD-02: the project exists; only the high-water mark could not be saved. Say so.
+            highWaterWarning = error instanceof Error ? error.message : String(error);
+          }
         }
       }
 
       res.json({
         success: true,
+        ...(highWaterWarning ? { warning: highWaterWarning } : {}),
         project: {
           code,
           path: projectPath,

@@ -76,6 +76,41 @@ export async function deleteChapterVideo(
   }
 }
 
+const TRANSCRIPT_EXTS = ['.txt', '.srt', '.json', '.vtt', '.tsv'];
+
+/**
+ * AUD-01: every target a rename would land on that is already taken, as absolute paths.
+ * The recording target counts whenever it exists; a transcript or engine-copy target counts when
+ * the source has that file (fs.rename would overwrite it). Empty means the rename may go ahead.
+ * renameRecording checks this BEFORE moving anything: it used to move the transcripts first and
+ * only then find the recording target taken, so one take's words landed on another take.
+ */
+export async function renameClashes(
+  oldFilename: string,
+  newFilename: string,
+  paths: ProjectPaths
+): Promise<string[]> {
+  const oldBase = oldFilename.replace(/\.(mov|mp4)$/i, '');
+  const newBase = newFilename.replace(/\.(mov|mp4)$/i, '');
+  const clashes: string[] = [];
+
+  const recordingTarget = path.join(paths.recordings, newFilename);
+  if (await fs.pathExists(recordingTarget)) clashes.push(recordingTarget);
+
+  for (const ext of TRANSCRIPT_EXTS) {
+    const from = path.join(paths.transcripts, `${oldBase}${ext}`);
+    const to = path.join(paths.transcripts, `${newBase}${ext}`);
+    if ((await fs.pathExists(from)) && (await fs.pathExists(to))) clashes.push(to);
+  }
+
+  const enginesDir = path.join(paths.transcripts, ENGINE_COPIES_DIR);
+  for (const f of await engineCopiesFor(paths.transcripts, oldBase)) {
+    const to = path.join(enginesDir, newBase + f.slice(oldBase.length));
+    if (await fs.pathExists(to)) clashes.push(to);
+  }
+  return clashes;
+}
+
 /**
  * Rename derivative files (transcripts) in-place via fs.rename
  * If chapter number changed, delete the old chapter video (it's now stale)
@@ -91,9 +126,8 @@ export async function renameDerivableFiles(
   console.log(`[B047] Renaming derivative files: ${oldBase} → ${newBase}`);
 
   // Rename transcript files (all 5 extensions)
-  const transcriptExts = ['.txt', '.srt', '.json', '.vtt', '.tsv'];
   await Promise.all(
-    transcriptExts.map((ext) =>
+    TRANSCRIPT_EXTS.map((ext) =>
       safeRename(
         path.join(paths.transcripts, `${oldBase}${ext}`),
         path.join(paths.transcripts, `${newBase}${ext}`)
@@ -299,6 +333,17 @@ export async function renameRecording(
   try {
     if (checkTranscriptionQueue(oldFilename, activeJob, queue)) {
       console.log(`[B047] ${oldFilename} is being transcribed — the job follows the rename`);
+    }
+
+    // AUD-01: refuse before moving anything if any target is taken
+    const clashes = await renameClashes(oldFilename, newFilename, paths);
+    if (clashes.length > 0) {
+      const names = clashes.map((c) => path.basename(c)).join(', ');
+      console.log(`[B047] Refused: target already exists (${names}); nothing moved`);
+      return {
+        success: false,
+        error: `Target file already exists: ${names}. Nothing was renamed.`,
+      };
     }
 
     // Phase 1: Rename derivative files in-place

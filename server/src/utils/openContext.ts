@@ -229,12 +229,18 @@ export function createContextController(deps: ContextDeps) {
     const { brand, root, project } = resolution;
     const storage = await brandStoragePaths(brand.key, brandsFilePath({ home }));
     // Same effect as POST /api/brands/switch (+ POST /api/config { activeProject }).
-    deps.updateConfig({
-      projectsRootDirectory: root,
-      activeProject: project ?? '',
-      publishedPath: storage.publishedPath,
-      holdingPath: storage.holdingPath,
-    });
+    try {
+      deps.updateConfig({
+        projectsRootDirectory: root,
+        activeProject: project ?? '',
+        publishedPath: storage.publishedPath,
+        holdingPath: storage.holdingPath,
+      });
+    } catch (error) {
+      // AUD-02: config.json could not be saved. The context still applies for this session
+      // (updateConfig applied it before refusing the save); say so in the log.
+      log(`[context] ${source}: ${error instanceof Error ? error.message : String(error)}`);
+    }
     lastRefusal = null;
     carriedVideo = project && args.video ? { projectDir: path.join(root, project), video: args.video } : null;
 

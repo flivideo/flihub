@@ -126,8 +126,10 @@ function loadConfigFromFile(): Config {
 
 // Save config — delegates to configManager with the resolved CONFIG_FILE path
 // FR-89 Part 5: Saves projectsRootDirectory + activeProject (not projectDirectory)
+// AUD-02: a refused save throws (with the reason naming the file), so no caller can report success.
 function saveConfigToFile(config: Config): void {
-  saveConfig(CONFIG_FILE, config);
+  const result = saveConfig(CONFIG_FILE, config);
+  if (!result.saved) throw new Error(result.reason);
 }
 
 // Current configuration
@@ -262,8 +264,14 @@ function updateConfig(newConfig: Partial<Config>): Config {
   if (newConfig.holdingPath !== undefined) currentConfig.holdingPath = newConfig.holdingPath;
   if (newConfig.publishedPath !== undefined) currentConfig.publishedPath = newConfig.publishedPath;
 
-  // Persist config to file
-  saveConfigToFile(currentConfig);
+  // Persist config to file. AUD-02: a refused save still lets the change apply for this session
+  // (watchers included), then throws so the caller reports "not saved" instead of success.
+  let notSaved: string | null = null;
+  try {
+    saveConfigToFile(currentConfig);
+  } catch (error) {
+    notSaved = error instanceof Error ? error.message : String(error);
+  }
 
   // Restart ecamm watcher if watch directory changed
   if (watchDirChanged) {
@@ -273,6 +281,7 @@ function updateConfig(newConfig: Partial<Config>): Config {
   // NFR-6: Let WatcherManager handle config-dependent watchers
   watcherManager.updateFromConfig(oldConfig, currentConfig);
 
+  if (notSaved) throw new Error(`Applied for this session only, not saved: ${notSaved}`);
   return currentConfig;
 }
 
