@@ -140,15 +140,15 @@ describe('FliHub names itself', () => {
     const client = createFlitoolsClient({
       fetchImpl: async (_url, init) => {
         const headers = init?.headers as Record<string, string>;
-        sent.push([init?.method ?? '', headers['x-fli-principal']!]);
-        return new Response(JSON.stringify({ ok: true, value: { id: 'j1', status: 'queued' } }));
+        sent.push([(JSON.parse(String(init?.body)) as { method: string }).method, headers['x-fli-principal']!]);
+        return new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: { id: 'j1', status: 'queued' } }));
       },
     });
     await client.submit('/tmp/demo.mov');
     await client.job('j1');
     expect(sent).toEqual([
-      ['POST', 'agent:flihub'],
-      ['GET', 'app:flihub-transcribe'],
+      ['transcribe.run', 'agent:flihub'],
+      ['transcribe.job', 'app:flihub-transcribe'],
     ]);
     for (const [, name] of sent) expect(PrincipalName.safeParse(name).success).toBe(true);
   });

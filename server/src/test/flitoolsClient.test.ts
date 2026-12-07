@@ -1,13 +1,16 @@
 // B584: FliHub calls FliTools (:7161) instead of spawning mlx_whisper. The client speaks the
-// flitools caller contract (submit wait:false → poll /api/jobs/:id) against a fake server.
+// flitools caller contract (transcribe.run wait:false → poll transcribe.job) against a fake server. Since
+// shared-drift move 1 each call goes through fli-core's flitoolsCall: JSON-RPC at /api/rpc.
 import { describe, it, expect } from 'vitest';
 import { createFlitoolsClient, runFlitoolsJob, FlitoolsError, type FlitoolsJobView } from '../utils/flitoolsClient.js';
 
 const FILES = { json: '/p/hub/transcripts/x.json', srt: '/p/hub/transcripts/x.srt', txt: '/p/hub/transcripts/x.txt' };
-const ok = (value: unknown, status = 200) =>
-  new Response(JSON.stringify({ ok: true, value }), { status, headers: { 'content-type': 'application/json' } });
-const bad = (status: number, failureMode: string) =>
-  new Response(JSON.stringify({ ok: false, error: { failureMode, message: failureMode } }), { status });
+const ok = (value: unknown) =>
+  new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, result: value }), { status: 200, headers: { 'content-type': 'application/json' } });
+const bad = (failureMode: string) =>
+  new Response(JSON.stringify({ jsonrpc: '2.0', id: 1, error: { code: -32000, message: failureMode, data: { failureMode } } }), { status: 200 });
+/** The verb and params of a JSON-RPC call the fake saw. */
+const rpcOf = (c: { init?: RequestInit }) => JSON.parse(String(c.init?.body)) as { method: string; params: Record<string, unknown> };
 
 function fakeFlitools(script: Array<(url: string, init?: RequestInit) => Response>) {
   const calls: { url: string; init?: RequestInit }[] = [];
@@ -42,13 +45,13 @@ describe('runFlitoolsJob', () => {
     expect(progress).toEqual([40, 100]);
 
     const submit = calls[0];
-    expect(submit.url).toBe('http://ft/api/transcribe');
+    expect(submit.url).toBe('http://ft/api/rpc');
     expect(submit.init?.method).toBe('POST');
     const headers = submit.init?.headers as Record<string, string>;
     expect(headers['content-type']).toBe('application/json');
     expect(headers['x-fli-principal']).toBe('agent:flihub');
-    expect(JSON.parse(String(submit.init?.body))).toEqual({ path: '/p/hub/recordings/x.mov', wait: false, language: 'en' });
-    expect(calls[1].url).toBe('http://ft/api/jobs/j1');
+    expect(rpcOf(submit)).toMatchObject({ method: 'transcribe.run', params: { path: '/p/hub/recordings/x.mov', wait: false, language: 'en' } });
+    expect(rpcOf(calls[1])).toMatchObject({ method: 'transcribe.job', params: { id: 'j1' } });
   });
 
   it('passes force + force_save only when asked', async () => {
@@ -56,7 +59,7 @@ describe('runFlitoolsJob', () => {
       () => ok({ id: 'j', status: 'done', result: { files: FILES } }),
     ]);
     await runFlitoolsJob(client, '/v.mov', { force: true, forceSave: true, language: 'th', sleep: noSleep });
-    expect(JSON.parse(String(calls[0].init?.body))).toEqual({ path: '/v.mov', wait: false, language: 'th', force: true, force_save: true });
+    expect(rpcOf(calls[0]).params).toEqual({ path: '/v.mov', wait: false, language: 'th', force: true, force_save: true });
   });
 
   it('suspect comes through (FliTools already retried once — FliHub must surface it)', async () => {
@@ -79,12 +82,12 @@ describe('runFlitoolsJob', () => {
   it('job-not-found (FliTools restarted) → submits again once, then finishes', async () => {
     const { client, calls } = fakeFlitools([
       () => ok({ id: 'j1', status: 'queued' }),
-      () => bad(404, 'job-not-found'),
+      () => bad('job-not-found'),
       () => ok({ id: 'j2', status: 'done', result: { reused: 'cache', files: FILES } }),
     ]);
     const view = await runFlitoolsJob(client, '/v.mov', { sleep: noSleep });
     expect(view.id).toBe('j2');
-    expect(calls.map((c) => c.url)).toEqual(['http://ft/api/transcribe', 'http://ft/api/jobs/j1', 'http://ft/api/transcribe']);
+    expect(calls.map((c) => rpcOf(c).method)).toEqual(['transcribe.run', 'transcribe.job', 'transcribe.run']);
   });
 
   it('failed job → failed with the reason', async () => {
@@ -106,7 +109,7 @@ describe('runFlitoolsJob', () => {
   });
 
   it('refusal on submit (415 / bad path) → refused', async () => {
-    const { client } = fakeFlitools([() => bad(415, 'unsupported-media-type')]);
+    const { client } = fakeFlitools([() => bad('unsupported-media-type')]);
     await expect(runFlitoolsJob(client, '/v.mov', { sleep: noSleep })).rejects.toMatchObject({ failure: 'refused' });
   });
 });
