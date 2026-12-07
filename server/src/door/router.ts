@@ -11,6 +11,8 @@ export interface DoorDeps {
   identity: DoorIdentity;
   /** The brand + project FliHub is pointed at, or null. */
   context: () => Promise<{ brand: string; project: string } | null>;
+  /** The work a restart would break (`door/busy.ts`); none when not given. */
+  busy?: () => Array<{ what: string; since?: string }>;
 }
 
 /**
@@ -29,7 +31,8 @@ export function createDoorRouter(deps: DoorDeps): Router {
   /** The verbs with no route of their own to run. */
   const own: Record<string, () => Promise<unknown>> = {
     'system.describe': async () => flihubDescribe(deps.identity),
-    'system.status': async () => flihubStatus(deps.identity, await deps.context()),
+    'system.status': async () =>
+      flihubStatus(deps.identity, await deps.context(), deps.busy?.() ?? []),
     'rpc.discover': async () => discover(),
   };
 

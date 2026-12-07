@@ -6,6 +6,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { execSync } from 'child_process';
 import { env } from './config/env.js';
+import { createBusyTracker, transcriptionBusy } from './door/busy.js';
 import { createDoorRouter } from './door/router.js';
 import { publishControl, withdrawControl } from './door/control.js';
 import { gitSha } from './door/describe.js';
@@ -109,6 +110,9 @@ const io = new Server<ClientToServerEvents, ServerToClientEvents>(httpServer, {
 const events = createFlihubEvents();
 installFlushOnExit(); // a restart or Ctrl-C sends the reads still held for roll-up
 installFrontDoor(app, events);
+// What a restart would break, for system.status (FliStudio's auto-update waits while it is not empty)
+const busyCalls = createBusyTracker();
+app.use(busyCalls.middleware);
 
 // In-memory store for pending files
 const pendingFiles: Map<string, FileInfo> = new Map();
@@ -429,6 +433,7 @@ app.use(
       const state = await contextController.getState();
       return state.context ? { brand: state.context.brand, project: state.context.project } : null;
     },
+    busy: () => [...busyCalls.now(), ...transcriptionBusy(getActiveJob(), getQueue().length)],
   })
 );
 

@@ -121,17 +121,25 @@ export function flihubDescribe(identity: DoorIdentity): DescribeDocument {
   });
 }
 
-/** `system.status`. FliHub holds no work a quit would lose that it tracks here yet, so `busy` is empty. */
+/**
+ * `system.status`: fli-core's shape, `busy` = the work a restart would break (`door/busy.ts`). `busyKnown: true` (an
+ * extra key, beside the shared shape) says the list is real: FliHub before 7 Dec 2026 always answered `busy: []`, so a
+ * caller reads `busy` as "idle" only when `busyKnown` is there (FliStudio's auto-update does).
+ */
 export function flihubStatus(
   identity: DoorIdentity,
   context: { brand: string; project: string } | null,
-): SystemStatus {
-  return SystemStatus.parse({
-    app: APP,
-    version: flihubVersion(),
-    pid: process.pid,
-    startedAt: identity.startedAt,
-    context,
-    busy: [],
-  });
+  busy: Array<{ what: string; since?: string }> = []
+): SystemStatus & { busyKnown: true } {
+  return {
+    ...SystemStatus.parse({
+      app: APP,
+      version: flihubVersion(),
+      pid: process.pid,
+      startedAt: identity.startedAt,
+      context,
+      busy,
+    }),
+    busyKnown: true,
+  };
 }
