@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, audit-fixes-1] # TEMPORARY: proves CI on this branch; removed before the gate
+    branches: [main]
   pull_request:
     branches: [main]
 
