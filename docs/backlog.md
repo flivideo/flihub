@@ -164,3 +164,76 @@ See [ux-improvements.md](prd/ux-improvements.md) for detailed list.
 
 ### Move onto fli-core: FliTools job client
 Filed from the shared-drift review (`/Users/davidcruwys/dev/ad/brains/openrig/rigs/exec/flivideo/pages/shared-drift/report.md`). **S.** `server/src/utils/flitoolsClient.ts` (193) onto fli-core `src/flitools.ts` (`flitoolsCall`, `submitAndWait`, `runJob`). Fli-core item: `/Users/davidcruwys/dev/ad/flivideo/fli-core/docs/backlog.md` item 2.
+
+## From the codebase audit (6 Dec 2026, run 7 Dec on origin/main 3ec7126)
+
+Read-only audit: nothing was run. The full report (grades, what was not checked) is in the brains repo at
+`openrig/rigs/exec/flivideo/pages/audits/flihub.md`. Ids are `AUD-nn`. **Nothing here gets built without David's go.**
+Each item has a **Test**: write it first (it fails today), then fix.
+
+### High
+- **AUD-01 · A rename onto a name that is taken moves the transcripts first, so one take's transcript lands on another take.**
+  `server/src/utils/renameRecording.ts:306` renames the transcripts (and engine copies, and deletes the old chapter video)
+  before `renameCoreFiles` checks "target exists" (`:240-242`); `safeRename` (`:46-53`) is a plain `fs.rename`, which
+  overwrites. Callers with no check of their own: bulk rename (`server/src/routes/manage.ts:182`) and rename chapter (`:526`).
+  Example: select `01-1-intro` and `01-2-intro`, renumber from 2: `01-1-intro`'s transcript overwrites `01-2-intro`'s, its
+  own rename is refused, then `01-2-intro.mov` moves to `01-3` carrying the wrong words. Nothing says so. The test at
+  `server/src/test/renameRecording.test.ts:392` pins the order. Fix: check the target (video and every transcript) first,
+  or rename the video first and the transcripts after. **Test:** real temp folder with `01-1-intro.mov`/`.txt` "A" and
+  `01-2-intro.mov`/`.txt` "B"; `renameRecording('01-1-intro.mov','01-2-intro.mov', …)` fails and both `.txt` keep their text.
+- **AUD-02 · An unreadable config.json is read as defaults and then saved over; and every save drops the fields not on its list.**
+  `server/src/config/configManager.ts:53-121` (any parse or read error returns defaults), `:125-170` (`saveConfig` writes a
+  fixed list in place with `writeJsonSync`). After one bad read, the next config change (a project switch, a new project)
+  writes defaults: common names, priorities, stages, machine role, holding path and `projectCodeHighWater` are gone, so a
+  project code can be issued twice (FR-163 says it never decreases). Separately, `diskThresholds`, `fileExtensions`,
+  `chapterRecordings` and the `whisper*` fields are never saved, so a hand-set value disappears at the next save. **Test:**
+  `config.json` = `{` then `loadConfig` + `saveConfig` with one change: the file is not overwritten (or the bad file is kept
+  aside and the save refused); a config with custom `diskThresholds` survives `loadConfig` + `saveConfig`.
+- **AUD-03 · File names go into a shell.** `server/src/utils/videoDuration.ts:9-10` (`exec(\`ffprobe … "${filePath}"\`)`, run
+  on every take that lands, `server/src/watcher.ts:46`) and `server/src/routes/system.ts:72-110`, `:135-172` (`open "${path}"`
+  for Open folder / Open file, including inbox files). A file named with `$(…)` or a backtick runs that command; a name with
+  `"` just fails. Use `execFile` with an argument list. **Test:** temp file named `a$(touch PWNED).mov`;
+  `getVideoDuration` on it; no `PWNED` file appears (same for `openInDefaultApp` with a stubbed opener).
+
+### Medium
+- **AUD-04 · A broken project state file is read as empty and then written over; two quick actions can lose one.**
+  `server/src/utils/projectState.ts:29-60` (corrupt, unknown version or missing `recordings` → empty state), writes at
+  `:92-96` (one shared `.tmp` name). 14 server files read, change and write it with no lock. One broken
+  `.flihub-state.json` and the next park / safe / annotation toggle wipes every take's flags and chapter titles. **Test:**
+  write a truncated state file, toggle safe on one take through the route: the file's bytes are unchanged and the answer
+  says why; `Promise.all` of two toggles on different takes: both are on disk.
+- **AUD-05 · Start-up `kill -9`s every process with a socket on port 5101, not only a listener.** `server/src/index.ts:69-95`:
+  `lsof -ti:5101` also lists clients connected to 5101 (the Vite proxy, another app polling FliHub). Known as a trait in
+  `docs/SYSTEM.md:270`, never filed. Fix: `-sTCP:LISTEN`, confirm it is a FliHub of this checkout, SIGTERM before SIGKILL, or
+  refuse to start. **Test:** extract the cleanup with an injected `exec`; the lsof call has `-sTCP:LISTEN`; a pid whose cwd
+  is not this repo is never signalled.
+- **AUD-06 · Agent docs tell agents to `kill -9` by port, and CLAUDE.md lists teammates' machine logins in a public repo.**
+  `CLAUDE.md:160-166` and `docs/guides/troubleshooting.md:42` (`lsof -ti … | xargs kill -9`); `CLAUDE.md:260` "Machine
+  Inventory" (log-in names and host names, "authoritative" source named as the Ansible inventory, while the fleet registry
+  is `machines.json`). Also 114 committed files under `.screenshots/`, `.playwright-mcp/` and `.mochaccino/` (contents not
+  checked). Fix: stop-by-pid wording only; drop the inventory (point to the fleet registry outside the repo); check the
+  pictures. **Test:** a doc test: no `kill -9` or `xargs kill` in CLAUDE.md, AGENTS.md or `docs/guides/`; no "Machine
+  Inventory" heading.
+
+### Low
+- **AUD-07 · Incoming can show a take that is gone.** `server/src/watcher.ts:31-56`: an `unlink` during the ffprobe wait runs
+  before the `add` is reported, so the take is added after it was deleted; after a watch-folder change the old watcher's
+  in-flight adds land after `pendingFiles.clear()` (`server/src/index.ts:198-210`). **Test:** a slow fake duration; `add`
+  then `unlink`: no pending entry.
+- **AUD-08 · Old fli-core.** `shared/package.json:16`, `client/package.json:18`, `server/package.json:21` pin `v0.51.1`;
+  the newest is `v0.56.0` (branch `fli-core-056` is open). **Test:** the existing pin check, once merged.
+- **AUD-09 · A GET writes config.** `GET /api/projects/next-code` raises the high-water mark (`server/src/routes/index.ts:491-497`).
+  **Test:** GET it; `config.json` bytes are unchanged (move the write to the create).
+- **AUD-10 · Every uncaught error is swallowed and the server carries on** (`server/src/index.ts:544-553`), with output only in
+  the tmux pane (no log file). A half-done rename or archive leaves no trail. **Test:** an uncaught error in a route writes
+  one line to a log file under the state folder.
+- **AUD-11 · Doc drift.** `CLAUDE.md` "Architecture" names 4 of about 25 routers (derivable: delete); its folder tree still
+  lists `recording-shadows/` (removed 4 Sep) and `-chapters/` as generated (creation answers 410); `AGENTS.md` is a 22 Sep
+  copy of CLAUDE.md ("Codex.ai/code"). **Test:** every backticked repo path in CLAUDE.md exists; `AGENTS.md` is a pointer
+  under 10 lines.
+- **AUD-12 · Tests that can vanish, and no screen test.** A permanent `it.skip` (`server/src/test/holdUtils.test.ts:369`),
+  three ffmpeg `skipIf`s (CI installs ffmpeg; on a Mac without it they disappear), and no end-to-end test of any screen.
+  **Test:** a fence: no `.skip(` / `skipIf(` in test files outside a named helper that fails when `CI` is set.
+- **AUD-13 · Hand-rolled file writing next to fli-core's.** config (`writeJsonSync` in place) and state (own `.tmp` name) while
+  fli-core has `atomicWrite`, `readJsonFile` (absent vs invalid) and a locked read-change-write (`locked-change.ts`), not
+  exported from its package root yet. Widen fli-core, then use it here. **Test:** a fence: no `writeJsonSync(` in `server/src`.
