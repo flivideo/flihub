@@ -2,12 +2,16 @@
  * B584 (David, 2026-09-27): FliTools (:7161) is the suite's only transcriber; FliHub is a caller.
  * Contract: flitools docs/architecture.md → "Callers: FliHub and FliCut".
  *
- * submit (wait:false) → poll GET /api/jobs/:id every ~2 s → done | failed. FliTools saves
+ * submit (transcribe.run wait:false) → poll transcribe.job every ~2 s → done | failed. FliTools saves
  * <project>/hub/transcripts/X.{json,srt,txt} (.txt last). The queue there is in memory, so
  * job-not-found after a FliTools restart means "submit again" (a finished transcript comes back
  * at once from its cache).
+ *
+ * Each call goes through fli-core's one FliTools client, `flitoolsCall` (shared-drift move 1, needs fli-core v0.57.0):
+ * JSON-RPC at /api/rpc, the same seam as the REST shortcuts FliHub used before. FliHub keeps its failure names and
+ * its own poll loop (abort on shutdown, onSubmit, not-saved).
  */
-import { PRINCIPAL_HEADER } from '@flivideo/core';
+import { flitoolsCall, type FliToolsAnswer } from '@flivideo/core';
 import { forwardHeaders } from '../events/seam.js';
 
 /**
@@ -96,32 +100,29 @@ export function createFlitoolsClient(
   opts: { baseUrl?: string; fetchImpl?: FetchLike } = {},
 ): FlitoolsClient {
   const baseUrl = opts.baseUrl ?? process.env.FLITOOLS_URL ?? 'http://127.0.0.1:7161';
-  const fetchImpl: FetchLike = opts.fetchImpl ?? ((url, init) => fetch(url, init));
 
-  async function call(method: 'GET' | 'POST', pathname: string, body?: unknown) {
-    const principal = method === 'GET' ? JOB_POLLER : SUBMITTER;
-    let res: Response;
-    try {
-      res = await fetchImpl(`${baseUrl}${pathname}`, {
-        method,
-        headers: {
-          'content-type': 'application/json',
-          [PRINCIPAL_HEADER]: principal,
-          ...forwardHeaders(),
-        },
-        body: body === undefined ? undefined : JSON.stringify(body),
-      });
-    } catch (err) {
-      throw new FlitoolsError(
-        `FliTools is not reachable at ${baseUrl} (${err instanceof Error ? err.message : String(err)})`,
-        'unavailable',
-      );
+  /** One verb, as `principal`. Read per call so the call scope's trace headers are the current call's. */
+  function call(verb: string, params: Record<string, unknown>, principal: string): Promise<FliToolsAnswer<unknown>> {
+    return flitoolsCall(verb, params, {
+      app: 'flihub',
+      url: baseUrl,
+      principal,
+      headers: forwardHeaders(),
+      // FliHub never put a time limit on a call; fli-core's 10 s default would be a new one. Keep it out of the way.
+      requestTimeoutMs: 45 * 60_000,
+      ...(opts.fetchImpl ? { fetch: opts.fetchImpl as typeof fetch } : {}),
+    });
+  }
+
+  /** A fli-core answer that is not `ok`, in FliHub's words. */
+  function failure(a: Exclude<FliToolsAnswer<unknown>, { kind: 'ok' }>, refused: (why: string) => string, id?: string): FlitoolsError {
+    if (a.kind === 'unavailable' && a.cause !== 'not-json' && a.cause !== 'no-door') {
+      return new FlitoolsError(`FliTools is not reachable at ${baseUrl} (${a.detail ?? a.reason})`, 'unavailable');
     }
-    const json = (await res.json().catch(() => null)) as
-      | { ok: true; value: FlitoolsJobView }
-      | { ok: false; error?: { failureMode?: string; message?: string } }
-      | null;
-    return { status: res.status, json };
+    if (a.kind === 'refused' && a.failureMode === 'job-not-found' && id !== undefined) {
+      return new FlitoolsError(`FliTools has no job ${id}`, 'job-not-found');
+    }
+    return new FlitoolsError(refused(a.kind === 'refused' ? describe(a) : a.reason), 'refused');
   }
 
   return {
@@ -133,34 +134,24 @@ export function createFlitoolsClient(
       if (o.force) body.force = true;
       if (o.forceSave) body.force_save = true;
       if (o.tier) body.tier = o.tier;
-      const { status, json } = await call('POST', '/api/transcribe', body);
-      if (json?.ok) return json.value;
-      throw new FlitoolsError(`FliTools refused the job (${status}): ${describe(json?.ok === false ? json.error : json)}`, 'refused');
+      const a = await call('transcribe.run', body, SUBMITTER);
+      if (a.kind === 'ok') return a.value as FlitoolsJobView;
+      throw failure(a, (why) => `FliTools refused the job: ${why}`);
     },
     async job(id) {
-      const { status, json } = await call('GET', `/api/jobs/${encodeURIComponent(id)}`);
-      if (json?.ok) return json.value;
-      if (status === 404 || /not-found/.test(json?.ok === false ? (json.error?.failureMode ?? '') : '')) {
-        throw new FlitoolsError(`FliTools has no job ${id}`, 'job-not-found');
-      }
-      throw new FlitoolsError(`FliTools job ${id} unreadable (${status}): ${describe(json?.ok === false ? json.error : json)}`, 'refused');
+      const a = await call('transcribe.job', { id }, JOB_POLLER);
+      if (a.kind === 'ok') return a.value as FlitoolsJobView;
+      throw failure(a, (why) => `FliTools job ${id} unreadable: ${why}`, id);
     },
     async cancel(id) {
-      // No REST shortcut for this verb: it goes through FliTools' JSON-RPC door.
-      const { status, json } = await call('POST', '/api/rpc', {
-        jsonrpc: '2.0',
-        id: 1,
-        method: 'transcribe.cancel',
-        params: { id },
-      });
-      const rpc = json as unknown as
-        | { result?: FlitoolsCancelResult; error?: { message?: string; data?: { failureMode?: string; message?: string } } }
-        | null;
-      if (rpc?.result && typeof rpc.result.cancelled === 'boolean') return rpc.result;
-      const mode = rpc?.error?.data?.failureMode ?? '';
-      const why = rpc?.error?.data?.message ?? rpc?.error?.message ?? `no answer (${status})`;
-      if (mode === 'job-not-found') throw new FlitoolsError(`FliTools has no job ${id}`, 'job-not-found');
-      throw new FlitoolsError(why, 'refused');
+      const a = await call('transcribe.cancel', { id }, SUBMITTER);
+      if (a.kind === 'ok') {
+        const r = a.value as FlitoolsCancelResult | undefined;
+        if (r && typeof r.cancelled === 'boolean') return r;
+        throw new FlitoolsError('no answer', 'refused');
+      }
+      // FliTools' own reason, as it gave it
+      throw failure(a, () => (a.kind === 'refused' ? a.message : a.reason), id);
     },
   };
 }
