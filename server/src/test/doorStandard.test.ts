@@ -110,12 +110,8 @@ describe('★: a person only', () => {
 describe('who a caller is', () => {
   const cases: [string, Record<string, string>, number, string][] = [
     ['a person claimed with no token', { 'x-fli-principal': 'human:ui' }, 403, 'forbidden'],
-    [
-      'an over-long person',
-      { 'x-fli-principal': `human:${'x'.repeat(300)}` },
-      400,
-      'invalid-input',
-    ],
+    // fli-core v0.51.2: "a person needs proof" is checked before the name's length, so with no token this is forbidden.
+    ['an over-long person', { 'x-fli-principal': `human:${'x'.repeat(300)}` }, 403, 'forbidden'],
     [
       'an over-long person with the token',
       { 'x-fli-principal': `human:${'x'.repeat(300)}`, authorization: `Bearer ${TOKEN}` },
