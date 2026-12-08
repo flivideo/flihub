@@ -1,0 +1,12 @@
+#!/bin/sh
+# flihub: a shortcut onto `fli flihub` (fli-core's one CLI for every Fli app's door). Every FliHub verb, its help,
+# fences and exit codes come from `fli`; nothing app-specific lives here.
+#   flihub help [family [verb]]            flihub system status --read-only
+#   flihub <family> <verb> [--k v | --json '{…}'] [--as agent:<name>] [--read-only]
+# Follows symlinks (npm link / a PATH symlink) so it finds this checkout's node_modules.
+self="$0"
+while [ -L "$self" ]; do
+  link="$(readlink "$self")"
+  case "$link" in /*) self="$link" ;; *) self="$(dirname "$self")/$link" ;; esac
+done
+exec "$(dirname "$self")/../node_modules/.bin/fli" flihub "$@"

@@ -13,7 +13,7 @@
     "vitest": "^4.0.18"
   },
   "dependencies": {
-    "@flivideo/core": "https://github.com/flivideo/fli-core/releases/download/v0.57.0/flivideo-core-0.57.0.tgz",
+    "@flivideo/core": "https://github.com/flivideo/fli-core/releases/download/v0.59.0/flivideo-core-0.59.0.tgz",
     "zod": "^4.6.5"
   }
 }

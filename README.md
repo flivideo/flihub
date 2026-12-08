@@ -77,6 +77,10 @@ FliHub has the first slice of the suite's describe door: **`GET /api/describe`**
 expose its capabilities as verbs. The working surface is still its HTTP API on :5101 (for example `GET /api/context`,
 above); the routes live in `server/src/` and the data shapes in [docs/schema-mirror.md](docs/schema-mirror.md).
 
+From a terminal, `bin/flihub` is a shortcut onto fli-core's `fli flihub` (v0.59.0+): `bin/flihub help [family [verb]]`
+lists the verbs from the running FliHub's manifest, `bin/flihub system status --read-only` calls one (exit 0 ok · 1
+refused · 2 usage · 3 not running). Verbs whose manifest lists no params take flags untyped, and `fli` says so.
+
 ## Docs
 
 | Read                                                                        | For                                                                                                       |
