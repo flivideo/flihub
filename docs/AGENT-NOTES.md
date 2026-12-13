@@ -2,11 +2,13 @@
 generated: 2026-09-27
 generator: system-context
 audience: agent
-status: snapshot
-commit: 442a78f
+status: trimmed 2026-12-13 (topo-04)
+commit: a2f41ff
 ---
 
 # FliHub — Agent Notes
+
+True at a2f41ff (13 Dec 2026).
 
 Only what the code can't tell you. Everything here failed the derivation test on purpose. Dev-server,
 Overmind, live-instrument and refusal rules are in `CLAUDE.md`; they are not repeated here.
@@ -23,18 +25,6 @@ Overmind, live-instrument and refusal rules are in `CLAUDE.md`; they are not rep
 - `brands.json`, `~/.fli/machine.json`, `fli.studio.json`, the layout rule, video naming and
   `TRASH_FOLDER` are owned by `@flivideo/core` (github.com/flivideo/fli-core). FliHub reads them and writes none of
   them. Cite fli-core; don't restate it.
-
-## Call recording (every route is a verb)
-
-- A new or changed route needs its row in `server/src/events/routeTable.ts`, then `npm run api`
-  (`test/routeTable.test.ts` and `npm run api:check` fail otherwise; `.githooks/pre-push` runs the latter). A row says the verb, effect and, for ids only,
-  where to read them. `star` means a person only, enforced at the front door. A verb with several routes
-  needs `when` on all but its default, so `/api/rpc` can pick (`door/dispatch.ts`).
-- `human:*` needs `Authorization: Bearer <token>` from `~/Library/Application Support/flihub/control.json`
-  (new each start). The screen gets it from `GET /api/screen-token`. Bare callers are `agent:anonymous`.
-  This stops casual claims, not a hostile program running as David: it can read the file.
-- `installFrontDoor` (`events/seam.ts`) must stay ahead of every router. Don't add middleware that refuses before it.
-- A call to another Fli app spreads `forwardHeaders()` into its headers.
 
 ## Tooling
 
@@ -107,38 +97,6 @@ Overmind, live-instrument and refusal rules are in `CLAUDE.md`; they are not rep
   only the plain `<base>.*` files, but anything that moves a take must carry them
   (`engineCopiesFor` in `utils/transcriptFiles.ts`), or they stay behind under a freed name.
 
-## Decisions worth knowing
-
-- **Existing projects keep their layout; FliHub never migrates one.** FliStudio's
-  `project.migrate-layout` does, on David's word only, and it refuses while FliHub has the project
-  open. New projects are hub: `POST /api/projects` creates only the folder.
-- **A refused open-contract launch keeps the previous project** (W3 F3a). Callers check `refused`
-  before `context`. Don't "fix" this by clearing `activeProject`.
-- **FliHub accepts plain folders as projects** (`membership: "folder"`) and never emits
-  `not-a-project` or `video-not-found`. Adoption is FliStudio's job. Use only the shared
-  `REFUSAL_CODES`, never an app-local code (Swagger decision 4).
-- **Stage auto-detection stops at `recording` on purpose.** Later stages are human overrides in the
-  global config. Don't infer stages from `final/` or edit folders.
-- **Trash must stay visible and emptiable** (David, 2026-09-23). The header pill shows a count even
-  at 0, and "?" when the folder can't be read, never a silent 0. What it counts must equal what
-  empty removes.
-- **The API is loopback-only** (`server/src/utils/loopback.ts`): 127.0.0.1 + ::1, and a 403 for any
-  non-loopback browser Origin. The run token only proves a person; other calls need none. Don't reopen it
-  to Tailscale: nothing remote uses it.
-  Vite (5100) binds 127.0.0.1 too.
-- **Cut, don't hide.** Relay, git sync and shadows are gone. B-roll (FR-161) and the FR-126 manifest
-  are deprecated but still in the code. Don't extend either without David's ruling, and don't touch
-  `recording-shadows/` handling until he rules.
-
-## Scope limits
-
-- Does NOT write `fli.studio.json`, `brands.json` or any `fli.<app>…json` decision file.
-- Does NOT sync machines, generate chapter videos (410) or generate shadows.
-- Does NOT rename or move projects. A project's identity is its folder name.
-- Does NOT transcribe. FliTools (:7161) is the only transcriber (B584, David 2026-09-27). FliHub queues,
-  calls it (`utils/flitoolsClient.ts`), and shows `health.suspect`. `whisper*` config and
-  `glingDictionary` no longer reach any engine; words come from the suite word store in FliTools.
-
 ## Before you design a fix
 
 Read `docs/rebuild-2026/requirements-archaeology-2026-09.md` first. It lists the known defects with
@@ -149,16 +107,9 @@ anything in that queue unasked.
 
 Deep comprehension narrative for humans: [SYSTEM.md](./SYSTEM.md) — not loaded into agent context.
 
-## Before you build: look in fli-core first
+## Moved (text unchanged)
 
-look-first: this app depends on `@flivideo/core` (fli-core). Before writing anything another Fli app might also need
-(a FliTools client or door, a schema, a settings file, a key/help table, a note or capture gesture, a word list, an
-error or refusal table, a machines list, a log or gaps file), check fli-core's index:
-`/Users/davidcruwys/dev/ad/flivideo/fli-core/README.md` §"What is in it" and `docs/api-reference.md` (in an install:
-`node_modules/@flivideo/core/README.md`). FliStudio's `extension-core` is the second shared home, for extension UI.
-- It is there: use it. If it is awkward or too narrow, widen it in fli-core, not here.
-- It is not there but another Fli app has it: move it into fli-core, then use it.
-- Only then build it here, and say in the file header why it is app-local.
-Why: the shared-drift review (6 Dec 2026) found the same idea built 2-5 times across the suite (FliTools clients,
-the colour door, note capture, help tables, filler lists). Report:
-`/Users/davidcruwys/dev/ad/brains/openrig/rigs/exec/flivideo/pages/shared-drift/report.md`
+- [call-recording](agent-notes/call-recording.md): Call recording (every route is a verb)
+- [decisions](agent-notes/decisions.md): Decisions worth knowing
+- [scope-limits](agent-notes/scope-limits.md): Scope limits
+- [fli-core-first](agent-notes/fli-core-first.md): Before you build: look in fli-core first
