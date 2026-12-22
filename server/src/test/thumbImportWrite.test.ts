@@ -38,7 +38,10 @@ describe('POST /api/thumbs/import, a write that fails', () => {
 
     const app = express();
     app.use(express.json());
-    app.use('/api/thumbs', createThumbRoutes(() => ({ projectDirectory }) as unknown as Config));
+    app.use(
+      '/api/thumbs',
+      createThumbRoutes(() => ({ projectDirectory }) as unknown as Config)
+    );
 
     const write = fsExtra.writeFile.bind(fsExtra) as (to: string, data: Buffer) => Promise<void>;
     let writes = 0;
