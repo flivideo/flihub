@@ -154,3 +154,45 @@ describe('controls: a new prompt', () => {
     expect(files).toEqual({ ...PLAIN, '01-1-3-demo.txt': 'three' });
   });
 });
+
+describe('beyond the first seven', () => {
+  it('after an update, opening it again never shows the old words first', async () => {
+    show(PLAIN);
+    await openLoaded('01-1-1-demo.txt');
+    type('new words');
+    fireEvent.click(button('Update Prompt'));
+    await settled();
+    holdLoad = '01-1-1-demo.txt';
+    await open('01-1-1-demo.txt');
+    expect(box().value).toBe('');
+    expect(button('Delete Prompt').disabled).toBe(true);
+  });
+
+  it('a changed or emptied label does not move or block the edit', async () => {
+    show(PLAIN);
+    await openLoaded('01-1-1-demo.txt');
+    const label = screen.getByPlaceholderText(/workflow-diagram/);
+    fireEvent.change(label, { target: { value: 'other' } });
+    type('new words');
+    fireEvent.click(button('Update Prompt'));
+    await settled();
+    expect(files).toEqual({ ...PLAIN, '01-1-1-demo.txt': 'new words' });
+
+    await openLoaded('01-1-1-demo.txt');
+    fireEvent.change(label, { target: { value: '' } });
+    type('');
+    fireEvent.click(button('Delete Prompt'));
+    await waitFor(() => expect(toast.success).toHaveBeenLastCalledWith('Prompt deleted'));
+    expect(files).toEqual({ '01-1-2-demo.txt': 'two' });
+  });
+
+  it('says so when the file to delete is already gone', async () => {
+    show(PLAIN);
+    await openLoaded('01-1-1-demo.txt');
+    delete files['01-1-1-demo.txt'];
+    type('');
+    fireEvent.click(button('Delete Prompt'));
+    await waitFor(() => expect(toast.info).toHaveBeenCalledWith('Prompt not found'));
+    expect(files).toEqual({ '01-1-2-demo.txt': 'two' });
+  });
+});
