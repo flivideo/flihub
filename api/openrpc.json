@@ -387,8 +387,8 @@
         },
         {
           "name": "content",
-          "required": false,
-          "description": "The prompt: EMPTY OR LEFT OUT, THE SAVED PROMPT IS DELETED.",
+          "required": true,
+          "description": "The prompt. Empty deletes the saved prompt.",
           "schema": {
             "type": "string"
           }
@@ -723,7 +723,7 @@
         {
           "name": "reason",
           "required": false,
-          "description": "Why.",
+          "description": "Why. Refused if left out when the saved override has one; empty clears it.",
           "schema": {
             "type": "string"
           }
@@ -1852,7 +1852,7 @@
         {
           "name": "_meta",
           "required": false,
-          "description": "REPLACES THE SAVED CONFIG, so send every block: Notes about the file.",
+          "description": "REPLACES THE SAVED CONFIG; refused if a saved block is left out: Notes about the file.",
           "schema": {
             "type": "object"
           }
@@ -1860,7 +1860,7 @@
         {
           "name": "affiliates",
           "required": false,
-          "description": "REPLACES THE SAVED CONFIG, so send every block: Affiliate links.",
+          "description": "REPLACES THE SAVED CONFIG; refused if a saved block is left out: Affiliate links.",
           "schema": {
             "type": "array",
             "items": {
@@ -1871,7 +1871,7 @@
         {
           "name": "brand",
           "required": false,
-          "description": "REPLACES THE SAVED CONFIG, so send every block: Who the brand is.",
+          "description": "REPLACES THE SAVED CONFIG; refused if a saved block is left out: Who the brand is.",
           "schema": {
             "type": "object"
           }
@@ -1879,7 +1879,7 @@
         {
           "name": "ctas",
           "required": false,
-          "description": "REPLACES THE SAVED CONFIG, so send every block: Calls to action.",
+          "description": "REPLACES THE SAVED CONFIG; refused if a saved block is left out: Calls to action.",
           "schema": {
             "type": "object"
           }
@@ -1887,7 +1887,7 @@
         {
           "name": "descriptionTemplate",
           "required": false,
-          "description": "REPLACES THE SAVED CONFIG, so send every block: Fixed description text.",
+          "description": "REPLACES THE SAVED CONFIG; refused if a saved block is left out: Fixed description text.",
           "schema": {
             "type": "object"
           }
@@ -1895,7 +1895,7 @@
         {
           "name": "playlists",
           "required": false,
-          "description": "REPLACES THE SAVED CONFIG, so send every block: Playlists.",
+          "description": "REPLACES THE SAVED CONFIG; refused if a saved block is left out: Playlists.",
           "schema": {
             "type": "object"
           }
@@ -1903,7 +1903,7 @@
         {
           "name": "socialLinks",
           "required": false,
-          "description": "REPLACES THE SAVED CONFIG, so send every block: Links.",
+          "description": "REPLACES THE SAVED CONFIG; refused if a saved block is left out: Links.",
           "schema": {
             "type": "object"
           }
@@ -4965,7 +4965,7 @@
         {
           "name": "entry",
           "required": true,
-          "description": "The word entry to remember.",
+          "description": "The word entry to remember. A name with saved mishearings is refused without heardAs: merge true keeps them, heardAs [] clears them.",
           "schema": {
             "type": "object",
             "properties": {
@@ -4977,6 +4977,18 @@
                   "filler",
                   "off"
                 ]
+              },
+              "term": {
+                "type": "string"
+              },
+              "heardAs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "merge": {
+                "type": "boolean"
               }
             },
             "required": [

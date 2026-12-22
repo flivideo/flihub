@@ -21,7 +21,8 @@ vi.mock('fs-extra', () => ({
 
 // Mock shared paths (required by poemWuiUtils imports)
 // The managed home (AppyDave's fli.brand.json) is off in these tests: they exercise the brandConfigPath / bundled path.
-vi.mock('../utils/managedBrandConfig.js', () => ({
+vi.mock('../utils/managedBrandConfig.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../utils/managedBrandConfig.js')>()),
   managedBrandConfigFile: vi.fn().mockResolvedValue(null),
   readManagedPublish: vi.fn().mockResolvedValue(null),
   writeManagedPublish: vi.fn(),
@@ -137,6 +138,8 @@ describe('GET /api/poem-wui/brand-config', () => {
 describe('POST /api/poem-wui/brand-config', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // A save reads what is saved first, so it can refuse to drop a block.
+    mockReadFile.mockResolvedValue(JSON.stringify(SAMPLE_BRAND_CONFIG));
   });
 
   it('writes to the bundled brand config path when no brandConfigPath is configured', async () => {
