@@ -42,7 +42,9 @@ function paramsOf(routes: readonly Route[]) {
   const ids = new Set(routes.flatMap((r) => Object.keys(r.ids ?? {}) as IdName[]));
   const inPath = routes.flatMap((r) => [...r.path.matchAll(/:(\w+)/g)].map((m) => m[1]!));
   const declared = routes.flatMap((r) => Object.keys(r.inputs));
-  return [...new Set<string>([...ids, ...inPath, ...declared])].sort().map((name) => {
+  // A `when` key picks a route on the door, so it is an input of the verb though no handler reads it.
+  const picks = routes.flatMap((r) => r.when ?? []);
+  return [...new Set<string>([...ids, ...inPath, ...declared, ...picks])].sort().map((name) => {
     // Needed only when every one of the verb's routes refuses without it.
     const required = routes.every(
       (r) =>
@@ -56,6 +58,11 @@ function paramsOf(routes: readonly Route[]) {
     }
     if (inPath.includes(name)) return { name, required, schema: { type: 'string' } };
     const found = routes.flatMap((r) => r.inputs[name] ?? []);
+    if (found.length === 0) {
+      const picked = routes.filter((r) => r.when?.includes(name)).map((r) => r.description);
+      const description = `Give it to get: ${picked.join(' ')}`;
+      return { name, required, description, schema: { type: 'boolean' } };
+    }
     const description = [...new Set(found.map((input) => input.description))].join(' ');
     return { name, required, description, schema: found[0]!.schema };
   });

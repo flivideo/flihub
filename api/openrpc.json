@@ -1378,7 +1378,16 @@
       "name": "edit.prep",
       "summary": "The recordings folder’s path.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "folderOnly",
+          "required": false,
+          "description": "Give it to get: The recordings folder’s path.",
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -3762,6 +3771,14 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "inventory",
+          "required": false,
+          "description": "Give it to get: What the holding drive holds.",
+          "schema": {
+            "type": "boolean"
+          }
         }
       ],
       "result": {

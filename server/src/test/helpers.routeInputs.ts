@@ -313,6 +313,7 @@ export function typeNames(refs: readonly string[]): Map<string, string[]> {
   const program = ts.createProgram(files, {
     strict: true,
     skipLibCheck: true,
+    types: [],
     target: ts.ScriptTarget.ES2022,
     module: ts.ModuleKind.NodeNext,
     moduleResolution: ts.ModuleResolutionKind.NodeNext,

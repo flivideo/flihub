@@ -17,7 +17,8 @@ describe('the inputs a verb declares', () => {
   it('are exactly what its handlers read from req.body and req.query', () => {
     const refs = routes.flatMap((r) => (r.bodyType ? [r.bodyType] : []));
     expect(inputFaults(routes, handlerReads(), typeNames(refs))).toEqual([]);
-  });
+    // It compiles the files that hold the named types: seconds alone, far more beside the whole suite.
+  }, 60_000);
 
   it('give one name one schema across a verb’s routes', () => {
     const clashes: string[] = [];
@@ -57,6 +58,19 @@ describe('the inputs a verb declares', () => {
           const everyOne = own.every((r) => r.inputs[param.name]?.required);
           expect(param.required, `${method.name} ${param.name}`).toBe(everyOne);
         }
+      }
+    }
+  });
+
+  it('include every input the door picks a route by', () => {
+    for (const method of flihubManifest().methods) {
+      for (const key of verbRoutes()
+        .get(method.name)!
+        .flatMap((r) => r.when ?? [])) {
+        expect(
+          method.params.map((p) => p.name),
+          method.name
+        ).toContain(key);
       }
     }
   });
