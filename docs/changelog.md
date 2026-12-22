@@ -6,6 +6,14 @@ Track what was implemented, fixed, or changed and when.
 
 ---
 
+## Four saves refuse a missing input (2026-12-22)
+
+`asset.prompt.save`, `words.add` (a name), `chapter.override.set` and `poem.brand.set` replaced saved
+text when an input was left out, and reported success. Each now answers 400 naming the input, and
+sending it empty still clears. "Remember for this video" sends `merge`, so saved mishearings are kept.
+
+---
+
 ## Every verb lists its inputs (2026-12-22)
 
 The manifest listed only address parts and ids, so `fli` sent other inputs unchecked, or refused them
