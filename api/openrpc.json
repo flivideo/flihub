@@ -4,7 +4,7 @@
     "title": "FliHub",
     "version": "1.0.0",
     "x-principal-proof": "screen-token",
-    "description": "Every FliHub web route named as a verb, made from the route table. Every verb runs on POST /api/rpc, which hands it to its web route (`x-routes`); inputs the route reads are sent by name. Only address parameters and ids are listed, and no input is checked by the door. A caller names itself in `x-fli-principal`; `human:*` is taken only with the bearer token in FliHub’s control.json. `x-human-only` verbs are refused to everyone else."
+    "description": "Every FliHub web route named as a verb, made from the route table. Every verb runs on POST /api/rpc, which hands it to its web route (`x-routes`); inputs the route reads are sent by name. They are all listed, and no input is checked by the door. A caller names itself in `x-fli-principal`; `human:*` is taken only with the bearer token in FliHub’s control.json. `x-human-only` verbs are refused to everyone else."
   },
   "servers": [
     {
@@ -17,7 +17,59 @@
       "name": "asset.assign",
       "summary": "Assign an image to a recording.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter",
+          "required": true,
+          "description": "Chapter number, two digits.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "imageOrder",
+          "required": true,
+          "description": "Image number, one digit.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "label",
+          "required": true,
+          "description": "Image label, kebab-case.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "sequence",
+          "required": true,
+          "description": "Sequence number.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "sourcePath",
+          "required": true,
+          "description": "Path of the waiting image.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "variant",
+          "required": true,
+          "description": "A single letter, or null for none; leaving it out is refused.",
+          "schema": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -101,7 +153,16 @@
       "name": "asset.incoming.paste",
       "summary": "Paste an image into the waiting list.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "imageData",
+          "required": true,
+          "description": "The image as a base64 data URL.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -120,6 +181,14 @@
       "paramStructure": "by-name",
       "params": [
         {
+          "name": "chapter",
+          "required": false,
+          "description": "Only this chapter.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
           "name": "code",
           "required": false,
           "schema": {
@@ -127,6 +196,17 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "format",
+          "required": false,
+          "description": "\"text\" for a plain-text report instead of JSON.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          }
         }
       ],
       "result": {
@@ -146,7 +226,24 @@
       "name": "asset.order.next",
       "summary": "The next image number.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter",
+          "required": true,
+          "description": "Chapter number.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "sequence",
+          "required": true,
+          "description": "Sequence number.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -163,7 +260,56 @@
       "name": "asset.paste",
       "summary": "Paste an image and assign it.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter",
+          "required": true,
+          "description": "Chapter number, two digits.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "imageData",
+          "required": true,
+          "description": "The image as a base64 data URL.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "imageOrder",
+          "required": true,
+          "description": "Image number, one digit.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "label",
+          "required": true,
+          "description": "Image label, kebab-case.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "sequence",
+          "required": true,
+          "description": "Sequence number.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "variant",
+          "required": false,
+          "description": "A single letter.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -230,7 +376,59 @@
       "name": "asset.prompt.save",
       "summary": "Save an image prompt.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter",
+          "required": true,
+          "description": "Chapter number, two digits.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "content",
+          "required": true,
+          "description": "The prompt. Empty deletes the saved prompt.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "imageOrder",
+          "required": true,
+          "description": "Image number, one digit.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "label",
+          "required": true,
+          "description": "Image label, kebab-case.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "sequence",
+          "required": true,
+          "description": "Sequence number.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "variant",
+          "required": true,
+          "description": "A single letter, or null for none; leaving it out is refused.",
+          "schema": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -267,7 +465,7 @@
       "params": [
         {
           "name": "brand",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-z0-9][a-z0-9-]{0,40}$"
@@ -333,7 +531,35 @@
       "name": "broll.send",
       "summary": "Send an incoming take to FliStudio’s B-roll.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "name",
+          "required": false,
+          "description": "Title for the B-roll.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "path",
+          "required": true,
+          "description": "Path of the take in Incoming.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "tags",
+          "required": false,
+          "description": "Tags for the B-roll.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -359,6 +585,17 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "format",
+          "required": false,
+          "description": "\"text\" for a plain-text report instead of JSON.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          }
         }
       ],
       "result": {
@@ -447,6 +684,26 @@
       "paramStructure": "by-name",
       "params": [
         {
+          "name": "action",
+          "required": true,
+          "description": "Set a timestamp or skip the chapter.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "override",
+              "skip"
+            ]
+          }
+        },
+        {
+          "name": "chapter",
+          "required": true,
+          "description": "Chapter number.",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
           "name": "code",
           "required": true,
           "schema": {
@@ -454,6 +711,30 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "name",
+          "required": true,
+          "description": "Chapter name.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "reason",
+          "required": false,
+          "description": "Why. Refused if left out when the saved override has one; empty clears it.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "timestamp",
+          "required": false,
+          "description": "Time as m:ss or h:mm:ss, needed when action is override.",
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "result": {
@@ -542,7 +823,32 @@
       "name": "chapter.relabel",
       "summary": "Change a chapter’s label.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter",
+          "required": true,
+          "description": "Chapter number, two digits.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "currentLabel",
+          "required": true,
+          "description": "The chapter’s label now.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "newLabel",
+          "required": true,
+          "description": "The new label, kebab-case.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -559,7 +865,24 @@
       "name": "chapter.rename",
       "summary": "Renumber a chapter and its files.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "newChapter",
+          "required": true,
+          "description": "Chapter number to give it.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "oldChapter",
+          "required": true,
+          "description": "Chapter number now.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -576,7 +899,16 @@
       "name": "chapter.renumber",
       "summary": "Close the gaps in a chapter’s sequence.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter",
+          "required": true,
+          "description": "Chapter number, one or two digits.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -593,7 +925,24 @@
       "name": "chapter.split",
       "summary": "Split a chapter in two.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter",
+          "required": true,
+          "description": "Chapter number, two digits.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "splitAtSequence",
+          "required": true,
+          "description": "First sequence number of the new chapter.",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -610,7 +959,24 @@
       "name": "chapter.swap",
       "summary": "Swap two chapters.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter1",
+          "required": true,
+          "description": "One chapter number.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "chapter2",
+          "required": true,
+          "description": "The other chapter number.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -656,6 +1022,25 @@
       "paramStructure": "by-name",
       "params": [
         {
+          "name": "alternatives",
+          "required": false,
+          "description": "Other possible matches.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        {
+          "name": "chapter",
+          "required": true,
+          "description": "Chapter number.",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
           "name": "code",
           "required": true,
           "schema": {
@@ -663,6 +1048,38 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "currentMatch",
+          "required": false,
+          "description": "The match so far: timestamp, confidence, matchedText.",
+          "schema": {
+            "type": "object"
+          }
+        },
+        {
+          "name": "name",
+          "required": true,
+          "description": "Chapter name.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "transcriptSnippet",
+          "required": false,
+          "description": "Start of the chapter’s transcript.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "userHint",
+          "required": false,
+          "description": "Context from the person.",
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "result": {
@@ -697,6 +1114,14 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "title",
+          "required": true,
+          "description": "The title; empty clears it.",
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "result": {
@@ -733,7 +1158,116 @@
       "name": "config.set",
       "summary": "Change FliHub’s settings.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "activeProject",
+          "required": false,
+          "description": "Folder name of the selected project.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "commonNames",
+          "required": false,
+          "description": "Quick-pick recording names; replaces the list.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "autoSequence": {
+                  "type": "boolean"
+                },
+                "suggestTags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "chapterFilter": {}
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        },
+        {
+          "name": "glingDictionary",
+          "required": false,
+          "description": "Words for the transcription dictionary; replaces the list.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "name": "holdingPath",
+          "required": false,
+          "description": "Holding drive folder.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "imageSourceDirectory",
+          "required": false,
+          "description": "Folder that incoming images come from.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "machineRole",
+          "required": false,
+          "description": "This machine’s role.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "recorder",
+              "editor"
+            ]
+          }
+        },
+        {
+          "name": "projectDirectory",
+          "required": false,
+          "description": "Folder of the open project.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "projectsRootDirectory",
+          "required": false,
+          "description": "Folder that holds all projects.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "publishedPath",
+          "required": false,
+          "description": "Published archive folder.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "watchDirectory",
+          "required": false,
+          "description": "Folder watched for new takes.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -812,7 +1346,21 @@
       "name": "edit.folder.create",
       "summary": "Make one edit folder.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "folder",
+          "required": false,
+          "description": "The edit folder to make; all of them when left out.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "edit-1st",
+              "edit-2nd",
+              "edit-final"
+            ]
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -830,7 +1378,16 @@
       "name": "edit.prep",
       "summary": "The recordings folder’s path.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "folderOnly",
+          "required": false,
+          "description": "Give it to get: The recordings folder’s path.",
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -925,6 +1482,35 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "content",
+          "required": true,
+          "description": "The file’s text.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "filename",
+          "required": true,
+          "description": "File name to write.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "subfolder",
+          "required": true,
+          "description": "Inbox subfolder.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "raw",
+              "dataset",
+              "presentation"
+            ]
+          }
         }
       ],
       "result": {
@@ -962,6 +1548,14 @@
       "paramStructure": "by-name",
       "params": [
         {
+          "name": "deltaDb",
+          "required": false,
+          "description": "Change in level, dB.",
+          "schema": {
+            "type": "number"
+          }
+        },
+        {
           "name": "id",
           "required": true,
           "schema": {
@@ -969,6 +1563,30 @@
             "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "kind",
+          "required": true,
+          "description": "Kind of event.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "label",
+          "required": true,
+          "description": "What happened.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "t",
+          "required": false,
+          "description": "Time of the event.",
+          "schema": {
+            "type": "integer"
+          }
         }
       ],
       "result": {
@@ -989,6 +1607,14 @@
       "paramStructure": "by-name",
       "params": [
         {
+          "name": "constraints",
+          "required": false,
+          "description": "Audio constraints in force.",
+          "schema": {
+            "type": "object"
+          }
+        },
+        {
           "name": "id",
           "required": true,
           "schema": {
@@ -996,6 +1622,25 @@
             "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "not_measured",
+          "required": false,
+          "description": "What could not be measured: metric and reason.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        {
+          "name": "probe",
+          "required": false,
+          "description": "Result of the microphone probe.",
+          "schema": {
+            "type": "object"
+          }
         }
       ],
       "result": {
@@ -1040,6 +1685,14 @@
             "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "lufs",
+          "required": false,
+          "description": "Room noise level, LUFS.",
+          "schema": {
+            "type": "number"
+          }
         }
       ],
       "result": {
@@ -1085,7 +1738,16 @@
       "name": "miccheck.sessions.list",
       "summary": "Finished microphone checks.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "limit",
+          "required": false,
+          "description": "Most checks to return; 50 when left out, at most 200.",
+          "schema": {
+            "type": "integer"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1102,7 +1764,57 @@
       "name": "miccheck.start",
       "summary": "Start a microphone check.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "constraints",
+          "required": false,
+          "description": "Audio constraints asked for.",
+          "schema": {
+            "type": "object"
+          }
+        },
+        {
+          "name": "device",
+          "required": true,
+          "description": "The microphone being checked.",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "sampleRate": {
+                "type": "number"
+              },
+              "channelCount": {
+                "type": "number"
+              },
+              "sampleSize": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "label"
+            ]
+          }
+        },
+        {
+          "name": "projectCode",
+          "required": false,
+          "description": "Project code; the open project when left out.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "workletVersion",
+          "required": false,
+          "description": "Version of the meter worklet.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1136,7 +1848,67 @@
       "name": "poem.brand.set",
       "summary": "Save the brand’s publishing config.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "_meta",
+          "required": false,
+          "description": "REPLACES THE SAVED CONFIG; refused if a saved block is left out: Notes about the file.",
+          "schema": {
+            "type": "object"
+          }
+        },
+        {
+          "name": "affiliates",
+          "required": false,
+          "description": "REPLACES THE SAVED CONFIG; refused if a saved block is left out: Affiliate links.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        {
+          "name": "brand",
+          "required": false,
+          "description": "REPLACES THE SAVED CONFIG; refused if a saved block is left out: Who the brand is.",
+          "schema": {
+            "type": "object"
+          }
+        },
+        {
+          "name": "ctas",
+          "required": false,
+          "description": "REPLACES THE SAVED CONFIG; refused if a saved block is left out: Calls to action.",
+          "schema": {
+            "type": "object"
+          }
+        },
+        {
+          "name": "descriptionTemplate",
+          "required": false,
+          "description": "REPLACES THE SAVED CONFIG; refused if a saved block is left out: Fixed description text.",
+          "schema": {
+            "type": "object"
+          }
+        },
+        {
+          "name": "playlists",
+          "required": false,
+          "description": "REPLACES THE SAVED CONFIG; refused if a saved block is left out: Playlists.",
+          "schema": {
+            "type": "object"
+          }
+        },
+        {
+          "name": "socialLinks",
+          "required": false,
+          "description": "REPLACES THE SAVED CONFIG; refused if a saved block is left out: Links.",
+          "schema": {
+            "type": "object"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1241,12 +2013,24 @@
       "params": [
         {
           "name": "code",
-          "required": false,
+          "required": true,
           "schema": {
             "type": "string",
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "ships",
+          "required": false,
+          "description": "How the project ships; per-project when left out.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "per-project",
+              "per-chapter"
+            ]
+          }
         }
       ],
       "result": {
@@ -1274,6 +2058,14 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "confirmationCode",
+          "required": true,
+          "description": "The project code again, to confirm.",
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "result": {
@@ -1301,6 +2093,17 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "words",
+          "required": true,
+          "description": "The project’s dictionary; replaces the list.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
       ],
       "result": {
@@ -1372,6 +2175,25 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "format",
+          "required": false,
+          "description": "\"text\" for a plain-text report instead of JSON.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          }
+        },
+        {
+          "name": "include",
+          "required": false,
+          "description": "Comma list of project, recordings, transcripts, chapters, images; all when left out.",
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "result": {
@@ -1426,6 +2248,17 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "format",
+          "required": false,
+          "description": "\"text\" for a plain-text report instead of JSON.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          }
         }
       ],
       "result": {
@@ -1444,7 +2277,46 @@
       "name": "project.list",
       "summary": "The projects.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "filter",
+          "required": false,
+          "description": "Only pinned projects.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "pinned"
+            ]
+          }
+        },
+        {
+          "name": "format",
+          "required": false,
+          "description": "\"text\" for a plain-text report instead of JSON.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          }
+        },
+        {
+          "name": "recent",
+          "required": false,
+          "description": "Only the latest N.",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "stage",
+          "required": false,
+          "description": "Only projects at this stage.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1487,6 +2359,18 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "priority",
+          "required": true,
+          "description": "Pinned or not.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "pinned",
+              "normal"
+            ]
+          }
         }
       ],
       "result": {
@@ -1505,7 +2389,16 @@
       "name": "project.resolve",
       "summary": "Find a project from a code or name.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "q",
+          "required": true,
+          "description": "Start of a project code or name.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1531,6 +2424,18 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "ships",
+          "required": true,
+          "description": "How the project ships.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "per-project",
+              "per-chapter"
+            ]
+          }
         }
       ],
       "result": {
@@ -1558,6 +2463,27 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "stage",
+          "required": true,
+          "description": "The stage; auto returns to the worked-out one.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "planning",
+              "recording",
+              "first-edit",
+              "second-edit",
+              "review",
+              "ready-to-publish",
+              "published",
+              "archived",
+              "shelved",
+              "remix",
+              "auto"
+            ]
+          }
         }
       ],
       "result": {
@@ -1612,6 +2538,14 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "recordings",
+          "required": true,
+          "description": "State per recording file name.",
+          "schema": {
+            "type": "object"
+          }
         }
       ],
       "result": {
@@ -1647,7 +2581,24 @@
       "name": "project.subfolder.delete",
       "summary": "Delete a project subfolder.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "subfolder",
+          "required": true,
+          "description": "Project subfolder to empty.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "edit-1st",
+              "edit-2nd",
+              "final",
+              "-trash",
+              "s3-staging",
+              "inbox"
+            ]
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1673,6 +2624,14 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "title",
+          "required": true,
+          "description": "The title; empty clears it.",
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "result": {
@@ -1718,7 +2677,19 @@
       "name": "recording.aspect.dismiss",
       "summary": "Dismiss an aspect warning.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "files",
+          "required": true,
+          "description": "Recording file names.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1754,6 +2725,14 @@
       "paramStructure": "by-name",
       "params": [
         {
+          "name": "chapter",
+          "required": false,
+          "description": "Only this chapter.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
           "name": "code",
           "required": false,
           "schema": {
@@ -1761,6 +2740,25 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "format",
+          "required": false,
+          "description": "\"text\" for a plain-text report instead of JSON.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          }
+        },
+        {
+          "name": "missing-transcripts",
+          "required": false,
+          "description": "true: only those with no transcript.",
+          "schema": {
+            "type": "boolean"
+          }
         }
       ],
       "result": {
@@ -1780,7 +2778,27 @@
       "name": "recording.park",
       "summary": "Park recordings.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter",
+          "required": false,
+          "description": "Every recording of this chapter, when files is left out.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "files",
+          "required": false,
+          "description": "Recording file names; give these or chapter.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1797,7 +2815,74 @@
       "name": "recording.rename-batch",
       "summary": "Rename several recordings.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter",
+          "required": false,
+          "description": "Move the files to this chapter.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "files",
+          "required": true,
+          "description": "Recording file names to rename.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "name": "label",
+          "required": false,
+          "description": "New label; give this or newLabel.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "newLabel",
+          "required": false,
+          "description": "Older name for label.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "sequenceMode",
+          "required": false,
+          "description": "Keep the sequence numbers (preserve, when left out) or renumber.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "preserve",
+              "renumber"
+            ]
+          }
+        },
+        {
+          "name": "sequenceStart",
+          "required": false,
+          "description": "First number when renumbering.",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "tags",
+          "required": false,
+          "description": "Tags added to each name.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1814,7 +2899,19 @@
       "name": "recording.restore",
       "summary": "Bring safe recordings back.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "files",
+          "required": true,
+          "description": "Recording file names.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1831,7 +2928,27 @@
       "name": "recording.safe",
       "summary": "Mark recordings safe.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter",
+          "required": false,
+          "description": "Every recording of this chapter, when files is left out.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "files",
+          "required": false,
+          "description": "Recording file names; give these or chapter.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1848,7 +2965,27 @@
       "name": "recording.trash",
       "summary": "Move recordings to the trash.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "dryRun",
+          "required": false,
+          "description": "true: report what would move and change nothing.",
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "files",
+          "required": true,
+          "description": "Recording file names.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1865,7 +3002,19 @@
       "name": "recording.unpark",
       "summary": "Unpark recordings.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "files",
+          "required": true,
+          "description": "Recording file names.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1897,7 +3046,97 @@
       "name": "segment.apply",
       "summary": "Replace, insert, reorder or delete segments.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "before",
+          "required": false,
+          "description": "Segment to insert before, for insert.",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "chapter",
+          "required": true,
+          "description": "Chapter number, two digits.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "direction",
+          "required": false,
+          "description": "Which way, for reorder.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        {
+          "name": "mode",
+          "required": true,
+          "description": "The change to make.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "replace",
+              "insert",
+              "reorder",
+              "delete",
+              "send"
+            ]
+          }
+        },
+        {
+          "name": "name",
+          "required": false,
+          "description": "Recording name, for insert and send; optional for replace.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "segment",
+          "required": false,
+          "description": "Segment number, for replace, reorder and delete.",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "source",
+          "required": false,
+          "description": "Incoming take, for replace and insert.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "sources",
+          "required": false,
+          "description": "Incoming takes in order, for send.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "name": "tags",
+          "required": false,
+          "description": "Tags added to the name.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1931,7 +3170,24 @@
       "name": "segment.mark",
       "summary": "Mark a take as a placeholder.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "filename",
+          "required": true,
+          "description": "Recording file name.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "placeholder",
+          "required": true,
+          "description": "true to mark it to re-record, false to clear.",
+          "schema": {
+            "type": "boolean"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1948,7 +3204,97 @@
       "name": "segment.preview",
       "summary": "Show what a segment change would do.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "before",
+          "required": false,
+          "description": "Segment to insert before, for insert.",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "chapter",
+          "required": true,
+          "description": "Chapter number, two digits.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "direction",
+          "required": false,
+          "description": "Which way, for reorder.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        {
+          "name": "mode",
+          "required": true,
+          "description": "The change to make.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "replace",
+              "insert",
+              "reorder",
+              "delete",
+              "send"
+            ]
+          }
+        },
+        {
+          "name": "name",
+          "required": false,
+          "description": "Recording name, for insert and send; optional for replace.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "segment",
+          "required": false,
+          "description": "Segment number, for replace, reorder and delete.",
+          "schema": {
+            "type": "integer"
+          }
+        },
+        {
+          "name": "source",
+          "required": false,
+          "description": "Incoming take, for replace and insert.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "sources",
+          "required": false,
+          "description": "Incoming takes in order, for send.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "name": "tags",
+          "required": false,
+          "description": "Tags added to the name.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1965,7 +3311,16 @@
       "name": "segment.undo",
       "summary": "Undo a segment change.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "id",
+          "required": false,
+          "description": "Id of the change; the latest when left out.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1982,7 +3337,16 @@
       "name": "set.activate",
       "summary": "Make a recording set the active one.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "set",
+          "required": true,
+          "description": "Id of the recording set.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -1999,7 +3363,36 @@
       "name": "set.create",
       "summary": "Create a recording set.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "id",
+          "required": true,
+          "description": "Id of the new set, kebab-case.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "role",
+          "required": false,
+          "description": "What the set is; video when left out.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "video",
+              "part"
+            ]
+          }
+        },
+        {
+          "name": "title",
+          "required": false,
+          "description": "Title of the set.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -2042,6 +3435,14 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "limit",
+          "required": false,
+          "description": "Most entries to return; 10 when left out, at most 100.",
+          "schema": {
+            "type": "integer"
+          }
         }
       ],
       "result": {
@@ -2114,7 +3515,19 @@
       "name": "storage.batch.delete-local",
       "summary": "Old flow: delete several local copies.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "projects",
+          "required": true,
+          "description": "Project codes, at least one.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -2131,7 +3544,19 @@
       "name": "storage.batch.offload",
       "summary": "Old flow: hold several projects.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "projects",
+          "required": true,
+          "description": "Project codes, at least one.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -2157,6 +3582,17 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "dryRun",
+          "required": false,
+          "description": "Hold has no dry run: anything but false is refused.",
+          "schema": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          }
         }
       ],
       "result": {
@@ -2238,6 +3674,14 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "confirmCode",
+          "required": true,
+          "description": "The project code again, to confirm.",
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "result": {
@@ -2265,6 +3709,14 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "confirmCode",
+          "required": true,
+          "description": "The project code again, to confirm.",
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "result": {
@@ -2319,6 +3771,14 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "inventory",
+          "required": false,
+          "description": "Give it to get: What the holding drive holds.",
+          "schema": {
+            "type": "boolean"
+          }
         }
       ],
       "result": {
@@ -2410,7 +3870,32 @@
       "name": "system.file.open",
       "summary": "Open a project file on this Mac.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "filePath",
+          "required": false,
+          "description": "Path of a file FliHub manages.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "filename",
+          "required": false,
+          "description": "File name in it.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "subfolder",
+          "required": false,
+          "description": "Inbox subfolder, or \"(root)\".",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -2437,6 +3922,30 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "folder",
+          "required": true,
+          "description": "Which folder.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "ecamm",
+              "downloads",
+              "recordings",
+              "safe",
+              "trash",
+              "images",
+              "thumbs",
+              "transcripts",
+              "project",
+              "final",
+              "s3Staging",
+              "s3Prep",
+              "s3Post",
+              "inbox"
+            ]
+          }
         }
       ],
       "result": {
@@ -2489,7 +3998,16 @@
       "name": "system.path.exists",
       "summary": "Whether a path exists.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "path",
+          "required": true,
+          "description": "The path to look for.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -2524,7 +4042,16 @@
       "name": "take.discard",
       "summary": "Move an incoming take to the trash.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "path",
+          "required": true,
+          "description": "Path of the incoming take.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -2583,7 +4110,63 @@
       "name": "take.promote",
       "summary": "File a take into the project under a name.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter",
+          "required": false,
+          "description": "Chapter number, two digits, needed unless destination is b-roll.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "destination",
+          "required": false,
+          "description": "Where the take goes; recordings when left out.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "recordings",
+              "b-roll"
+            ]
+          }
+        },
+        {
+          "name": "name",
+          "required": true,
+          "description": "Recording name, kebab-case.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "originalPath",
+          "required": true,
+          "description": "Path of the take in Incoming.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "sequence",
+          "required": false,
+          "description": "Sequence number within the chapter.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "tags",
+          "required": false,
+          "description": "Tags added to the file name.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -2617,7 +4200,16 @@
       "name": "take.renames.undo",
       "summary": "Undo one recent rename.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "id",
+          "required": true,
+          "description": "Id of a recent rename.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -2676,7 +4268,27 @@
       "name": "thumb.import",
       "summary": "Import thumbnails from a zip.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "selectedImages",
+          "required": true,
+          "description": "One to three image names from the zip.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "name": "zipFilename",
+          "required": true,
+          "description": "Zip file name in the download folder.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -2710,7 +4322,19 @@
       "name": "thumb.reorder",
       "summary": "Reorder thumbnails.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "order",
+          "required": true,
+          "description": "Thumbnail file names in the new order.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -2794,7 +4418,16 @@
       "name": "transcript.cancel",
       "summary": "Cancel a queued transcription: one still in FliHub’s queue, or a FliTools job still queued (pass 2 included). A running one is refused with the reason.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "jobId",
+          "required": true,
+          "description": "Id of the queued job.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -2811,7 +4444,16 @@
       "name": "transcript.chapter.combine",
       "summary": "Combine a chapter’s transcripts.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter",
+          "required": true,
+          "description": "Chapter number, two digits.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -2915,7 +4557,19 @@
       "name": "transcript.delete-many",
       "summary": "Delete transcripts.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "files",
+          "required": false,
+          "description": "Recording file names: LEFT OUT, EVERY TRANSCRIPT IS DELETED.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -2947,6 +4601,18 @@
           "required": false,
           "schema": {
             "type": "string"
+          }
+        },
+        {
+          "name": "format",
+          "required": false,
+          "description": "Which transcript file; txt when there is one.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "txt",
+              "srt"
+            ]
           }
         },
         {
@@ -2993,6 +4659,14 @@
       "paramStructure": "by-name",
       "params": [
         {
+          "name": "chapter",
+          "required": false,
+          "description": "Only this chapter.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
           "name": "code",
           "required": true,
           "schema": {
@@ -3000,6 +4674,36 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "format",
+          "required": false,
+          "description": "\"text\" for a plain-text report instead of JSON.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          }
+        },
+        {
+          "name": "include",
+          "required": false,
+          "description": "Send the text too.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "content"
+            ]
+          }
+        },
+        {
+          "name": "segments",
+          "required": false,
+          "description": "Comma list of sequence numbers.",
+          "schema": {
+            "type": "string"
+          }
         }
       ],
       "result": {
@@ -3035,7 +4739,24 @@
       "name": "transcript.queue",
       "summary": "Queue a recording for transcription.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "force",
+          "required": false,
+          "description": "true: transcribe even where a transcript exists.",
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "videoPath",
+          "required": true,
+          "description": "Path of the recording.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -3052,7 +4773,47 @@
       "name": "transcript.queue-all",
       "summary": "Transcribe recordings again.",
       "paramStructure": "by-name",
-      "params": [],
+      "params": [
+        {
+          "name": "chapter",
+          "required": false,
+          "description": "Chapter number, when scope is chapter.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "files",
+          "required": false,
+          "description": "Recording file names; every recording when left out.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "name": "force",
+          "required": false,
+          "description": "true: transcribe even where a transcript exists.",
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "scope",
+          "required": false,
+          "description": "Queue the whole project or one chapter.",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "project",
+              "chapter"
+            ]
+          }
+        }
+      ],
       "result": {
         "name": "result",
         "schema": {},
@@ -3200,6 +4961,40 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "entry",
+          "required": true,
+          "description": "The word entry to remember. A name with saved mishearings is refused without heardAs: merge true keeps them, heardAs [] clears them.",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "name",
+                  "rule",
+                  "filler",
+                  "off"
+                ]
+              },
+              "term": {
+                "type": "string"
+              },
+              "heardAs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "merge": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
         }
       ],
       "result": {
@@ -3254,6 +5049,32 @@
             "pattern": "^[a-zA-Z][0-9]{2}(-[a-zA-Z0-9-]{1,100})?$"
           },
           "x-log-safe": true
+        },
+        {
+          "name": "entry",
+          "required": true,
+          "description": "Which entry to remove.",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "name",
+                  "rule",
+                  "filler",
+                  "off"
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "text"
+            ]
+          }
         }
       ],
       "result": {

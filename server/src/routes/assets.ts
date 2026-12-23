@@ -424,9 +424,22 @@ export function createAssetRoutes(getConfig: () => Config): Router {
   });
 
   // FR-22: POST /api/assets/prompt - Create, update, or delete a prompt file
-  // FR-38: If content is empty, delete the prompt file (Option A)
+  // FR-38: If content is sent empty, delete the prompt file (Option A). Left out (or null, or not text) is refused.
   router.post('/prompt', async (req: Request, res: Response) => {
     const { chapter, sequence, imageOrder, variant, label, content }: SavePromptRequest = req.body;
+
+    // Only text says what to do: an empty string deletes, so a missing one must never read as empty.
+    if (typeof content !== 'string') {
+      res.status(400).json({
+        success: false,
+        path: '',
+        filename: '',
+        created: false,
+        error:
+          'Missing input: content (the prompt text). Send an empty string to delete the saved prompt.',
+      } as SavePromptResponse);
+      return;
+    }
 
     // Validate inputs (content can be empty for deletion)
     if (!chapter || !sequence || !imageOrder || !label) {
@@ -515,7 +528,7 @@ export function createAssetRoutes(getConfig: () => Config): Router {
       const exists = await fs.pathExists(filePath);
 
       // FR-38: If content is empty, delete the file (Option A)
-      if (!content || !content.trim()) {
+      if (!content.trim()) {
         if (exists) {
           await fs.remove(filePath);
           console.log(`Deleted prompt: ${filename}`);

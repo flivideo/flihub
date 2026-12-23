@@ -456,6 +456,18 @@ export function createProjectRoutes(
         overrides = await fs.readJson(overridesPath);
       }
 
+      const isThis = (o: ChapterOverride) =>
+        o.chapter === overrideRequest.chapter && o.name === overrideRequest.name;
+
+      // The new override replaces the saved one, so a reason left out would drop the saved note.
+      if (typeof overrideRequest.reason !== 'string' && overrides.some((o) => isThis(o) && o.reason)) {
+        res.status(400).json({
+          success: false,
+          error: "Missing input: reason. This override has a saved note: send it again, or reason: '' to clear it.",
+        });
+        return;
+      }
+
       // Parse timestamp to seconds if provided
       let timestampSeconds: number | undefined;
       if (overrideRequest.timestamp) {
@@ -479,9 +491,7 @@ export function createProjectRoutes(
       };
 
       // Remove existing override for this chapter/name combo
-      overrides = overrides.filter(
-        (o) => !(o.chapter === overrideRequest.chapter && o.name === overrideRequest.name)
-      );
+      overrides = overrides.filter((o) => !isThis(o));
 
       // Add new override
       overrides.push(newOverride);

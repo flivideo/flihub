@@ -9,6 +9,7 @@ import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { CapabilityName, type ToolEvent } from '@flivideo/core';
 import { listening } from './helpers.listen.js';
+import { MOUNTS } from './helpers.routeInputs.js';
 import { AS_DAVID, TOKEN } from './helpers.caller.js';
 import { createFlihubEvents, installFrontDoor } from '../events/seam.js';
 import { flihubManifest, manifestText, verbRoutes } from '../events/manifest.js';
@@ -21,41 +22,6 @@ import {
 } from '../events/routeTable.js';
 
 const src = (file: string) => fileURLToPath(new URL(`../${file}`, import.meta.url));
-
-/** Where each route file's router is mounted (index.ts and routes/query/index.ts). */
-const MOUNTS: Record<string, string> = {
-  'door/router.ts': '/api',
-  'routes/assets.ts': '/api/assets',
-  'routes/brands.ts': '/api/brands',
-  'routes/brollRegister.ts': '/api/broll-register',
-  'routes/chapters.ts': '/api/chapters',
-  'routes/context.ts': '/api/context',
-  'routes/developer.ts': '/api/developer',
-  'routes/edit.ts': '/api/edit',
-  'routes/hold.ts': '/api/projects',
-  'routes/index.ts': '/api',
-  'routes/manage.ts': '/api/manage',
-  'routes/miccheck.ts': '/api/miccheck',
-  'routes/poem-wui.ts': '/api/poem-wui',
-  'routes/projects.ts': '/api/projects',
-  'routes/segments.ts': '/api/segments',
-  'routes/sets.ts': '/api/sets',
-  'routes/state.ts': '/api',
-  'routes/storage.ts': '/api/projects',
-  'routes/system.ts': '/api/system',
-  'routes/thumbs.ts': '/api/thumbs',
-  'routes/transcriptions.ts': '/api/transcriptions',
-  'routes/video.ts': '/api/video',
-  'routes/query/index.ts': '/api/query',
-  'routes/query/projects.ts': '/api/query/projects',
-  'routes/query/recordings.ts': '/api/query/projects/:code/recordings',
-  'routes/query/transcripts.ts': '/api/query/projects/:code/transcripts',
-  'routes/query/chapters.ts': '/api/query/projects/:code/chapters',
-  'routes/query/images.ts': '/api/query/projects/:code/images',
-  'routes/query/export.ts': '/api/query/projects/:code/export',
-  'routes/query/inbox.ts': '/api/query/projects/:code/inbox',
-  'routes/query/miccheck.ts': '/api/query/miccheck',
-};
 
 /** Every `router.<method>('path' | ['a','b'], …)` in the route files. */
 function routesInCode(): string[] {
