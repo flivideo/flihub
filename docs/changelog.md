@@ -6,6 +6,15 @@ Track what was implemented, fixed, or changed and when.
 
 ---
 
+## Every verb lists its inputs (2026-12-22)
+
+The manifest listed only address parts and ids, so `fli` sent other inputs unchecked, or refused them
+as "no flag" on a verb that listed an id (`project.priority.set` could not be used with flags). Every
+route row now declares `inputs`, and `server/src/test/manifestInputs.test.ts` reads the handlers and
+fails when the two differ either way. Web routes and the door are unchanged: the door still checks nothing.
+
+---
+
 ## 2026-11-02 — FR-177 (branch `broll-register`, unmerged)
 
 B-roll button now registers the take with B-Roll Pilot (`broll.register`, place copy) instead of moving to `b-roll/`; refusals toasted; original goes to `-trash/` only after the registered copy is verified. See `prd/fr-177-broll-button-registers-with-broll-pilot.md`.
