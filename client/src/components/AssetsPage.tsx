@@ -132,6 +132,9 @@ export function AssetsPage() {
   const [promptText, setPromptText] = useState('');
   const [editingPromptFilename, setEditingPromptFilename] = useState<string | null>(null);
   const { data: loadedPrompt } = useLoadPrompt(editingPromptFilename);
+  // The prompt being edited, only once the file named beside the box has loaded
+  const editedPrompt =
+    loadedPrompt && loadedPrompt.filename === editingPromptFilename ? loadedPrompt : null;
 
   // FR-39: Assignment controls state with localStorage persistence
   const [assignment, setAssignment] = useState<AssignmentState>(() => {
@@ -447,21 +450,27 @@ export function AssetsPage() {
   };
 
   // FR-22: Handle save prompt
-  // FR-38: Empty content triggers deletion (Option A)
+  // FR-38: An emptied box deletes the prompt being edited (Option A)
+  // Editing acts on the loaded file's own name parts; the controls name a new prompt.
   const handleSavePrompt = async () => {
-    if (labelError || !assignment.label) {
+    if (editingPromptFilename) {
+      if (!editedPrompt) return;
+      if (!promptText.trim()) return handleDeletePrompt(editedPrompt.filename);
+    } else if (labelError || !assignment.label) {
       toast.error('Please enter a valid label');
       return;
     }
 
+    const target = editedPrompt ?? { ...assignment, imageOrder: currentImageOrder };
+
     try {
       const result = await savePromptMutation.mutateAsync({
-        chapter: assignment.chapter,
-        sequence: assignment.sequence,
-        imageOrder: currentImageOrder,
-        variant: assignment.variant,
-        label: assignment.label,
-        content: promptText.trim(), // Can be empty for deletion
+        chapter: target.chapter,
+        sequence: target.sequence,
+        imageOrder: target.imageOrder,
+        variant: target.variant,
+        label: target.label,
+        content: promptText.trim(),
       });
 
       if (result.success) {
@@ -518,6 +527,11 @@ export function AssetsPage() {
       toast.error(err instanceof Error ? err.message : 'Failed to delete image');
     }
   };
+
+  const isDeletingEdit = !!editingPromptFilename && !promptText.trim();
+  const canSubmitPrompt = editingPromptFilename
+    ? !!editedPrompt
+    : !!assignment.label && !labelError && !!promptText.trim();
 
   // FR-22: Handle clicking a prompt to edit it
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -943,14 +957,13 @@ export function AssetsPage() {
             <button
               onClick={handleSavePrompt}
               disabled={
-                !assignment.label ||
-                !!labelError ||
+                !canSubmitPrompt ||
                 savePromptMutation.isPending ||
-                (!promptText.trim() && !editingPromptFilename)
+                (!!editingPromptFilename && deletePromptMutation.isPending)
               }
               className={`px-4 py-2 text-sm rounded transition-colors ${
-                assignment.label && !labelError && (promptText.trim() || editingPromptFilename)
-                  ? !promptText.trim() && editingPromptFilename
+                canSubmitPrompt
+                  ? isDeletingEdit
                     ? 'bg-red-500 text-white hover:bg-red-600' // Delete mode
                     : 'bg-purple-500 text-white hover:bg-purple-600' // Save/Update mode
                   : 'bg-surface-muted text-warm-muted cursor-not-allowed'
@@ -958,7 +971,7 @@ export function AssetsPage() {
             >
               {savePromptMutation.isPending
                 ? 'Saving...'
-                : !promptText.trim() && editingPromptFilename
+                : isDeletingEdit
                   ? 'Delete Prompt'
                   : editingPromptFilename
                     ? 'Update Prompt'

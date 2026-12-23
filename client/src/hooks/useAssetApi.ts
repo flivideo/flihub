@@ -115,7 +115,9 @@ export function useSavePrompt() {
         method: 'POST',
         body: JSON.stringify(request),
       }),
-    onSuccess: () => {
+    onSuccess: (result) => {
+      // Drop the saved prompt's cached copy, so opening it again never shows the old words
+      queryClient.removeQueries({ queryKey: QUERY_KEYS.prompt(result.filename) });
       // Invalidate project images (which now includes prompts)
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projectImages });
       // Invalidate all next-order queries
