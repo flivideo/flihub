@@ -23,6 +23,7 @@ import {
   readWordsFile,
   rememberWord,
   removeWordAt,
+  wordKey,
   type ChangeWordsResult,
 } from '@flivideo/core';
 import { expandPath, queryString } from '../utils/pathUtils.js';
@@ -290,9 +291,16 @@ export function createStateRoutes(
     if (!entry.success) {
       return res.status(400).json({ success: false, error: 'Missing or invalid entry' });
     }
-    await changeWords(req, res, (projectDir) =>
-      rememberWord('project', { projectDir }, entry.data, currentCall()?.principal ?? UNNAMED)
-    );
+    await changeWords(req, res, async (projectDir) => {
+      const lost = await mishearingsLost(projectDir, entry.data);
+      if (lost) return lost;
+      return rememberWord(
+        'project',
+        { projectDir },
+        entry.data,
+        currentCall()?.principal ?? UNNAMED
+      );
+    });
   });
 
   router.delete('/projects/:code/words', async (req: Request, res: Response) => {
@@ -304,6 +312,29 @@ export function createStateRoutes(
       removeWordAt(path.join(projectDir, WORDS_FILE), entry.data)
     );
   });
+
+  /**
+   * Without `merge`, a name entry replaces the saved one, so leaving out `heardAs` would drop the saved mishearings.
+   * Returns the refusal for that case, or null when nothing would be lost.
+   */
+  async function mishearingsLost(
+    projectDir: string,
+    entry: WordInput
+  ): Promise<ChangeWordsResult | null> {
+    if (entry.kind !== 'name' || entry.heardAs !== undefined || entry.merge) return null;
+    const file = path.join(projectDir, WORDS_FILE);
+    const read = await readWordsFile(file);
+    if (read?.kind !== 'valid') return null;
+    const key = wordKey(entry.term);
+    if (!read.value.names.some((n) => wordKey(n.term) === key && n.heardAs?.length)) return null;
+    return {
+      kind: 'refused',
+      reason: 'invalid-input',
+      path: file,
+      message:
+        'Missing input: heardAs. This word has saved mishearings: send merge: true to keep them, or heardAs: [] to clear them.',
+    };
+  }
 
   async function changeWords(
     req: Request,

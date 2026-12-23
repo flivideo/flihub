@@ -180,6 +180,35 @@ describe('who a caller is', () => {
   });
 });
 
+interface Fragment {
+  type?: string | string[];
+  enum?: unknown[];
+  items?: Fragment;
+  properties?: Record<string, Fragment>;
+  required?: string[];
+}
+
+/** A value that fits a listed input's schema, so a list or a number is tried as one. */
+function fitting(schema: Fragment): unknown {
+  if (schema.enum) return schema.enum[0];
+  switch (Array.isArray(schema.type) ? schema.type[0] : schema.type) {
+    case 'integer':
+      return 1;
+    case 'number':
+      return 1.5;
+    case 'boolean':
+      return true;
+    case 'array':
+      return [fitting(schema.items!)];
+    case 'object':
+      return Object.fromEntries(
+        (schema.required ?? []).map((k) => [k, fitting(schema.properties![k]!)])
+      );
+    default:
+      return 'b01';
+  }
+}
+
 describe('every verb on POST /api/rpc', () => {
   const manifest = flihubManifest();
 
@@ -188,7 +217,7 @@ describe('every verb on POST /api/rpc', () => {
     const own = ['system.describe', 'system.status', 'rpc.discover'];
     expect(manifest.methods.length).toBe(verbRoutes().size);
     for (const method of manifest.methods) {
-      const params = Object.fromEntries(method.params.map((p) => [p.name, 'b01']));
+      const params = Object.fromEntries(method.params.map((p) => [p.name, fitting(p.schema)]));
       const before = { reached: reached.length, seen: seen.length };
       const res = await rpc(server, method.name, params);
       expect([method.name, res.body.error]).toEqual([method.name, undefined]);

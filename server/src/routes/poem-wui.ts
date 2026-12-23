@@ -13,6 +13,8 @@ import {
   managedPublishVersion,
   readManagedPublish,
   writeManagedPublish,
+  blocksLeftOut,
+  MissingBlocksError,
 } from '../utils/managedBrandConfig.js';
 
 export { firstWords };
@@ -315,6 +317,9 @@ export function createPoemWuiRoutes(getConfig: () => Config) {
             if (err instanceof ChangedElsewhereError) {
               return res.status(409).json({ success: false, code: err.code, error: 'Changed in another app — reload' });
             }
+            if (err instanceof MissingBlocksError) {
+              return res.status(400).json({ success: false, code: 'missing-blocks', error: err.message });
+            }
             if (err instanceof BrandWriteRefusedError) {
               const status = err.reason === 'busy' ? 503 : err.reason === 'invalid-input' ? 400 : 500;
               return res.status(status).json({ success: false, code: err.reason, error: err.message });
@@ -324,6 +329,16 @@ export function createPoemWuiRoutes(getConfig: () => Config) {
         }
       }
       const targetPath = config.brandConfigPath || BUNDLED_BRAND_CONFIG;
+      // Read what is saved first. A file that cannot be read is never overwritten: the error answers 500.
+      const raw = await fs.readFile(targetPath, 'utf-8').catch((err: NodeJS.ErrnoException) => {
+        if (err.code === 'ENOENT') return '';
+        throw err;
+      });
+      const left = blocksLeftOut(raw.trim() ? JSON.parse(raw) : null, req.body);
+      if (left.length) {
+        const { message } = new MissingBlocksError(left);
+        return res.status(400).json({ success: false, code: 'missing-blocks', error: message });
+      }
       await fs.writeFile(targetPath, JSON.stringify(req.body, null, 2), 'utf-8');
       res.json({ success: true, path: targetPath });
     } catch (error) {

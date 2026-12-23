@@ -10,6 +10,19 @@ import { getProjectPaths } from '../../../shared/paths.js';
 // Supported image extensions
 const IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp'];
 
+// The pictures in a ZIP, by the one rule the list, the preview and the import all use.
+function zipPictures(zip: AdmZip) {
+  return zip.getEntries().flatMap((entry) => {
+    if (entry.isDirectory) return [];
+    // Just the filename, not the full path in the ZIP
+    const name = path.basename(entry.entryName);
+    const ext = path.extname(name).toLowerCase();
+    // Skip macOS metadata and other dot files
+    if (!IMAGE_EXTENSIONS.includes(ext) || name.startsWith('.')) return [];
+    return [{ name, ext, entry }];
+  });
+}
+
 // Check if a ZIP file contains any image files
 function zipContainsImages(zipPath: string): {
   hasImages: boolean;
@@ -17,22 +30,7 @@ function zipContainsImages(zipPath: string): {
   imageNames: string[];
 } {
   try {
-    const zip = new AdmZip(zipPath);
-    const entries = zip.getEntries();
-    const imageNames: string[] = [];
-
-    for (const entry of entries) {
-      if (entry.isDirectory) continue;
-      const ext = path.extname(entry.entryName).toLowerCase();
-      if (IMAGE_EXTENSIONS.includes(ext)) {
-        // Get just the filename, not the full path in ZIP
-        const filename = path.basename(entry.entryName);
-        // Skip macOS metadata files
-        if (!filename.startsWith('._') && !filename.startsWith('.')) {
-          imageNames.push(filename);
-        }
-      }
-    }
+    const imageNames = zipPictures(new AdmZip(zipPath)).map((p) => p.name);
 
     return {
       hasImages: imageNames.length > 0,
@@ -135,19 +133,9 @@ export function createThumbRoutes(getConfig: () => Config): Router {
         return;
       }
 
-      const zip = new AdmZip(zipPath);
-      const entries = zip.getEntries();
       const images: ZipImagePreview[] = [];
 
-      for (const entry of entries) {
-        if (entry.isDirectory) continue;
-        const ext = path.extname(entry.entryName).toLowerCase();
-        if (!IMAGE_EXTENSIONS.includes(ext)) continue;
-
-        const entryFilename = path.basename(entry.entryName);
-        // Skip macOS metadata files
-        if (entryFilename.startsWith('._') || entryFilename.startsWith('.')) continue;
-
+      for (const { name: entryFilename, ext, entry } of zipPictures(new AdmZip(zipPath))) {
         // Get the image data as base64
         const buffer = entry.getData();
         const mimeType =
@@ -199,36 +187,61 @@ export function createThumbRoutes(getConfig: () => Config): Router {
         return;
       }
 
-      const thumbsDir = getThumbsDir(getConfig);
-      await fs.ensureDir(thumbsDir);
+      // Look in the ZIP and read every picture BEFORE the saved thumbnails are touched: any refusal keeps them.
+      let pictures: ReturnType<typeof zipPictures>;
+      try {
+        pictures = zipPictures(new AdmZip(zipPath));
+      } catch {
+        res.status(400).json({ success: false, error: `Could not open ${zipFilename}` });
+        return;
+      }
 
-      // Clear existing thumbs
-      const existingFiles = await fs.readdir(thumbsDir);
-      for (const file of existingFiles) {
-        if (file.startsWith('thumb-')) {
-          await fs.remove(path.join(thumbsDir, file));
+      const chosen = selectedImages.map((name) => ({
+        name,
+        picture: pictures.find((p) => p.name === name),
+      }));
+      const missing = chosen.filter((c) => !c.picture).map((c) => c.name);
+      if (missing.length > 0) {
+        res.status(400).json({
+          success: false,
+          error: `Not a picture in ${zipFilename}: ${missing.join(', ')}`,
+        });
+        return;
+      }
+
+      const incoming: { ext: string; data: Buffer }[] = [];
+      for (const { name, picture } of chosen) {
+        try {
+          incoming.push({ ext: picture!.ext, data: picture!.entry.getData() });
+        } catch {
+          res
+            .status(400)
+            .json({ success: false, error: `Could not read ${name} in ${zipFilename}` });
+          return;
         }
       }
 
-      const zip = new AdmZip(zipPath);
-      const entries = zip.getEntries();
+      const thumbsDir = getThumbsDir(getConfig);
+      await fs.ensureDir(thumbsDir);
+
+      // Write under temporary names first (not thumb-*), so a failed write leaves the saved ones in place
+      const temps = incoming.map((p, i) => path.join(thumbsDir, `.incoming-${i + 1}${p.ext}`));
       const imported: string[] = [];
+      try {
+        for (const [i, p] of incoming.entries()) await fs.writeFile(temps[i], p.data);
 
-      // Find and extract selected images
-      let thumbIndex = 1;
-      for (const imageName of selectedImages) {
-        const entry = entries.find((e) => path.basename(e.entryName) === imageName);
-        if (entry) {
-          const ext = path.extname(imageName).toLowerCase();
-          const newFilename = `thumb-${thumbIndex}${ext}`;
-          const destPath = path.join(thumbsDir, newFilename);
-
-          const buffer = entry.getData();
-          await fs.writeFile(destPath, buffer);
-
-          imported.push(newFilename);
-          thumbIndex++;
+        for (const file of await fs.readdir(thumbsDir)) {
+          if (file.startsWith('thumb-')) await fs.remove(path.join(thumbsDir, file));
         }
+
+        for (const [i, p] of incoming.entries()) {
+          const newFilename = `thumb-${i + 1}${p.ext}`;
+          await fs.rename(temps[i], path.join(thumbsDir, newFilename));
+          imported.push(newFilename);
+        }
+      } finally {
+        // After a good import there is nothing left to remove
+        await Promise.all(temps.map((t) => fs.remove(t)));
       }
 
       console.log(`Imported ${imported.length} thumbnails from ${zipFilename}`);

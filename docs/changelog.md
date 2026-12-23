@@ -6,6 +6,23 @@ Track what was implemented, fixed, or changed and when.
 
 ---
 
+## Four saves refuse a missing input (2026-12-22)
+
+`asset.prompt.save`, `words.add` (a name), `chapter.override.set` and `poem.brand.set` replaced saved
+text when an input was left out, and reported success. Each now answers 400 naming the input, and
+sending it empty still clears. "Remember for this video" sends `merge`, so saved mishearings are kept.
+
+---
+
+## Every verb lists its inputs (2026-12-22)
+
+The manifest listed only address parts and ids, so `fli` sent other inputs unchecked, or refused them
+as "no flag" on a verb that listed an id (`project.priority.set` could not be used with flags). Every
+route row now declares `inputs`, and `server/src/test/manifestInputs.test.ts` reads the handlers and
+fails when the two differ either way. Web routes and the door are unchanged: the door still checks nothing.
+
+---
+
 ## 2026-11-02 — FR-177 (branch `broll-register`, unmerged)
 
 B-roll button now registers the take with B-Roll Pilot (`broll.register`, place copy) instead of moving to `b-roll/`; refusals toasted; original goes to `-trash/` only after the registered copy is verified. See `prd/fr-177-broll-button-registers-with-broll-pilot.md`.
