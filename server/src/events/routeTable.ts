@@ -109,12 +109,17 @@ const COMMON_NAMES = {
 /** fli-core's `WordInput` and `WordRef`, in outline: the route checks them in full. */
 const WORD_ENTRY = {
   type: 'object',
-  properties: { kind: { type: 'string', enum: ['name', 'rule', 'filler', 'off'] } },
+  properties: {
+    kind: { type: 'string', enum: ['name', 'rule', 'filler', 'off'] },
+    term: { type: 'string' },
+    heardAs: { type: 'array', items: { type: 'string' } },
+    merge: { type: 'boolean' },
+  },
   required: ['kind'],
 };
 const WORD_REF = {
   type: 'object',
-  properties: { ...WORD_ENTRY.properties, text: { type: 'string' } },
+  properties: { kind: WORD_ENTRY.properties.kind, text: { type: 'string' } },
   required: ['kind', 'text'],
 };
 const MIC_DEVICE = {
@@ -575,7 +580,14 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
   }),
   write('POST', '/api/projects/:code/words', 'words.add', 'Add to a project’s word list.', {
     ...code,
-    inputs: { entry: need(input(WORD_ENTRY, 'The word entry to remember.')) },
+    inputs: {
+      entry: need(
+        input(
+          WORD_ENTRY,
+          'The word entry to remember. A name with saved mishearings is refused without heardAs: merge true keeps them, heardAs [] clears them.'
+        )
+      ),
+    },
   }),
   destroy(
     'DELETE',
@@ -738,7 +750,7 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
         name: need(str('Chapter name.')),
         action: need(oneOf(['override', 'skip'], 'Set a timestamp or skip the chapter.')),
         timestamp: str('Time as m:ss or h:mm:ss, needed when action is override.'),
-        reason: str('Why.'),
+        reason: str('Why. Refused if left out when the saved override has one; empty clears it.'),
       },
     }
   ),
@@ -926,7 +938,7 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
           'A single letter, or null for none; leaving it out is refused.'
         )
       ),
-      content: str('The prompt: EMPTY OR LEFT OUT, THE SAVED PROMPT IS DELETED.'),
+      content: need(str('The prompt. Empty deletes the saved prompt.')),
     },
   }),
   destroy(
@@ -1058,31 +1070,31 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
       inputs: {
         brand: input(
           { type: 'object' },
-          'REPLACES THE SAVED CONFIG, so send every block: Who the brand is.'
+          'REPLACES THE SAVED CONFIG; refused if a saved block is left out: Who the brand is.'
         ),
         socialLinks: input(
           { type: 'object' },
-          'REPLACES THE SAVED CONFIG, so send every block: Links.'
+          'REPLACES THE SAVED CONFIG; refused if a saved block is left out: Links.'
         ),
         ctas: input(
           { type: 'object' },
-          'REPLACES THE SAVED CONFIG, so send every block: Calls to action.'
+          'REPLACES THE SAVED CONFIG; refused if a saved block is left out: Calls to action.'
         ),
         affiliates: input(
           OBJECTS,
-          'REPLACES THE SAVED CONFIG, so send every block: Affiliate links.'
+          'REPLACES THE SAVED CONFIG; refused if a saved block is left out: Affiliate links.'
         ),
         descriptionTemplate: input(
           { type: 'object' },
-          'REPLACES THE SAVED CONFIG, so send every block: Fixed description text.'
+          'REPLACES THE SAVED CONFIG; refused if a saved block is left out: Fixed description text.'
         ),
         playlists: input(
           { type: 'object' },
-          'REPLACES THE SAVED CONFIG, so send every block: Playlists.'
+          'REPLACES THE SAVED CONFIG; refused if a saved block is left out: Playlists.'
         ),
         _meta: input(
           { type: 'object' },
-          'REPLACES THE SAVED CONFIG, so send every block: Notes about the file.'
+          'REPLACES THE SAVED CONFIG; refused if a saved block is left out: Notes about the file.'
         ),
       },
     }

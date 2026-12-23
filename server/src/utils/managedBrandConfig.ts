@@ -73,10 +73,32 @@ export class BrandWriteRefusedError extends Error {
 }
 
 /**
+ * The top-level blocks saved now that `body` does not carry (left out, or null). A block sent empty is carried.
+ * A save replaces the whole config, so each of these would be lost.
+ */
+export function blocksLeftOut(saved: unknown, body: unknown): string[] {
+  if (!saved || typeof saved !== 'object') return [];
+  const sent = (body && typeof body === 'object' ? body : {}) as Record<string, unknown>;
+  return Object.entries(saved)
+    .filter(([name, value]) => value != null && (!Object.hasOwn(sent, name) || sent[name] == null))
+    .map(([name]) => name);
+}
+
+/** The save left out blocks that are saved now. Nothing was written. */
+export class MissingBlocksError extends Error {
+  constructor(readonly blocks: string[]) {
+    super(
+      `Missing input: ${blocks.join(', ')}. A save replaces the whole config: send every saved block (empty clears one).`
+    );
+  }
+}
+
+/**
  * Replace the `publish` block, keeping every other field of fli.brand.json. Goes through fli-core's
  * `updateBrandSettings`: under `fli.brand.json.lock` (shared with FliStudio) the file is re-read and the block replaced
  * in what is on disk NOW, then written atomically. With `expectedVersion` (the version the caller loaded), a file that
- * changed since is refused with `ChangedElsewhereError` and left untouched. Answers the new version.
+ * changed since is refused with `ChangedElsewhereError` and left untouched. A `publish` that leaves out a saved block
+ * is refused with `MissingBlocksError`. Answers the new version.
  */
 export async function writeManagedPublish(
   file: string,
@@ -91,6 +113,8 @@ export async function writeManagedPublish(
       const now = await brandSettingsVersion(file);
       if (now !== expectedVersion) throw new ChangedElsewhereError(file, expectedVersion, now);
     }
+    const left = blocksLeftOut(current.publish, publish);
+    if (left.length) throw new MissingBlocksError(left);
     return { ...current, publish: publish as typeof current.publish };
   });
   if (result.kind === 'refused') throw new BrandWriteRefusedError(result.reason, result.message);

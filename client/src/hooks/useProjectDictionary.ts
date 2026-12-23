@@ -60,7 +60,8 @@ export function useAddProjectDictionaryWord(projectCode: string | null) {
       if (!projectCode) throw new Error('No active project');
       return fetchApi(`/api/projects/${projectCode}/words`, {
         method: 'POST',
-        body: JSON.stringify({ entry: { kind: 'name', term: word } }),
+        // merge: keep the mishearings and spelling already saved for this word
+        body: JSON.stringify({ entry: { kind: 'name', term: word, merge: true } }),
       });
     },
     onSuccess: () => {
