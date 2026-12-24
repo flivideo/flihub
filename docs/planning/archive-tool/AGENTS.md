@@ -17,7 +17,7 @@ FliHub is a TypeScript monorepo that watches Ecamm Live recordings, provides a w
 
 Consolidate scattered offload UX into a single Archive tool. Today: actions live in a drawer section users must discover by clicking a project row; 4 entry points compete (header pill, table badge, drawer section, modal); no batch ops; no "what's on my T7?" overview. After this campaign: one filterable table owns the verbs; drawer demoted to read-only; T7 pill + badge deep-link into filtered Archive view.
 
-**Key user insight**: "I don't know where to find anything for doing the archives. I don't know how to put stuff on hold. I don't know how to restore. I don't know how to delete locally. There's no unified approach."
+**Key user insight**: The archive actions are hard to find. It isn't clear how to put a project on hold, restore it or delete it locally, and there is no single approach.
 
 **Design north stars**:
 - Filterable table primary (matches David's preference — not dashboards, not timelines)

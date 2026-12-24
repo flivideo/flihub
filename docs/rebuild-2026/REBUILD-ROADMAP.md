@@ -3,7 +3,7 @@ title: FliHub Rebuild — Long-Horizon Roadmap
 created: 2026-08-26
 status: DRAFT — for David's review; sequencing is a proposal, not a decision
 source: B475 + the rebuild-2026 audit
-companion: NORTH-STAR.md (what we are building), DEAD-ENDS-AND-PAIN.md (what not to repeat)
+companion: NORTH-STAR.md (what we are building), the dead-ends list (what not to repeat; archived privately)
 ---
 
 # Rebuild Roadmap

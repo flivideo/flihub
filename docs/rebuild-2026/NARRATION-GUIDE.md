@@ -177,7 +177,7 @@ four beats each time something annoys you, it converts straight into a requireme
 4. **What I did instead** ← the workaround is the most valuable of the four, because it's the feature
    you've already designed without noticing
 
-The audit reports land in `docs/rebuild-2026/audit/`. The North Star gets written from both halves —
+The audit reports are archived privately. The North Star gets written from both halves —
 this one and yours.
 
 ---

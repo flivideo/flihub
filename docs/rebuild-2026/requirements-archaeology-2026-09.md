@@ -1,7 +1,7 @@
 # Requirements archaeology — 2026-09-01→03 fix-it & survey sessions
 
-**For the rebuild.** David: "It's not like we have to fix everything, but we do have to
-understand a lot of it… I don't want to have this question with you or FliHub next week."
+**For the rebuild.** Not everything has to be fixed, but a lot of it has to be understood, so the same
+questions don't come back next week.
 Test for this doc: a fresh session answers all of it from the repo alone.
 Each item marked **DEFECT** / **DELIBERATE** / **UNKNOWN**, with file:line.
 

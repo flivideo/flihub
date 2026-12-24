@@ -8,7 +8,7 @@
 
 ## Problem Statement
 
-The archive/offload system (hold to T7, restore, delete) works mechanically but is undiscoverable. All actions are buried in a drawer section (ProjectDrawer → SSD Offload, below 5 other sections). David's words: "I don't know where to find anything for doing the archives. I don't know how to put stuff on hold. I don't know how to restore. I don't know how to delete locally. There's no unified approach."
+The archive/offload system (hold to T7, restore, delete) works mechanically but is undiscoverable. All actions are buried in a drawer section (ProjectDrawer → SSD Offload, below 5 other sections). David's feedback: The archive actions are hard to find. It isn't clear how to put a project on hold, restore it or delete it locally, and there is no single approach.
 
 The T7 header pill shows mount status but clicking it just opens the Projects tab unfiltered — a dead end. Table row badges ("T7", "T7 ⚠") are informational only with no actions.
 

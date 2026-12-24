@@ -168,7 +168,7 @@ Two real advantages, neither decisive:
 
 Both are outweighed by the fact that **the core deliverable is graphical** — a live spectrum, a
 green/orange/red panel, and a position-feedback display. Rendering that in ASCII is strictly
-worse at the exact thing David asked for ("tell me where things are wrong").
+worse at the exact thing David asked for (showing where things are wrong).
 
 ### 1.6 The recommendation, stated plainly
 
@@ -1333,9 +1333,9 @@ verdict, never a figure to interpret.
 sentence ("How is my microphone setup and placement?"), get all four results at once, adjust,
 click test again. It is not something you watch while you talk indefinitely.
 
-David's direct instruction on seeing this, verbatim: *"I don't want the continuous live thing. I
-want a snapshot test. I want to talk for 10 seconds, figure out whether there's a problem, try and
-modify a knob, then try again. And have little inputs or coaching along the way."*
+David's direct instruction on seeing this: no continuous live meter. He wants a snapshot test: talk
+for 10 seconds, find out whether there is a problem, change a setting, then test again, with short
+coaching along the way.
 
 ⚠️ **This overrides the framing earlier in this document and in this session's own live
 walkthrough**, which treated continuous monitoring as the correct model because it lets you watch
@@ -1368,7 +1368,7 @@ a starting point, not measured; tune on real use per the rule in §0.1.
      revealed via the "why?" affordance the `basis` field already exists for. It is data for the
      curious, never the headline.
 5. **Button: "Test again."** Re-runs step 2 immediately — this is the retry loop David asked for
-   ("modify a knob, then try again"), and it should be the fastest, most obvious action on the
+   (change a setting, test again), and it should be the fastest, most obvious action on the
    verdict screen.
 
 ### 9.3 Coverage stays honest — do not synthesise the axes Phase 1 cannot measure
