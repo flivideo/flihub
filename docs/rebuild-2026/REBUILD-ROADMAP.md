@@ -12,9 +12,8 @@ companion: NORTH-STAR.md (what we are building), the dead-ends list (what not to
 
 From B475:
 
-> "we'll probably do it over many sessions, because I'll probably do it as a video build-out, and as we
-> build out FliHub — when I do videos around the sessions, they are section by section by section, so
-> I'd like a video for each area."
+The rebuild runs over many sessions and doubles as a video build-out: section by section, with a video for
+each area.
 
 **This is not a sprint plan. It is a season of episodes.** Each unit below is sized to be one build
 session that yields one watchable video with a beginning, a middle and a visible payoff.
@@ -36,7 +35,7 @@ That forces three rules the plan must obey:
 |---|---|---|
 | 0.1 | The audit — archaeology, architecture, intent, live app | ✅ done, `docs/rebuild-2026/audit/` |
 | 0.2 | North Star | ✅ draft, needs your §9 rulings |
-| 0.3 | Your live-usage narration | ⏳ `NARRATION-GUIDE.md` |
+| 0.3 | Your live-usage narration | ⏳ guide archived privately |
 | 0.4 | Design documents (see below) | ⏸ not started — the real gap |
 | 0.5 | The five open rulings (North Star §9) | ⏸ needs you |
 

@@ -20,7 +20,7 @@ The point of the audit: understand the problems before building. Architectural f
 |---|---|---|
 | 1 | **[NORTH-STAR.md](NORTH-STAR.md)** | What FliHub is for, what it is not, and the commitments the rebuild must honour. **§1 and §2 are load-bearing; §9 needs David's rulings.** |
 | 2 | **[REBUILD-ROADMAP.md](REBUILD-ROADMAP.md)** | The long-horizon plan, as a season of episodes sized to one build session = one video. |
-| 3 | **[NARRATION-GUIDE.md](NARRATION-GUIDE.md)** | For using the app and narrating it — B475's second input stream. What to notice, what to test, what only David can answer. |
+| 3 | Narration guide (archived privately) | For using the app and narrating it — B475's second input stream. |
 
 The audit itself (28 reports and the dead-ends list) is archived privately since 2026-12-24.
 

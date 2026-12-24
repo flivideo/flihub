@@ -14,18 +14,15 @@ supersedes: docs/prd/flihub-v2-requirements.md and docs/prd/flihub-baku-spec.md 
 
 ## 1. The sentence
 
-David, correcting an agent that had got it wrong, 19 Aug 2026:
+David, correcting an agent that had got it wrong, 19 Aug 2026 (reworded):
 
-> "Ecamm is definitely capture. Why? Because firstly it can record videos, it can also hook into a
-> Stream Deck so we can change scenes. I run it, I drive it personally from a foot pedal. So I start
-> and I stop. **The moment I stop it goes into a folder and that's the moment that FliHub kicks in.
-> It captures it and puts it into a queue of videos... And I might not like that video so I'll record
-> another one and another one and another one. And this is what FliHub does really well — it captures
-> all that, then when I'm ready I pick one of them and I say promote it, it becomes the project video...
-> it goes into a specific subfolder and file name and that's it.**"
->
-> "normally this is a **watcher application**. It watches the Ecamm folder and it routes, and then
-> other tabs in that application do different things."
+Ecamm is the capture tool: it records video, hooks into a Stream Deck to change scenes, and David drives it
+from a foot pedal. When he stops, the file lands in a folder, and that is where FliHub starts. It puts each
+take into a queue of videos. He may record several more; FliHub holds them all, and when he is ready he picks
+one and promotes it. It becomes the project video, in a set subfolder with a set file name.
+
+FliHub is normally a **watcher application**: it watches the Ecamm folder and routes. Its other tabs do other
+things.
 
 **The North Star sentence:**
 
@@ -131,23 +128,20 @@ FliHub is not failing. 203 commits, ~64k LOC, six live consumers. The reason to 
 | 3 | **Takes became data, not files.** Transcription, Jaccard scoring, denoise, diarisation, SNR and VAD all now exist as capabilities *around* FliHub. | A take was a filename. It is now a scored, transcribed, comparable object. |
 | 4 | **The operator changed.** Jan and Mary edit; agents act; David directs. | One operator, one machine, one active project. |
 
-David's own framing, 14 Aug 2026:
+David's own framing, 14 Aug 2026 (reworded):
 
-> "I think the next few applications I make over the next couple of months are really just redoing
-> FliHub, redoing this Joy footage, calling it Van Dam, using agents wherever possible, and **making
-> it so that you and Mary can use them**, because it's all automation."
+The next few applications are mostly FliHub done again, with Van Dam for the footage and agents wherever
+possible, **built so that the editors can use them too**.
 
 ---
 
 ## 2b. The acceptance test — and a stance that constrains the rebuild
 
 ### The measure
-Era 1 gives the only *measurable* justification FliHub has ever had. David, demoing live, Feb 2026:
+Era 1 gives the only *measurable* justification FliHub has ever had. David, demoing live, Feb 2026 (reworded):
 
-> "these videos were all about me building this actual application, and it was such a wonderful
-> experience for me to sit down and generate an application that solved a problem for me of releasing
-> videos quicker. **To the point that theoretically I've doubled or tripled my ability to be a
-> YouTuber. Because I can produce videos quicker.**"
+Building his own application solved his problem of releasing videos quicker, and he put the gain at double or
+triple his output as a YouTuber.
 
 > **The acceptance test for every rebuild decision: does it raise videos-shipped-per-week?**
 
@@ -155,13 +149,13 @@ Naming, chapters, stages, relay, storage, scoring — all of it is instrumental 
 proposed feature cannot be argued back to that number, it is a tab (§1).
 
 ### Bespoke is a stance, not an apology
-Said in the same session, to a room of other developers:
+Said in the same session, to a room of other developers (reworded):
 
-> "**this application is pretty much of no use to anyone in this room.**"
+The application is of little use to anyone but him.
 
-immediately after:
+And right after:
 
-> "every time we need an application to solve our bespoke problem, we'll just create it."
+When a bespoke problem needs an application, he builds one for it.
 
 **This is on the record as a deliberate position, and it constrains the rebuild.** Any drift toward
 generality, multi-tenancy, or "other people could use this" contradicts it.
@@ -169,15 +163,13 @@ generality, multi-tenancy, or "other people could use this" contradicts it.
 Distinguish carefully — these are not the same thing:
 - **Multi-tenant** (other users, other orgs) — *explicitly rejected.* Do not build for it.
 - **Multi-brand** (David's own AppyDave / Kybernesis / AITLDR / Beauty & Joy) — *required.* From Apr 2026:
-  *"FliHub is my video editing platform, appydave happens to be one of the brands that we would use with
-  it. We haven't got the others set up at all."* And it is already breaking: a Kybernesis project
+  AppyDave is one of the brands FliHub serves, and the others were not set up yet. And it is already breaking: a Kybernesis project
   currently sits inside the `v-appydave` folder (§9.4).
 
 ### A naming correction that matters
-Despite the name, **FliHub is not the hub of the suite.** Era 1, verbatim:
+Despite the name, **FliHub is not the hub of the suite.** Era 1, reworded:
 
-> "FliVideo is a main system for me. It's an umbrella in which I've got **FliGen, FliHub, FliDeck, and
-> Storyline**."
+**FliVideo** is his main system, an umbrella holding FliGen, FliHub, FliDeck and Storyline.
 
 **FliVideo** is the umbrella; FliHub is one child among four (now more).
 
@@ -244,10 +236,9 @@ confirmed second caller.
 
 These recur across all three eras and are the closest thing FliHub has to design DNA.
 
-**Law 1 — Show me the data where I already am.** Stated three times, three contexts, most bluntly:
+**Law 1 — Show me the data where I already am.** Stated three times, three contexts:
 
-> "**Please don't create a separate file anywhere. Please don't just figure out a table and have that
-> hidden. I just want to see the list of broken links.**"
+No separate file and no hidden table: show the list of broken links right there.
 
 Corollary: no report files, no hidden tables, no "go to this other screen to see the result".
 Act on the thing where the thing is visible.
@@ -262,12 +253,9 @@ hold, archive). This becomes load-bearing when agents are callers (§5.2).
 Worth protecting by name. It is the only FliHub screen praised in the entire corpus, and it is praised
 in **both** era 1 and era 3 — eight months apart:
 
-> "we go to the Watch, we can see all the videos I was recording... and you can see the transcript
-> going on down below, like **the transcript is playing through** at the moment." *(Feb 2026)*
+- *Feb 2026:* the Watch screen shows the recorded videos with the transcript playing along underneath.
 
-> "if you ever looked at the FliHub video general tool, we have this **wonderful video playback
-> capability with transcript and highlighted keywords**. We almost want the same sort of thing."
-> *(Apr 2026, specifying FliLaunch)*
+- *Apr 2026, specifying FliLaunch:* he wanted the same video playback, with transcript and highlighted keywords.
 
 **The transcript-synced player with keyword highlighting is FliHub's crown jewel.** Rebuild it first,
 and make it the surface where take-picking happens (§5.4, §5.5).
@@ -279,7 +267,7 @@ and make it the surface where take-picking happens (§5.4, §5.5).
 ### Is
 - **A watcher.** The Ecamm folder is the input. Nothing else starts the loop.
 - **A take queue.** Many attempts per intended segment. Holding all of them *is* the value — David
-  records "another one and another one and another one".
+  records several before he picks one.
 - **A judge's bench.** It should make the good take obvious. Today it guesses from length and recency.
 - **A promoter.** One take becomes the project video, at a canonical path and name.
 - **An assembler.** Many short promoted takes become one video. *(Recurring want, 11/16/19 Aug.)*
@@ -288,7 +276,7 @@ and make it the surface where take-picking happens (§5.4, §5.5).
 ### Is not
 - Not the capture tool — that is **Ecamm** (foot pedal, Stream Deck).
 - Not the asset manager — that is **Van Dam / DAMMIT**.
-- Not the editor — that is **Hyperframes** ("in FliHub we don't do hyperframes or editing").
+- Not the editor — that is **Hyperframes**.
 - Not the teleprompter/script tool — that is **Teletubby**.
 - Not the publisher — that is **FliLaunch** (titles, thumbnails, description, YouTube).
 - Not a database. The filesystem stays the store — but see §5.1, because *how* it is the store must change.
@@ -296,10 +284,8 @@ and make it the surface where take-picking happens (§5.4, §5.5).
 ### The unresolved boundary (needs David's ruling)
 He has argued both sides, five days apart:
 
-> "In FliHub we don't do Hyperframes or editing, we just do joining, and then we export through to Gling."
->
-> "But there's a lot of stuff you could edit directly in FliHub... **we could cut that one segment at
-> the beginning and have a clean thing ready directly in FliHub.**"
+- FliHub does joining only, no Hyperframes and no editing, then exports to Gling.
+- Some edits could still happen in FliHub, such as **cutting one segment at the beginning** to leave a clean take.
 
 **Proposed ruling:** FliHub may perform *destructive-free trims at take boundaries* (topping and tailing
 a take), because that is take management. It may not perform *composition* (overlays, effects, beats) —
@@ -370,12 +356,10 @@ reachable by doing the current work well.
 ## 5. Architectural commitments
 
 ### 5.1 One API, n unprivileged clients
-David, 19 Aug, endorsing the `drivable` doctrine:
+David, 19 Aug, endorsing the `drivable` doctrine (reworded):
 
-> "External control surface: one API, n clients — user interface, command line interface, model context
-> protocol interface are **equally unprivileged adapters holding no business logic**... the capability
-> living in the user interface process is not extendably reachable, so script editing can't be a button
-> that also contains the logic."
+One API with many clients. The user interface, command line and MCP are **equally unprivileged adapters with no
+business logic**. Logic that lives in the interface can't be reached from outside, so a button must not hold it.
 
 This is not aspirational. It is already half-true and unmanaged, and today's code actively prevents it:
 
@@ -391,18 +375,17 @@ This is not aspirational. It is already half-true and unmanaged, and today's cod
 never a global. The UI gets no privileged path.
 
 ### 5.2 Safety is not optional
-> "An agent can call a destructive [action] 50 times in three seconds, and safety is not optional —
-> that's directly why you flagged versioning."
+An agent can repeat a destructive action many times in seconds, so safety is not optional. That is the reason
+for versioning.
 
 Every destructive operation is versioned, reversible, and rate-aware, because the caller may be a machine.
 The existing instincts here are good and must survive: `-safe/`, `-trash/`, "state over deletion", the
 5-gate hold chain, `safeDelete`'s six validated steps.
 
 ### 5.3 Events out, not polling in
-> "Teletubby shouldn't be storing the videos, because that's FliHub's job. But Teletubby should be able
-> to read, and be told as an event, that hey — new video hit FliHub, in queue, it's been transcribed by
-> FliHub, here's the transcript... **the Teletubby application can receive events from FliHub, but the
-> Teletubby agent can decide what to do with those events.**"
+Teletubby should not store videos; that is FliHub's job. It should be told by an event that a new video is in
+the queue and transcribed, with the transcript. **Teletubby receives FliHub's events, and its agent decides
+what to do with them.**
 
 FliHub emits domain events (`take.queued`, `take.transcribed`, `take.scored`, `take.promoted`,
 `video.assembled`). Consumers subscribe. No consumer reaches into FliHub's filesystem. Today: three
@@ -410,9 +393,8 @@ independent sync/realtime mechanisms exist (socket, Relay/rsync, Sync Hub/git) w
 and FR-147 named the flaw then explicitly declined to fix it.
 
 ### 5.4 Transcribe at queue time — by delegating, not by owning
-> "Transcription does not happen until you place the video you like into the FliHub project. **That's
-> going to change** — because firstly I think transcription should happen the moment the video hits the
-> queue, because there's a lot of stuff the agents could do in FliHub to decide which is the better video."
+Today transcription waits until a video is placed in the project. **That should change:** transcribe when the
+video reaches the queue, so agents can help decide which take is better.
 
 This one change unlocks the spine. It moves FliHub from *"you pick a take"* to *"FliHub helps you pick"*.
 
@@ -425,16 +407,15 @@ The two rulings compose: **transcribe at queue time, by calling the canon tool.*
 delegation is *who*. This audit supplied the first; the capability mapping supplied the second.
 
 ### 5.5 Take scoring replaces the length-and-recency heuristic
-Today's colours are, in David's words, *"deterministic... a probability score that something is good if
-it's the last one, the latest. I'm going to get rid of stuff that's just short."*
+Today's colours follow fixed rules: the latest take scores highest, and short ones are marked down.
 
 v2 scores against the **script**, using signals already proven outside FliHub:
 - **Jaccard similarity** vs the intended paragraph — a read-vs-improvise detector. Measured: a read take
   scored ~1.0 shared vocabulary; improvised takes 0.13–0.19. Target for "said it in their own words": ≥0.9.
-- **Cadence** — *"I speak in 11-word things and he writes in 7-word things."* Cadence mismatch, not
+- **Cadence** — David speaks in phrases of about 11 words; the script had about 7. Cadence mismatch, not
   vocabulary, was the real signal.
-- **Failure markers** — *"you ever notice me say 'fuck it'? That's signal that something is not quite
-  right, and if you've got the transcript the agent can see that signal and tag it as a bad take."*
+- **Failure markers** — words that show the talent gave up on a take. With the transcript, an agent can see
+  them and tag the take as bad.
 
 ### 5.6 One project is a parameter, not a mode
 "One active project at a time" is a *UI convenience* that leaked into the server as a global. v2: the UI
@@ -445,12 +426,11 @@ may show one project at a time; the core must never assume it.
 ## 6. The user is no longer only David
 
 Three classes, all first-class:
-1. **The talent** (David, recording). Gets the ruling on anything subjective — *"the talent gets the choice."*
-2. **The editors** (Jan, Mary — Tailscale-only, Philippines). *"Making it so that you and Mary can use them."*
+1. **The talent** (David, recording). Gets the ruling on anything subjective.
+2. **The editors** (Jan, Mary — Tailscale-only, Philippines). The tools are built for them too.
    The relay layer exists for them; today it is one of three uncoordinated sync systems.
 3. **The agents** (Teletubby, Vicki, Brand Dave commands, FliGen, FliVoice, FliLaunch). Already six live
-   HTTP consumers. *"None of them are sub-agents really. These are all top-level agents. They have real
-   roles in the organisation."*
+   HTTP consumers. They are top-level agents with real roles, not sub-agents.
 
 ---
 
@@ -465,10 +445,10 @@ Every item below was asked for **more than once** across the 8-month corpus. Rec
 | 3 | One API, n unprivileged clients | Not built — 105/156 handlers touch `fs` directly |
 | 4 | Assemble many short takes into one video | Partially — chapter concat via ffmpeg exists |
 | 5 | Trim a take in place (top and tail) | Not built |
-| 6 | Per-take overlay suggestions ("do you want a beat?") | Not built |
+| 6 | Per-take overlay suggestions (for example a beat) | Not built |
 | 7 | Emit events other apps subscribe to | Not built — sockets are internal-only |
 | 8 | **Keyboard control** | **Barely** — only Escape/Enter/Shift/arrows/space, almost all inside modals. No navigation, selection, or promote shortcut exists anywhere. |
-| 9 | Config change without an app restart | Not built — *"That kills the loop"* |
+| 9 | Config change without an app restart | Not built — a restart breaks the working loop |
 | 10 | Start/stop the app without burning tokens in Claude | Not built — fleet-level problem |
 
 **On #8**, which B475 called out specifically: the memory of extensive keyboard work is not supported by
