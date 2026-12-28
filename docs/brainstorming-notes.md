@@ -1749,7 +1749,7 @@ The old `00:00 Intro` format was David's manual 2-hour process — POEM's create
 
 ### 3. AWB Output File Visibility on AWB Page
 
-**Context:** The AWB (Agent Workflow Builder) workflow at `~/dev/clients/supportsignal/prompt.supportsignal.com.au` saves output files to a specific output folder after processing. Currently the AWB tab in FliHub only shows the send UI (transcript + JSON payload) — there's no visibility into what the AWB workflow produced.
+**Context:** The AWB (Agent Workflow Builder) workflow at `~/dev/clients/northharbour/prompt.northharbour.com.au` saves output files to a specific output folder after processing. Currently the AWB tab in FliHub only shows the send UI (transcript + JSON payload) — there's no visibility into what the AWB workflow produced.
 
 **Pain:** After sending to AWB, David has no way to see the resulting output files from within FliHub.
 
@@ -1839,7 +1839,7 @@ Option 3 — **"Load from path" API endpoint** *(needs AWB work)*
 
 **AWB FULLY IMPLEMENTED (2026-03-10)** — AWB made all changes, 11/11 tests pass.
 
-**AWB app location:** `~/dev/clients/supportsignal/prompt.supportsignal.com.au`
+**AWB app location:** `~/dev/clients/northharbour/prompt.northharbour.com.au`
 **AWB ports:** Server 3001, Client 5173 (open browser to 5173, not 3001)
 
 ---
@@ -2051,8 +2051,8 @@ David assigns to chapter/sequence → image in assets/images/ → done
 ---
 
 ### Related Systems
-- Signal Studio git sync: `/clients/supportsignal/signal-studio/server/src/routes/git.ts`
-- Signal Studio GitSyncButton: `/clients/supportsignal/signal-studio/client/src/components/GitSyncButton.tsx`
+- Signal Studio git sync: `/clients/northharbour/signal-studio/server/src/routes/git.ts`
+- Signal Studio GitSyncButton: `/clients/northharbour/signal-studio/client/src/components/GitSyncButton.tsx`
 - Nano Banana skill: being developed separately (other Claude Code session)
 - Observability hooks: being designed in brains/agentic-os/claude-code-observability.md
 
