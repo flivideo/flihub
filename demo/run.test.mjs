@@ -26,6 +26,14 @@ const freePort = () =>
     });
   });
 
+/** Every process whose command line names this folder. */
+const naming = (folder) =>
+  execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8', maxBuffer: 1 << 26 })
+    .split('\n')
+    .filter((line) => line.includes(folder))
+    .map((line) => Number.parseInt(line, 10))
+    .filter((pid) => pid !== process.pid);
+
 /** A home of its own with a two-process app in it; `run(verb, env)` answers { code, said }. */
 async function tiny(t) {
   const home = realpathSync(mkdtempSync(path.join(tmpdir(), 'fli-demo-run-')));
@@ -34,10 +42,12 @@ async function tiny(t) {
   // The first process answers from a child, as tsx does.
   writeFileSync(
     path.join(home, 'app.mjs'),
-    `import { spawn } from 'node:child_process'; import http from 'node:http';
+    // It ends itself when its folder is gone, or after three minutes: a run that is cut off cleans nothing up.
+    `import { spawn } from 'node:child_process'; import http from 'node:http'; import { existsSync } from 'node:fs';
+     const born = Date.now();
+     setInterval(() => { if (!existsSync(process.argv[1]) || Date.now() - born > 180_000) process.exit(); }, 500);
      if (process.argv[3]) spawn(process.execPath, [process.argv[1], process.argv[2]], { stdio: 'inherit' });
-     else http.createServer((q, s) => s.end('ok')).listen(+process.argv[2], '127.0.0.1');
-     setInterval(() => {}, 1000);`
+     else http.createServer((q, s) => s.end('ok')).listen(+process.argv[2], '127.0.0.1');`
   );
   writeFileSync(
     path.join(home, 'demo.mjs'),
@@ -75,11 +85,19 @@ async function tiny(t) {
         return [];
       }
     });
-  t.after(() => {
-    for (const pid of holders()) if (pid !== process.pid) process.kill(pid, 'SIGKILL');
+  const clean = () => {
+    // By folder, not by port: the process that starts the port holder never holds a port.
+    for (const pid of naming(home)) {
+      try {
+        process.kill(pid, 'SIGKILL');
+      } catch {
+        // already gone
+      }
+    }
     rmSync(home, { recursive: true, force: true });
-  });
-  return { run, holders, ports, dir, root: path.dirname(dir) };
+  };
+  t.after(clean);
+  return { run, holders, clean, home, ports, dir, root: path.dirname(dir) };
 }
 
 test('a shell in another time zone or language still stops it', { skip }, async (t) => {
@@ -184,4 +202,14 @@ test('an extra runs only on its own set', { skip }, async (t) => {
   await a.run('reset two');
   assert.equal((await a.run('more')).code, 0);
   assert.ok(existsSync(path.join(a.dir, 'home', 'more')));
+});
+
+test('cleanup leaves no process of a copy that was never stopped', { skip }, async (t) => {
+  const a = await tiny(t);
+  assert.equal((await a.run('start')).code, 0);
+  assert.ok(naming(a.home).length >= 3, 'the copy is running');
+  a.clean();
+  for (let i = 0; i < 25 && naming(a.home).length; i++)
+    await new Promise((r) => setTimeout(r, 200));
+  assert.deepEqual(naming(a.home), []);
 });
