@@ -74,6 +74,7 @@ export const spec = {
     path.join(REPO, 'node_modules', '.vite-temp'),
     path.join(REPO, 'client', 'node_modules', '.vite-temp'),
   ],
+  readable: [REPO],
   unread: [path.join(REPO, '.env'), path.join(REPO, 'server', '.env')],
   brandPaths,
   secretFiles: (l) => [

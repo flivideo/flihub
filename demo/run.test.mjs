@@ -1,0 +1,132 @@
+/** Start, stop and reset on a tiny made-up app: what is stopped, what is left alone, and what two callers at once get. */
+import assert from 'node:assert/strict';
+import { execFile, execFileSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { test } from 'node:test';
+
+const RUN = path.join(import.meta.dirname, 'run.mjs');
+const skip = process.platform !== 'darwin';
+
+const freePort = () =>
+  new Promise((r) => {
+    const s = createServer().listen(0, '127.0.0.1', () => {
+      const { port } = s.address();
+      s.close(() => r(port));
+    });
+  });
+
+/** A home of its own with a two-process app in it; `run(verb, env)` answers { code, said }. */
+async function tiny(t) {
+  const home = realpathSync(mkdtempSync(path.join(tmpdir(), 'fli-demo-run-')));
+  const ports = { server: await freePort(), client: await freePort() };
+  const dir = path.join(home, 'fli-demo', 'tiny');
+  // The first process answers from a child, as tsx does.
+  writeFileSync(
+    path.join(home, 'app.mjs'),
+    `import { spawn } from 'node:child_process'; import http from 'node:http';
+     if (process.argv[3]) spawn(process.execPath, [process.argv[1], process.argv[2]], { stdio: 'inherit' });
+     else http.createServer((q, s) => s.end('ok')).listen(+process.argv[2], '127.0.0.1');
+     setInterval(() => {}, 1000);`
+  );
+  writeFileSync(
+    path.join(home, 'demo.mjs'),
+    `import { mkdirSync, writeFileSync } from 'node:fs';
+     import { main } from ${JSON.stringify(RUN)};
+     const ports = ${JSON.stringify(ports)}, dir = ${JSON.stringify(dir)}, home = ${JSON.stringify(home)};
+     const env = { HOME: dir + '/home', PATH: process.env.PATH };
+     const p = (name, port, ...more) => ({ name, env, cwd: dir, command: [process.execPath, home + '/app.mjs', String(port), ...more] });
+     await main({ app: 'tiny', ports, url: 'http://127.0.0.1:' + ports.client, healthPath: '/', writable: [], readable: [home],
+       offUrls: [], secretFiles: () => [], brandPaths: () => [dir + '/home/x'],
+       processes: () => [p('server', ports.server, 'child'), p('client', ports.client)],
+       seedFiles: async () => { mkdirSync(dir + '/home', { recursive: true }); writeFileSync(dir + '/home/made', 'x'); } });`
+  );
+  const run = (verb, env = {}) =>
+    new Promise((r) =>
+      execFile(
+        process.execPath,
+        [path.join(home, 'demo.mjs'), verb],
+        { env: { ...process.env, HOME: home, ...env } },
+        (e, out, err) => r({ code: e ? e.code : 0, said: out + err })
+      )
+    );
+  const holders = () =>
+    Object.values(ports).flatMap((port) => {
+      try {
+        return execFileSync('lsof', ['-nP', '-t', `-iTCP:${port}`, '-sTCP:LISTEN'], {
+          encoding: 'utf8',
+        })
+          .split('\n')
+          .filter(Boolean)
+          .map(Number);
+      } catch {
+        return [];
+      }
+    });
+  t.after(() => {
+    for (const pid of holders()) if (pid !== process.pid) process.kill(pid, 'SIGKILL');
+    rmSync(home, { recursive: true, force: true });
+  });
+  return { run, holders, ports, dir, root: path.dirname(dir) };
+}
+
+test('a shell in another time zone or language still stops it', { skip }, async (t) => {
+  const a = await tiny(t);
+  assert.equal((await a.run('start', { LANG: 'en_US.UTF-8' })).code, 0);
+  const stop = await a.run('stop', { LANG: 'en_AU.UTF-8', TZ: 'Asia/Tokyo' });
+  assert.match(stop.said, /^stopped/m);
+  assert.deepEqual(a.holders(), []);
+});
+
+test('what a dead first process left behind is stopped too', { skip }, async (t) => {
+  const a = await tiny(t);
+  await a.run('start');
+  const [first] = JSON.parse(readFileSync(path.join(a.dir, 'run', 'pids.json'), 'utf8'));
+  process.kill(first.pid, 'SIGKILL');
+  await a.run('stop');
+  assert.deepEqual(a.holders(), []);
+});
+
+test('two starts at once: one copy, and stop ends it', { skip }, async (t) => {
+  const a = await tiny(t);
+  const both = await Promise.all([a.run('start'), a.run('start')]);
+  assert.deepEqual(both.map((b) => b.code).sort(), [0, 1], both.map((b) => b.said).join('\n'));
+  assert.equal(a.holders().length, 2);
+  assert.equal((await a.run('stop')).code, 0);
+  assert.deepEqual(a.holders(), []);
+});
+
+test('a lock whose owner died does not block the next start', { skip }, async (t) => {
+  const a = await tiny(t);
+  mkdirSync(a.root, { recursive: true });
+  writeFileSync(path.join(a.root, '.tiny.lock'), JSON.stringify({ pid: 999999, started: 'x' }));
+  assert.equal((await a.run('start')).code, 0);
+});
+
+test(
+  'reset with a stranger on the port: refuses, empties nothing, stops nobody',
+  { skip },
+  async (t) => {
+    const a = await tiny(t);
+    await a.run('start');
+    await a.run('stop');
+    const stranger = createServer();
+    await new Promise((r) => stranger.listen(a.ports.server, '127.0.0.1', r));
+    t.after(() => stranger.close());
+    const reset = await a.run('reset');
+    assert.equal(reset.code, 1);
+    assert.match(reset.said, /not stopped: port/);
+    assert.ok(existsSync(path.join(a.dir, 'home', 'made')));
+    assert.ok(stranger.listening);
+  }
+);

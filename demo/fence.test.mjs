@@ -1,4 +1,6 @@
 /** Each refusal of the demo copy's fence, on temp folders. `node --test demo/fence.test.mjs` */
+import { execFileSync } from 'node:child_process';
+import { userInfo } from 'node:os';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -105,13 +107,44 @@ test('live ports come from the registry; the demo rows do not count', (t) => {
   assert.throws(() => livePorts(file), /cannot read/);
 });
 
-test('the sandbox profile denies writing, reading and calling out, then allows only the demo', (t) => {
+test('the sandbox profile denies writing, reading, signalling and calling out, then allows only the demo', (t) => {
   const dir = temp(t);
-  const p = sandboxProfile({ dir, realHome: '/Users/someone', writable: [], ports: [7360] });
-  assert.match(p, /\(deny file-write\* \(subpath "\/Users"\) \(subpath "\/Volumes"\)\)/);
-  assert.match(p, /deny file-read\*.*dev\/video-projects.*\.config/);
+  const p = sandboxProfile({ dir, writable: [], ports: [7360] });
+  assert.match(p, /\(deny file-write\*\)\n/);
+  assert.match(p, /\(deny file-read-data \(subpath "\/Users"\) \(subpath "\/Volumes"\)\)/);
+  assert.match(p, /\(deny signal\)\n\(allow signal \(target same-sandbox\)\)/);
   assert.match(
     p,
     /\(deny network-outbound\)\n\(allow network-outbound \(remote ip "localhost:7360"\)\)/
   );
+});
+
+test('macOS itself refuses each of them', { skip: process.platform !== 'darwin' }, (t) => {
+  const dir = temp(t);
+  const profile = path.join(dir, 'p.sb');
+  writeFileSync(profile, sandboxProfile({ dir, writable: [], ports: [7360] }));
+  const elsewhere = temp(t);
+  const probe = `
+    const fs = require('fs');
+    const t = (f) => { try { f(); return 'ALLOWED'; } catch (e) { return e.code; } };
+    console.log(JSON.stringify({
+      own: t(() => fs.writeFileSync(${JSON.stringify(path.join(dir, 'x'))}, 'x')),
+      elsewhere: t(() => fs.writeFileSync(${JSON.stringify(path.join(elsewhere, 'x'))}, 'x')),
+      home: t(() => fs.readdirSync(${JSON.stringify(userInfo().homedir)})),
+      signal: t(() => process.kill(${process.pid}, 0)),
+    }));`;
+  const said = execFileSync(
+    '/usr/bin/sandbox-exec',
+    ['-f', profile, process.execPath, '-e', probe],
+    {
+      encoding: 'utf8',
+      cwd: dir,
+    }
+  );
+  assert.deepEqual(JSON.parse(said), {
+    own: 'ALLOWED',
+    elsewhere: 'EPERM',
+    home: 'EPERM',
+    signal: 'EPERM',
+  });
 });

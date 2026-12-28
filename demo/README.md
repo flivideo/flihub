@@ -27,7 +27,8 @@ to film is `a03-captions-people-actually-read` (seven filed takes, two waiting i
 
 Checked at every start; any fault and it refuses (`fence.mjs`): every brand folder inside `~/fli-demo`, ports that are
 no live app's, a HOME that is not the real one, other services off or stubbed, no credential in the environment. The servers also run under `sandbox-exec`: they cannot write outside the demo folder (and Vite's build
-caches), cannot read the real project, settings, Movies or Downloads folders, and cannot connect anywhere but their own
+caches), cannot read any file or folder under `/Users` but the demo, this checkout and node, cannot signal a process
+that is not theirs, and cannot connect anywhere but their own
 ports. The browser itself still loads Google Fonts. `reset` and a first start empty only a folder that holds its own
 `.fli-demo-marker`.
 

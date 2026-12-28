@@ -85,29 +85,31 @@ export function fenceFaults({ dir, realHome, env, ports, live, brandPaths, secre
 
 /**
  * macOS sandbox profile for the demo's servers, a second fence under the environment: no writing outside the demo folder
- * (and the build caches named), no reading the real data, no connection except to the demo's own ports.
+ * (and the build caches named), no reading a file or listing a folder under /Users except the demo, the checkout and
+ * node itself, no connection except to the demo's own ports, no signal to a process that is not the demo's.
  */
-export function sandboxProfile({ dir, realHome, writable, ports, unread = [] }) {
+export function sandboxProfile({ dir, writable, ports, unread = [], readable = [] }) {
   const q = (p) => JSON.stringify(realish(p));
-  const hidden = [
-    'dev/video-projects',
-    '.config',
-    '.fli',
-    '.flihub',
-    '.secrets',
-    '.claude',
-    'Movies',
-    'Downloads',
-    'ecamm',
-    'Library/Application Support',
-    'Library/Keychains',
-  ].map((p) => path.join(realHome, p));
+  const own = [dir, path.dirname(path.dirname(process.execPath)), ...readable];
+  // Node looks for a package.json in every folder above a file it loads, and stops if it may not read one it finds.
+  const above = new Set();
+  for (const p of own) {
+    for (let d = path.dirname(realish(p)); d !== path.dirname(d); d = path.dirname(d)) {
+      above.add(path.join(d, 'package.json'));
+    }
+  }
   return [
     '(version 1)',
     '(allow default)',
-    `(deny file-write* (subpath "/Users") (subpath "/Volumes"))`,
-    `(allow file-write* ${[dir, ...writable].map((p) => `(subpath ${q(p)})`).join(' ')})`,
-    `(deny file-read* ${[...hidden, ...unread].map((p) => `(subpath ${q(p)})`).join(' ')} (subpath "/Volumes"))`,
+    '(deny file-write*)',
+    `(allow file-write* (subpath "/dev") ${[dir, ...writable].map((p) => `(subpath ${q(p)})`).join(' ')})`,
+    '(deny file-read-data (subpath "/Users") (subpath "/Volumes"))',
+    `(allow file-read-data ${[...own.map((p) => `(subpath ${q(p)})`), ...[...above].map((p) => `(literal ${q(p)})`)].join(' ')})`,
+    ...(unread.length
+      ? [`(deny file-read* ${unread.map((p) => `(subpath ${q(p)})`).join(' ')})`]
+      : []),
+    '(deny signal)',
+    '(allow signal (target same-sandbox))',
     '(deny network-outbound)',
     `(allow network-outbound ${ports.map((p) => `(remote ip "localhost:${p}")`).join(' ')})`,
     `(allow network-outbound (remote unix-socket (subpath ${q(dir)})))`,

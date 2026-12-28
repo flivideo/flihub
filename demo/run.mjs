@@ -8,6 +8,7 @@ import {
   openSync,
   readFileSync,
   readdirSync,
+  renameSync,
   rmSync,
   writeFileSync,
   existsSync,
@@ -25,9 +26,14 @@ import {
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// One language and one time zone: `ps` words a start time by both, and a start time must read the same in every shell.
 const sh = (cmd, args) => {
   try {
-    return execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    return execFileSync(cmd, args, {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+      env: { ...process.env, LC_ALL: 'C', TZ: 'UTC' },
+    });
   } catch {
     return '';
   }
@@ -69,6 +75,46 @@ const readPids = (l) => {
 };
 /** Only processes this script started: same pid AND same start time. */
 const alive = (p) => startedAt(p.pid) === p.started && p.started !== '';
+/** Its group still has a member. The system gives no new process a number a living group still uses. */
+const groupAlive = (p) =>
+  sh('ps', ['-ax', '-o', 'pgid='])
+    .split('\n')
+    .some((g) => Number(g) === p.pid);
+/** Ours to stop: the process we started, or what it left behind when it died first. */
+const ours = (p) => p.started !== '' && (alive(p) || (startedAt(p.pid) === '' && groupAlive(p)));
+
+/** One start, stop or reset at a time: two at once would each start a copy, and only one would be remembered. */
+async function alone(spec, work) {
+  const l = layout(spec.app);
+  assertDemoFolder({ dir: l.dir, root: l.root, app: spec.app });
+  mkdirSync(l.root, { recursive: true });
+  const lock = path.join(l.root, `.${spec.app}.lock`);
+  const me = JSON.stringify({ pid: process.pid, started: startedAt(process.pid) });
+  try {
+    writeFileSync(lock, me, { flag: 'wx' });
+  } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+    let holder = null;
+    try {
+      holder = JSON.parse(readFileSync(lock, 'utf8'));
+    } catch {
+      // being written this moment, or cut short
+    }
+    if (!holder || alive(holder)) {
+      throw new Error(`refused: another start, stop or reset is running (${lock})`);
+    }
+    // Its owner died. Take it by renaming, so only one of two callers can.
+    const old = `${lock}.${process.pid}`;
+    renameSync(lock, old);
+    rmSync(old);
+    writeFileSync(lock, me, { flag: 'wx' });
+  }
+  try {
+    return await work();
+  } finally {
+    rmSync(lock, { force: true });
+  }
+}
 
 export async function health(spec) {
   const answers = async (url) => {
@@ -111,7 +157,7 @@ export function fence(spec, l = layout(spec.app)) {
 
 export async function start(spec) {
   const l = layout(spec.app);
-  const running = readPids(l).filter(alive);
+  const running = readPids(l).filter(ours);
   const up = await health(spec);
   if (running.length && up.server && up.client) {
     console.log(`already running: ${spec.url}`);
@@ -142,9 +188,9 @@ export async function start(spec) {
     profile,
     sandboxProfile({
       dir: l.dir,
-      realHome: os.userInfo().homedir,
       writable: spec.writable,
       unread: spec.unread,
+      readable: spec.readable,
       ports: Object.values(spec.ports),
     })
   );
@@ -189,7 +235,7 @@ export async function start(spec) {
 
 export async function stop(spec) {
   const l = layout(spec.app);
-  const mine = readPids(l).filter(alive);
+  const mine = readPids(l).filter(ours);
   // Each was started detached, so it leads its own process group: the group is exactly what it started.
   const signal = (s) => {
     for (const p of mine) {
@@ -200,23 +246,24 @@ export async function stop(spec) {
       }
     }
   };
-  const groupAlive = () =>
-    mine.some((p) =>
-      sh('ps', ['-ax', '-o', 'pgid='])
-        .split('\n')
-        .some((g) => Number(g) === p.pid)
-    );
+  const anyLeft = () => mine.some(groupAlive);
   signal('SIGTERM');
-  for (let i = 0; i < 50 && groupAlive(); i++) await sleep(200);
-  if (groupAlive()) signal('SIGKILL');
-  if (existsSync(l.pids)) rmSync(l.pids);
+  for (let i = 0; i < 50 && anyLeft(); i++) await sleep(200);
+  if (anyLeft()) signal('SIGKILL');
   for (let i = 0; i < 50 && Object.values(spec.ports).some(listeners); i++) await sleep(100);
+  const held = Object.values(spec.ports).filter(listeners);
+  if (held.length) {
+    throw new Error(
+      `not stopped: port ${held.join(' and ')} is held by a process this copy did not start (pid ${held.map((p) => listeners(p).replace(/\n/g, ',')).join(' and ')}); nothing was emptied`
+    );
+  }
+  if (existsSync(l.pids)) rmSync(l.pids);
   console.log(mine.length ? 'stopped' : 'not running');
 }
 
 export async function status(spec) {
   const l = layout(spec.app);
-  const mine = readPids(l).filter(alive);
+  const mine = readPids(l).filter(ours);
   const h = await health(spec);
   console.log(`${spec.app}-demo: ${mine.length ? 'running' : 'stopped'}  ${spec.url}`);
   console.log(
@@ -230,7 +277,7 @@ export async function status(spec) {
 export async function reset(spec) {
   const l = layout(spec.app);
   assertDemoFolder({ dir: l.dir, root: l.root, app: spec.app });
-  const wasRunning = readPids(l).some(alive);
+  const wasRunning = readPids(l).some(ours);
   await stop(spec);
   if (existsSync(l.dir)) {
     for (const name of readdirSync(l.dir)) {
@@ -244,16 +291,19 @@ export async function reset(spec) {
 
 export async function main(spec, argv = process.argv.slice(2)) {
   const verbs = {
-    start: () => start(spec),
-    stop: () => stop(spec),
-    reset: () => reset(spec),
+    start: () => alone(spec, () => start(spec)),
+    stop: () => alone(spec, () => stop(spec)),
+    reset: () => alone(spec, () => reset(spec)),
     status: async () => void (await status(spec)),
     health: async () => {
       const h = await health(spec);
       console.log(JSON.stringify(h));
       process.exitCode = h.server && h.client ? 0 : 1;
     },
-    prove: async () => (await import('./prove.mjs')).prove(spec),
+    prove: async () => {
+      const { prove } = await import('./prove.mjs');
+      await alone(spec, () => prove(spec));
+    },
   };
   const verb = verbs[argv[0]];
   if (!verb) {

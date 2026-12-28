@@ -21,6 +21,18 @@ const localEditor = {
   name: 'fli-demo-local-editor',
   enforce: 'pre',
   configureServer(server) {
+    // The design mock-ups (Mockups in the menu) name real projects, so the demo does not serve them.
+    server.middlewares.use((req, res, next) => {
+      let asked = '';
+      try {
+        asked = path.posix.normalize(decodeURIComponent(req.url.split('?')[0])).toLowerCase();
+      } catch {
+        // not an address: refused below
+      }
+      if (asked && !/^\/+(mochaccino|mocks)(\/|$)/.test(asked)) return next();
+      res.statusCode = 404;
+      res.end('Not in the demo copy.');
+    });
     server.middlewares.use(AT, (req, res, next) => {
       const file = path.join(MONACO, decodeURIComponent(req.url.split('?')[0]));
       if (!file.startsWith(MONACO + path.sep) || !existsSync(file) || !statSync(file).isFile())
