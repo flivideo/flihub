@@ -12,7 +12,8 @@ import {
   deleteLocalProject,
   deleteHoldingProject,
 } from '../utils/holdUtils.js';
-import { proveCopy, whyNot } from '../utils/provenCopy.js';
+import { HELD_OLDER, proveCopy, whyNot } from '../utils/provenCopy.js';
+import { whileBusy } from '../utils/storageBusy.js';
 import { updateDiskCacheHoldData, invalidateDiskCacheEntry } from './projects.js';
 import {
   buildArchiveRow,
@@ -29,6 +30,18 @@ function resolveProjectDir(config: Config, code: string): string {
 
 export function createHoldRoutes(getConfig: () => Config): Router {
   const router = Router();
+
+  /** A route that copies or removes a project runs with the project marked busy (utils/storageBusy.ts). */
+  const busyFor =
+    (handler: (req: Request, res: Response) => Promise<void>) =>
+    async (req: Request, res: Response) => {
+      const code = queryString(req.params.code);
+      const { projectsRootDirectory } = getConfig();
+      if (!projectsRootDirectory || !code || /[/\\]/.test(code) || code.includes('..')) {
+        return handler(req, res);
+      }
+      await whileBusy(resolveProjectDir(getConfig(), code), () => handler(req, res));
+    };
 
   // B064: GET /api/projects/ssd-status
   // Global SSD mount check — no project code needed. Used by header indicator.
@@ -117,7 +130,7 @@ export function createHoldRoutes(getConfig: () => Config): Router {
   // B064: DELETE /api/projects/:code/local
   // Body: { confirmCode: string }
   // DANGER — deletes local project directory; requires HOLDING copy + verification
-  router.delete('/:code/local', async (req: Request, res: Response) => {
+  router.delete('/:code/local', busyFor(async (req, res) => {
     const code = queryString(req.params.code);
     // B064: Validate project code — no path separators or parent traversal
     if (!code || /[/\\]/.test(code) || code.includes('..')) {
@@ -163,7 +176,7 @@ export function createHoldRoutes(getConfig: () => Config): Router {
       }
 
       // Gate — every file fingerprinted on both sides, in this run
-      const proof = await proveCopy(projectDir, holdingDir);
+      const proof = await proveCopy(projectDir, holdingDir, { extraUnder: HELD_OLDER });
       if (!proof.ok) {
         res.status(400).json({
           success: false,
@@ -185,11 +198,11 @@ export function createHoldRoutes(getConfig: () => Config): Router {
       console.error(`[B064] delete local error for ${code}:`, error);
       res.status(500).json({ success: false, error: String(error) });
     }
-  });
+  }));
 
   // B064: POST /api/projects/:code/hold/restore
   // rsync T7 holding → local project directory; runs verify automatically on success
-  router.post('/:code/hold/restore', async (req: Request, res: Response) => {
+  router.post('/:code/hold/restore', busyFor(async (req, res) => {
     const code = queryString(req.params.code);
     // B064: Validate project code — no path separators or parent traversal
     if (!code || /[/\\]/.test(code) || code.includes('..')) {
@@ -248,12 +261,12 @@ export function createHoldRoutes(getConfig: () => Config): Router {
       console.error(`[B064] restore error for ${code}:`, error);
       res.status(500).json({ success: false, error: String(error) });
     }
-  });
+  }));
 
   // B064: DELETE /api/projects/:code/holding
   // Body: { confirmCode: string }
   // DANGER — deletes HOLDING copy from T7 SSD; requires local copy + verification
-  router.delete('/:code/holding', async (req: Request, res: Response) => {
+  router.delete('/:code/holding', busyFor(async (req, res) => {
     const code = queryString(req.params.code);
     // B064: Validate project code — no path separators or parent traversal
     if (!code || /[/\\]/.test(code) || code.includes('..')) {
@@ -316,7 +329,7 @@ export function createHoldRoutes(getConfig: () => Config): Router {
       console.error(`[B064] delete holding error for ${code}:`, error);
       res.status(500).json({ success: false, error: String(error) });
     }
-  });
+  }));
 
   /**
    * WU1: GET /archive-inventory
@@ -428,6 +441,7 @@ export function createHoldRoutes(getConfig: () => Config): Router {
         results.push({ projectCode: code, ok: false, error: 'Invalid project code' });
         continue;
       }
+      await whileBusy(resolveProjectDir(config, code), async () => {
       try {
         // WU3: Allowlist gate — only offload projects currently in `local` state.
         const current = await computeCurrentState(code, config);
@@ -437,14 +451,14 @@ export function createHoldRoutes(getConfig: () => Config): Router {
             ok: false,
             error: `invalid state: ${current.state}`,
           });
-          continue;
+          return;
         }
 
         const projectDir = resolveProjectDir(config, code);
         const status = await getHoldStatus(code, projectDir, holdingRoot);
         if (!status.ssdMounted) {
           results.push({ projectCode: code, ok: false, error: 'holding SSD not mounted' });
-          continue;
+          return;
         }
 
         const holdResult = await holdProject(projectDir, holdingRoot);
@@ -454,7 +468,7 @@ export function createHoldRoutes(getConfig: () => Config): Router {
             ok: false,
             error: holdResult.error ?? holdResult.message ?? 'hold failed',
           });
-          continue;
+          return;
         }
 
         const computedHoldingPath = path.join(holdingRoot, path.basename(projectDir));
@@ -466,6 +480,7 @@ export function createHoldRoutes(getConfig: () => Config): Router {
       } catch (error) {
         results.push({ projectCode: code, ok: false, error: String(error) });
       }
+      });
     }
 
     res.json({ results });
@@ -499,6 +514,7 @@ export function createHoldRoutes(getConfig: () => Config): Router {
         results.push({ projectCode: code, ok: false, error: 'Invalid project code' });
         continue;
       }
+      await whileBusy(resolveProjectDir(config, code), async () => {
       try {
         // WU3: Allowlist gate — only delete-local when both copies exist.
         const current = await computeCurrentState(code, config);
@@ -508,21 +524,21 @@ export function createHoldRoutes(getConfig: () => Config): Router {
             ok: false,
             error: `invalid state: ${current.state}`,
           });
-          continue;
+          return;
         }
 
         const projectDir = resolveProjectDir(config, code);
         const holdingDir = path.join(holdingRoot, path.basename(projectDir));
 
         // Same proof as DELETE /:code/local
-        const proof = await proveCopy(projectDir, holdingDir);
+        const proof = await proveCopy(projectDir, holdingDir, { extraUnder: HELD_OLDER });
         if (!proof.ok) {
           results.push({
             projectCode: code,
             ok: false,
             error: `Not deleted: ${whyNot(proof, 'this Mac', 'the T7')}. Nothing was deleted.`,
           });
-          continue;
+          return;
         }
 
         const del = await deleteLocalProject(proof, projectsRoot);
@@ -532,13 +548,14 @@ export function createHoldRoutes(getConfig: () => Config): Router {
             ok: false,
             error: del.error ?? del.message ?? 'delete failed',
           });
-          continue;
+          return;
         }
         invalidateDiskCacheEntry(code);
         results.push({ projectCode: code, ok: true });
       } catch (error) {
         results.push({ projectCode: code, ok: false, error: String(error) });
       }
+      });
     }
 
     res.json({ results });

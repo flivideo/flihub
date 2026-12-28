@@ -14,6 +14,7 @@ import { log } from './config/logger.js';
 import { createWatcher } from './watcher.js';
 import { checkTakeAspect, enqueueAspectCheck } from './utils/aspectCheck.js';
 import { checkTakeSoundHoles, enqueueSoundCheck } from './utils/soundHoles.js';
+import { BUSY_MESSAGE, isBusy } from './utils/storageBusy.js';
 import { isLoopbackOrigin, listenLoopback } from './utils/loopback.js';
 import { announce, installFlushOnExit } from '@flivideo/core';
 import { createFlihubEvents, installFrontDoor } from './events/seam.js';
@@ -113,6 +114,16 @@ installFrontDoor(app, events);
 // What a restart would break, for system.status (FliStudio's auto-update waits while it is not empty)
 const busyCalls = createBusyTracker();
 app.use(busyCalls.middleware);
+// Routes that move or remove files in the open project are refused while it is being copied to the T7,
+// before they touch anything. Switching project and everything else still works.
+app.use(
+  ['/api/rename', '/api/trash', '/api/recordings', '/api/manage', '/api/segments', '/api/broll'],
+  (req, res, next) => {
+    const projectDir = currentConfig.projectDirectory;
+    if (req.method === 'GET' || !projectDir || !isBusy(expandPath(projectDir))) return next();
+    res.status(409).json({ success: false, error: BUSY_MESSAGE });
+  }
+);
 
 // In-memory store for pending files
 const pendingFiles: Map<string, FileInfo> = new Map();

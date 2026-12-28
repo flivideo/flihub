@@ -14,6 +14,7 @@ import fs from 'fs-extra';
 import type { AspectCheck, ProjectShips, ProjectState, RecordingState, SoundHoleCheck } from '../../../shared/types.js';
 import { getProjectPaths } from '../../../shared/paths.js';
 import { expandPath } from './pathUtils.js';
+import { writingTo } from './storageBusy.js';
 
 /**
  * Create an empty project state object
@@ -136,12 +137,20 @@ export async function readProjectState(
 
 /**
  * Write project state to disk
- * Creates parent directories if needed
+ * Creates parent directories if needed. Refused (`ProjectBusyError`) while the project is being copied.
  */
 export async function writeProjectState(
   projectDir: string,
   state: ProjectState,
   /** Recording sets: whose state. `undefined` = the active set; `null` = no set. Same as getProjectPaths. */
+  set?: string | null
+): Promise<void> {
+  return writingTo(expandPath(projectDir), () => writeState(projectDir, state, set));
+}
+
+async function writeState(
+  projectDir: string,
+  state: ProjectState,
   set?: string | null
 ): Promise<void> {
   const expandedDir = expandPath(projectDir);
