@@ -177,14 +177,11 @@ export function createStorageRoutes(
   }
 
   /** A route that copies or removes a project runs with the project marked busy (utils/storageBusy.ts). */
-  const busyFor =
-    (handler: (req: Request, res: Response) => Promise<void>) =>
-    async (req: Request, res: Response) => {
-      const code = queryString(req.params.code);
-      const { projectsRoot } = resolveRoots(getConfig());
-      if (!projectsRoot || !isValidCode(code)) return handler(req, res);
-      await whileBusy(path.join(projectsRoot, code), () => handler(req, res));
-    };
+  const whileProject = async (code: string, job: () => Promise<void>) => {
+    const { projectsRoot } = resolveRoots(getConfig());
+    if (!projectsRoot || !isValidCode(code)) return job();
+    await whileBusy(path.join(projectsRoot, code), job);
+  };
 
   // -------------------------------------------------------------------------
   // GET /:code/storage-tree
@@ -228,7 +225,8 @@ export function createStorageRoutes(
   //   Pass 2: only if every Pass-1 step verified, delete heavy subfolders
   //           from local.
   // -------------------------------------------------------------------------
-  router.post('/:code/hold', busyFor(async (req, res) => {
+  router.post('/:code/hold', async (req, res) => {
+    await whileProject(queryString(req.params.code), async () => {
     const code = queryString(req.params.code);
     if (!isValidCode(code)) {
       res.status(400).json(errResponse('Invalid project code'));
@@ -375,13 +373,15 @@ export function createStorageRoutes(
       console.error(`[storage-panel] hold error for ${code}:`, error);
       res.status(500).json(errResponse(String(error)));
     }
-  }));
+    });
+  });
 
   // -------------------------------------------------------------------------
   // POST /:code/restore-held
   // Bring back whatever the held copy has that isn't here. HOLDING copy stays.
   // -------------------------------------------------------------------------
-  router.post('/:code/restore-held', busyFor(async (req, res) => {
+  router.post('/:code/restore-held', async (req, res) => {
+    await whileProject(queryString(req.params.code), async () => {
     const code = queryString(req.params.code);
     if (!isValidCode(code)) {
       res.status(400).json(errResponse('Invalid project code'));
@@ -445,7 +445,8 @@ export function createStorageRoutes(
       console.error(`[storage-panel] restore-held error for ${code}:`, error);
       res.status(500).json(errResponse(String(error)));
     }
-  }));
+    });
+  });
 
   // -------------------------------------------------------------------------
   // POST /:code/archive        (an active project)
@@ -457,9 +458,9 @@ export function createStorageRoutes(
   //   4) only with both proofs good: delete local, then holding
   // P1: refuse when PUBLISHED destination already has real content.
   // -------------------------------------------------------------------------
-  const archiveProject = (verb: 'archive' | 'held-archive') =>
-    busyFor(async (req, res) => {
-      const code = queryString(req.params.code);
+  const archiveProject = async (verb: 'archive' | 'held-archive', req: Request, res: Response) => {
+    const code = queryString(req.params.code);
+    await whileProject(code, async () => {
       if (!isValidCode(code)) {
         res.status(400).json(errResponse('Invalid project code'));
         return;
@@ -609,9 +610,10 @@ export function createStorageRoutes(
         res.status(500).json(errResponse(String(error)));
       }
     });
+  };
 
-  router.post('/:code/archive', archiveProject('archive'));
-  router.post('/:code/held-archive', archiveProject('held-archive'));
+  router.post('/:code/archive', (req, res) => archiveProject('archive', req, res));
+  router.post('/:code/held-archive', (req, res) => archiveProject('held-archive', req, res));
 
   // -------------------------------------------------------------------------
   // POST /:code/unarchive
@@ -619,7 +621,8 @@ export function createStorageRoutes(
   //
   // P2: refuse when local dir already exists (even empty shell).
   // -------------------------------------------------------------------------
-  router.post('/:code/unarchive', busyFor(async (req, res) => {
+  router.post('/:code/unarchive', async (req, res) => {
+    await whileProject(queryString(req.params.code), async () => {
     const code = queryString(req.params.code);
     if (!isValidCode(code)) {
       res.status(400).json(errResponse('Invalid project code'));
@@ -690,7 +693,8 @@ export function createStorageRoutes(
       console.error(`[storage-panel] unarchive error for ${code}:`, error);
       res.status(500).json(errResponse(String(error)));
     }
-  }));
+    });
+  });
 
   // -------------------------------------------------------------------------
   // GET /:code/storage-activity?limit=10 — WU5: recent activity for project.

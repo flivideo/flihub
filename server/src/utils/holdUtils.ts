@@ -43,7 +43,8 @@ export function heldOlderFolder(now = new Date()): string {
  * contents, not by size and date. Nothing extra for a destination with nothing in it.
  */
 export async function keepOlderArgs(dest: string, keep: string): Promise<string[]> {
-  if (await hasNoFiles(dest).catch(() => false)) return [];
+  const there = await fs.access(dest).then(() => true, () => false);
+  if (!there || (await hasNoFiles(dest))) return [];
   return ['--checksum', '--backup', `--backup-dir=${keep}`];
 }
 

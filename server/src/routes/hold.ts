@@ -32,16 +32,12 @@ export function createHoldRoutes(getConfig: () => Config): Router {
   const router = Router();
 
   /** A route that copies or removes a project runs with the project marked busy (utils/storageBusy.ts). */
-  const busyFor =
-    (handler: (req: Request, res: Response) => Promise<void>) =>
-    async (req: Request, res: Response) => {
-      const code = queryString(req.params.code);
-      const { projectsRootDirectory } = getConfig();
-      if (!projectsRootDirectory || !code || /[/\\]/.test(code) || code.includes('..')) {
-        return handler(req, res);
-      }
-      await whileBusy(resolveProjectDir(getConfig(), code), () => handler(req, res));
-    };
+  const whileProject = async (code: string, job: () => Promise<void>) => {
+    if (!getConfig().projectsRootDirectory || !code || /[/\\]/.test(code) || code.includes('..')) {
+      return job();
+    }
+    await whileBusy(resolveProjectDir(getConfig(), code), job);
+  };
 
   // B064: GET /api/projects/ssd-status
   // Global SSD mount check — no project code needed. Used by header indicator.
@@ -130,7 +126,8 @@ export function createHoldRoutes(getConfig: () => Config): Router {
   // B064: DELETE /api/projects/:code/local
   // Body: { confirmCode: string }
   // DANGER — deletes local project directory; requires HOLDING copy + verification
-  router.delete('/:code/local', busyFor(async (req, res) => {
+  router.delete('/:code/local', async (req, res) => {
+    await whileProject(queryString(req.params.code), async () => {
     const code = queryString(req.params.code);
     // B064: Validate project code — no path separators or parent traversal
     if (!code || /[/\\]/.test(code) || code.includes('..')) {
@@ -198,11 +195,13 @@ export function createHoldRoutes(getConfig: () => Config): Router {
       console.error(`[B064] delete local error for ${code}:`, error);
       res.status(500).json({ success: false, error: String(error) });
     }
-  }));
+    });
+  });
 
   // B064: POST /api/projects/:code/hold/restore
   // rsync T7 holding → local project directory; runs verify automatically on success
-  router.post('/:code/hold/restore', busyFor(async (req, res) => {
+  router.post('/:code/hold/restore', async (req, res) => {
+    await whileProject(queryString(req.params.code), async () => {
     const code = queryString(req.params.code);
     // B064: Validate project code — no path separators or parent traversal
     if (!code || /[/\\]/.test(code) || code.includes('..')) {
@@ -261,12 +260,14 @@ export function createHoldRoutes(getConfig: () => Config): Router {
       console.error(`[B064] restore error for ${code}:`, error);
       res.status(500).json({ success: false, error: String(error) });
     }
-  }));
+    });
+  });
 
   // B064: DELETE /api/projects/:code/holding
   // Body: { confirmCode: string }
   // DANGER — deletes HOLDING copy from T7 SSD; requires local copy + verification
-  router.delete('/:code/holding', busyFor(async (req, res) => {
+  router.delete('/:code/holding', async (req, res) => {
+    await whileProject(queryString(req.params.code), async () => {
     const code = queryString(req.params.code);
     // B064: Validate project code — no path separators or parent traversal
     if (!code || /[/\\]/.test(code) || code.includes('..')) {
@@ -329,7 +330,8 @@ export function createHoldRoutes(getConfig: () => Config): Router {
       console.error(`[B064] delete holding error for ${code}:`, error);
       res.status(500).json({ success: false, error: String(error) });
     }
-  }));
+    });
+  });
 
   /**
    * WU1: GET /archive-inventory
