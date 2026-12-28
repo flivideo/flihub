@@ -31,7 +31,6 @@ import { expandPath, queryString } from '../utils/pathUtils.js';
 import {
   holdExcludeArgs,
   checkSsdMounted,
-  getDirStats,
   holdingHas,
   spawnAsync,
 } from '../utils/holdUtils.js';
@@ -39,6 +38,7 @@ import {
   NO_FILES,
   NOTHING_DELETED,
   deleteProven,
+  hasNoFiles,
   proveContained,
   proveCopy,
   whyNot,
@@ -491,12 +491,9 @@ export function createStorageRoutes(
       }
 
       // P1: refuse when the PUBLISHED destination already has real content.
-      if (await pathExists(publishedDir)) {
-        const existing = await getDirStats(publishedDir);
-        if (existing.fileCount > 0) {
-          res.status(409).json(errResponse(PUBLISHED_HAS_CONTENT, tree.state));
-          return;
-        }
+      if ((await pathExists(publishedDir)) && !(await hasNoFiles(publishedDir))) {
+        res.status(409).json(errResponse(PUBLISHED_HAS_CONTENT, tree.state));
+        return;
       }
 
       const { proof, why } = await copyAndProve(localDir, publishedDir, 'this Mac', 'the T7');
@@ -669,12 +666,9 @@ export function createStorageRoutes(
         );
         return;
       }
-      if (await pathExists(publishedDir)) {
-        const existing = await getDirStats(publishedDir);
-        if (existing.fileCount > 0) {
-          res.status(409).json(errResponse(PUBLISHED_HAS_CONTENT, tree.state));
-          return;
-        }
+      if ((await pathExists(publishedDir)) && !(await hasNoFiles(publishedDir))) {
+        res.status(409).json(errResponse(PUBLISHED_HAS_CONTENT, tree.state));
+        return;
       }
 
       const refuse = (why: string, left: string, after = NOTHING_DELETED) => {

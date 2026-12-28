@@ -431,6 +431,7 @@ describe('restoreFromHolding — rsync args', () => {
     expect(lastSpawnArgs!.args).toEqual([
       '-a',
       ...holdExcludeArgs(),
+      '--ignore-existing',
       holdingDir + '/',
       localDir + '/',
     ]);

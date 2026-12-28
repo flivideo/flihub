@@ -405,6 +405,139 @@ describe('between the fingerprint and the delete', () => {
   });
 });
 
+describe('while a copy is being removed', () => {
+  const MANY = 300;
+  /** Both copies, with `z/last.mov` the last file to go. */
+  function many() {
+    both(Object.fromEntries(Array.from({ length: MANY }, (_, i) => [`a/${i}.txt`, `a ${i}`])));
+    both({ 'z/last.mov': 'last take' });
+  }
+  /** Do `act` once the first files have gone. */
+  async function partway(act: () => void) {
+    while (there(local, 'a/0.txt') && there(local, `a/${MANY - 1}.txt`)) {
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    act();
+  }
+
+  it.each([
+    ['a new file arrives here', () => put(local, 'z/new.mov', 'new take'), 'z/new.mov', 'new take'],
+    [
+      'a file here is written to',
+      () => put(local, 'z/last.mov', 'edited!!!'),
+      'z/last.mov',
+      'edited!!!',
+    ],
+    ['the other copy goes', () => fs.rmSync(held, { recursive: true }), 'z/last.mov', 'last take'],
+  ])('%s: it stops, and that file stays', async (_what, act, file, body) => {
+    many();
+    const proof = await proveCopy(local, held);
+    const [result] = await Promise.all([deleteProven(proof, projects), partway(act)]);
+    expect(result).toMatchObject({
+      ok: false,
+      reason: expect.stringMatching(/only partly removed \(.* changed after being checked\)/),
+      after: 'Every file that was removed had first been checked against the other copy.',
+    });
+    expect(text(local, file)).toBe(body);
+  });
+
+  it('both copies deleted at the same moment: one goes, the other stays whole', async () => {
+    both({ 'recordings/01.mov': 'take one', 'notes.md': 'notes' });
+    const proofs = await Promise.all([proveCopy(local, held), proveCopy(held, local)]);
+    const results = await Promise.all([
+      deleteProven(proofs[0], projects),
+      deleteProven(proofs[1], holding),
+    ]);
+    expect(results.map((r) => r.ok)).toEqual([true, false]);
+    expect(text(held, 'recordings/01.mov')).toBe('take one');
+    expect(text(held, 'notes.md')).toBe('notes');
+  });
+
+  it('two names of one file are both removed', async () => {
+    both({ 'a.mov': 'take one' });
+    fs.linkSync(path.join(local, 'a.mov'), path.join(local, 'b.mov'));
+    put(held, 'b.mov', 'take one');
+    expect(await deleteProven(await proveCopy(local, held), projects)).toEqual({ ok: true });
+  });
+});
+
+describe('written through to the drive', () => {
+  it('every file of the other copy, and its folders, before anything is removed', async () => {
+    both({ 'recordings/01.mov': 'take one', 'notes.md': 'notes' });
+    const proof = await proveCopy(local, held);
+    const probe = await fs.promises.open(path.join(held, 'notes.md'), 'r');
+    const handles = Object.getPrototypeOf(probe) as { sync(): Promise<void>; fd: number };
+    await probe.close();
+    const real = handles.sync;
+    const synced: number[] = [];
+    handles.sync = async function (this: { fd: number }) {
+      expect(there(local, 'recordings/01.mov') && there(local, 'notes.md')).toBe(true);
+      synced.push(fs.fstatSync(this.fd).ino);
+      return real.call(this);
+    };
+    try {
+      expect(await deleteProven(proof, projects)).toEqual({ ok: true });
+    } finally {
+      handles.sync = real;
+    }
+    const wanted = ['notes.md', 'recordings/01.mov', 'recordings', ''].map(
+      (name) => fs.statSync(path.join(held, name)).ino
+    );
+    expect(synced).toEqual(expect.arrayContaining(wanted));
+  });
+
+  it('a drive that cannot do it: nothing is removed', async () => {
+    both({ 'notes.md': 'notes' });
+    const proof = await proveCopy(local, held);
+    const probe = await fs.promises.open(path.join(held, 'notes.md'), 'r');
+    const handles = Object.getPrototypeOf(probe) as { sync(): Promise<void> };
+    await probe.close();
+    const real = handles.sync;
+    handles.sync = () => Promise.reject(new Error('EIO'));
+    try {
+      expect(await deleteProven(proof, projects)).toMatchObject({
+        ok: false,
+        reason: expect.stringContaining('could not be written through'),
+        after: 'Nothing was deleted.',
+      });
+    } finally {
+      handles.sync = real;
+    }
+    expect(text(local, 'notes.md')).toBe('notes');
+  });
+});
+
+describe('an archive that is already there', () => {
+  it('one folder in it that cannot be read is enough to refuse', async () => {
+    put(archived, 'final/film.mp4', 'film');
+    fs.chmodSync(path.join(archived, 'final'), 0o000);
+    put(local, 'recordings/01.mov', 'take one');
+    expect((await request(app()).post(`/p/${CODE}/archive`).send({})).status).toBe(409);
+    expect(there(archived, 'recordings')).toBe(false);
+  });
+
+  it.each(['archive', 'held-archive'])('%s never writes over one it cannot read', async (verb) => {
+    put(archived, 'notes.md', 'archived notes');
+    put(archived, 'final/film.mp4', 'film');
+    fs.chmodSync(path.join(archived, 'final'), 0o000);
+    put(verb === 'archive' ? local : held, 'recordings/01.mov', 'take one');
+    put(local, 'notes.md', 'newer notes');
+    const res = await request(app()).post(`/p/${CODE}/${verb}`).send({});
+    expect(res.status).toBe(409);
+    expect(text(archived, 'notes.md')).toBe('archived notes');
+  });
+});
+
+it('the older Restore never writes over a file that is here', async () => {
+  put(held, 'notes.md', 'held notes');
+  fs.utimesSync(path.join(held, 'notes.md'), 1e9, 1e9);
+  put(held, 'recordings/01.mov', 'take one');
+  put(local, 'notes.md', 'newer notes');
+  expect((await request(app()).post(`/p/${CODE}/hold/restore`).send({})).status).toBe(200);
+  expect(text(local, 'notes.md')).toBe('newer notes');
+  expect(text(local, 'recordings/01.mov')).toBe('take one');
+});
+
 describe('removing', () => {
   // exFAT, seen on a disk image: a name is listed decomposed and removed only as it was made.
   it('removes a file the drive lists in another spelling than it will remove', async () => {

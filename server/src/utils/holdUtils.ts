@@ -213,8 +213,8 @@ export async function restoreFromHolding(
     // B064: Create local dir if project was fully deleted
     await fs.mkdir(localDir, { recursive: true });
 
-    // B064: rsync with array args — no shell string interpolation
-    await spawnAsync('rsync', ['-a', ...holdExcludeArgs(), holdingDir + '/', localDir + '/']);
+    // B064: rsync with array args — no shell string interpolation. A file already here is never overwritten.
+    await spawnAsync('rsync', ['-a', ...holdExcludeArgs(), '--ignore-existing', holdingDir + '/', localDir + '/']);
 
     return {
       success: true,

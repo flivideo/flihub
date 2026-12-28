@@ -51,10 +51,23 @@ export interface Listing {
   /**
    * Every file and link by relative path: what it is, its size and its change times. The key is the path
    * in one Unicode spelling (NFC), because exFAT hands names back decomposed; `path` is as it was read.
+   * `file` is `stamp` without the change time, which moves when another name of the same file is removed.
    */
-  entries: Map<string, { path: string; link: string | null; size: number; stamp: string }>;
+  entries: Map<
+    string,
+    { path: string; link: string | null; size: number; stamp: string; file: string }
+  >;
   /** What could not be listed or looked at. Never skipped: any one of these refuses. */
   unreadable: string[];
+}
+
+/** One file or link as it is now; null for anything else. */
+async function lookAt(full: string) {
+  const st = await fs.lstat(full, { bigint: true });
+  if (!st.isFile() && !st.isSymbolicLink()) return null;
+  const link = st.isSymbolicLink() ? await fs.readlink(full) : null;
+  const file = [st.dev, st.ino, st.size, st.mtimeNs, link].join(' ');
+  return { link, size: Number(st.size), stamp: `${file} ${st.ctimeNs}`, file };
 }
 
 export async function listFiles(root: string): Promise<Listing> {
@@ -76,21 +89,15 @@ export async function listFiles(root: string): Promise<Listing> {
       if (isMacFile(entry.name)) continue;
       try {
         const full = path.join(root, rel);
-        const st = await fs.lstat(full, { bigint: true });
-        if (!st.isFile() && !st.isSymbolicLink()) {
+        const seen = await lookAt(full);
+        if (!seen) {
           listing.unreadable.push(rel);
           continue;
         }
-        const link = st.isSymbolicLink() ? await fs.readlink(full) : null;
         const key = rel.normalize('NFC');
         // Two names that differ only in spelling cannot be matched with the other side.
         if (listing.entries.has(key)) listing.unreadable.push(rel);
-        listing.entries.set(key, {
-          path: rel,
-          link,
-          size: Number(st.size),
-          stamp: [st.dev, st.ino, st.size, st.mtimeNs, st.ctimeNs, link].join(' '),
-        });
+        listing.entries.set(key, { path: rel, ...seen });
       } catch {
         listing.unreadable.push(rel);
       }
@@ -98,6 +105,12 @@ export async function listFiles(root: string): Promise<Listing> {
   };
   await walk('');
   return listing;
+}
+
+/** Whether a folder has nothing in it that a copy could overwrite. What can't be read counts as something. */
+export async function hasNoFiles(dir: string): Promise<boolean> {
+  const { entries, unreadable } = await listFiles(dir);
+  return entries.size === 0 && unreadable.length === 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -245,7 +258,7 @@ export const proveContained = (from: string, to: string) => prove(from, to, true
 export type Deletion = { ok: true } | { ok: false; reason: string; after: string };
 
 export const NOTHING_DELETED = 'Nothing was deleted.';
-const PARTLY_DELETED = 'Every file had first been checked against the other copy.';
+const PARTLY_DELETED = 'Every file that was removed had first been checked against the other copy.';
 
 type Remover = Pick<typeof fs, 'readdir' | 'unlink' | 'rmdir'>;
 
@@ -265,11 +278,24 @@ async function removeName(remove: (file: string) => Promise<unknown>, dir: strin
   }
 }
 
-/** Remove a folder and everything in it. Links are removed, never followed. */
-export async function removeTree(dir: string, io: Remover = fs): Promise<void> {
+/**
+ * Remove a folder and everything in it. Links are removed, never followed. `check` is asked about each file
+ * just before it goes, and stops the removal by throwing.
+ */
+export async function removeTree(
+  dir: string,
+  io: Remover = fs,
+  check: (rel: string) => Promise<void> = async () => {},
+  inside = ''
+): Promise<void> {
   for (const entry of await io.readdir(dir, { withFileTypes: true })) {
-    if (entry.isDirectory()) await removeTree(path.join(dir, entry.name), io);
-    else await removeName((file) => io.unlink(file), dir, entry.name);
+    const rel = path.join(inside, entry.name);
+    if (entry.isDirectory()) {
+      await removeTree(path.join(dir, entry.name), io, check, rel);
+      continue;
+    }
+    if (!isMacFile(entry.name)) await check(rel);
+    await removeName((file) => io.unlink(file), dir, entry.name);
   }
   await removeName((folder) => io.rmdir(folder), path.dirname(dir), path.basename(dir));
 }
@@ -289,11 +315,68 @@ async function changedSince(proof: CopyProof): Promise<string[]> {
   return [...changed].sort();
 }
 
+/** The last look, just before one file goes: it and its twin are still the ones that were fingerprinted. */
+async function stillProved(proof: CopyProof, rel: string): Promise<void> {
+  const key = rel.normalize('NFC');
+  for (const [root, side] of [
+    [proof.from, proof.snapshot.from],
+    [proof.to, proof.snapshot.to],
+  ] as const) {
+    const entry = side.entries.get(key);
+    const now = entry && (await lookAt(path.join(root, entry.path)).catch(() => null));
+    if (!now || now.file !== entry.file) throw new Error(`${rel} changed after being checked`);
+  }
+}
+
+/**
+ * Put the other copy on the drive itself. A file just copied can still be only in memory, and is lost if the
+ * drive is pulled out. Node's `sync` asks the drive to empty its own memory too (F_FULLFSYNC on macOS).
+ */
+async function flush(proof: CopyProof): Promise<void> {
+  const files: string[] = [];
+  const folders = new Set([path.dirname(proof.to), proof.to]);
+  for (const key of proof.snapshot.from.entries.keys()) {
+    const entry = proof.snapshot.to.entries.get(key);
+    if (!entry) continue;
+    if (entry.link === null) files.push(path.join(proof.to, entry.path));
+    for (let dir = path.dirname(entry.path); dir !== '.'; dir = path.dirname(dir)) {
+      folders.add(path.join(proof.to, dir));
+    }
+  }
+  for (const list of [files, [...folders]]) {
+    const next = list.values();
+    await Promise.all(
+      Array.from({ length: FILES_AT_A_TIME }, async () => {
+        for (const name of next) {
+          const handle = await fs.open(name, 'r').catch((err: NodeJS.ErrnoException) => {
+            if (err.code === 'ENOENT') return null; // Gone: `changedSince` finds it, and names it.
+            throw err;
+          });
+          if (!handle) continue;
+          try {
+            await handle.sync();
+          } finally {
+            await handle.close();
+          }
+        }
+      })
+    );
+  }
+}
+
+/** One removal at a time. Two at once could each rest on the copy the other is removing. */
+let last: Promise<unknown> = Promise.resolve();
+export function deleteProven(proof: CopyProof, root: string): Promise<Deletion> {
+  const mine = last.then(() => removeProven(proof, root));
+  last = mine;
+  return mine;
+}
+
 /**
  * The only way a project copy is removed. `proof.from` goes, and only if the proof passed, it is strictly
  * inside `root` with links followed, the drive is still there, and nothing has changed since.
  */
-export async function deleteProven(proof: CopyProof, root: string): Promise<Deletion> {
+async function removeProven(proof: CopyProof, root: string): Promise<Deletion> {
   const no = (reason: string, after = NOTHING_DELETED): Deletion => ({ ok: false, reason, after });
   try {
     if (!proof.ok) return no('the copy was not proved');
@@ -303,10 +386,16 @@ export async function deleteProven(proof: CopyProof, root: string): Promise<Dele
     if (!(await fs.lstat(proof.from)).isDirectory()) return no('it is not a real folder');
     const [target, base] = await Promise.all([fs.realpath(proof.from), fs.realpath(root)]);
     if (!target.startsWith(base + path.sep)) return no(`it is not inside ${base}`);
+    try {
+      await flush(proof);
+    } catch (err) {
+      const why = err instanceof Error ? err.message : String(err);
+      return no(`the other copy could not be written through to its drive (${why})`);
+    }
     const changed = await changedSince(proof);
     if (changed.length) return no(`${some(changed)} changed after being checked`);
     try {
-      await removeTree(proof.from);
+      await removeTree(proof.from, fs, (rel) => stillProved(proof, rel));
     } catch (err) {
       const why = err instanceof Error ? err.message : String(err);
       return no(`it was only partly removed (${why})`, PARTLY_DELETED);
