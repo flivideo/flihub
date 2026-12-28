@@ -105,7 +105,7 @@ export function StorageActions(props: StorageActionsProps) {
               className="px-3 py-1.5 text-sm font-medium rounded-md border border-warm bg-surface-muted hover:bg-warm text-warm-primary transition-colors disabled:opacity-50"
             >
               {pendingAction === 'hold'
-                ? 'Holding…'
+                ? 'Copying and checking every file…'
                 : `Hold heavy files (${formatBytes(heavyBytes)} → T7)`}
             </button>
             {holdReason && (
@@ -127,7 +127,7 @@ export function StorageActions(props: StorageActionsProps) {
               className="px-3 py-1.5 text-sm font-medium rounded-md border border-red-300 bg-surface-muted hover:bg-red-50 text-red-700 transition-colors disabled:opacity-50"
             >
               {pendingAction === 'archive'
-                ? 'Archiving…'
+                ? 'Copying and checking every file…'
                 : `Archive everything (${formatBytes(localBytes)} → T7)`}
             </button>
             {archiveReason && (
@@ -138,7 +138,7 @@ export function StorageActions(props: StorageActionsProps) {
             {popover === 'archive' && (
               <ConfirmPopover
                 title="Archive project?"
-                body={`${formatBytes(localBytes)} will be moved to T7 PUBLISHED and the local folder will be deleted.`}
+                body={`${formatBytes(localBytes)} will be copied to T7 PUBLISHED and every file checked. Then the local folder is deleted.`}
                 confirmLabel="Archive"
                 confirmTestId="confirm-archive"
                 cancelTestId="cancel-archive"
@@ -181,7 +181,7 @@ export function StorageActions(props: StorageActionsProps) {
               onClick={() => setPopover('held-archive')}
               className="px-3 py-1.5 text-sm font-medium rounded-md border border-red-300 bg-surface-muted hover:bg-red-50 text-red-700 transition-colors disabled:opacity-50"
             >
-              {pendingAction === 'held-archive' ? 'Archiving…' : 'Archive everything'}
+              {pendingAction === 'held-archive' ? 'Copying and checking every file…' : 'Archive everything'}
             </button>
             {archiveReason && (
               <span className="text-[11px] text-warm-muted mt-1">{archiveReason}</span>
