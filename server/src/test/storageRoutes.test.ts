@@ -62,8 +62,9 @@ function copyRecursive(src: string, dest: string) {
   if (stat.isDirectory()) {
     nodeFs.mkdirSync(dest, { recursive: true });
     for (const e of nodeFs.readdirSync(src)) {
-      // Mimic holdExcludeArgs
-      if (e === '.DS_Store' || e.startsWith('._') || e === '-trash' || e === 's3-staging') continue;
+      // Mimic holdExcludeArgs: only the files macOS makes, never a folder
+      const macFile = e === '.DS_Store' || e.startsWith('._');
+      if (macFile && !nodeFs.statSync(nodePath.join(src, e)).isDirectory()) continue;
       copyRecursive(nodePath.join(src, e), nodePath.join(dest, e));
     }
   } else {
@@ -607,14 +608,14 @@ describe('storage-panel WU1', () => {
 
       expect(res.status).toBe(500);
       expect(res.body.success).toBe(false);
-      expect(res.body.error).toMatch(/verification failed/i);
+      expect(res.body.error).toMatch(/^Not held: in 'recording-shadows', 1 file is not on the T7/);
       // CRITICAL: every heavy subfolder must still exist on local
       for (const sub of presentHeavy) {
         expect(nodeFs.existsSync(nodePath.join(localDir, sub))).toBe(true);
       }
       // First subfolder got rsynced successfully — the error message should
       // hint at the need for manual HOLDING cleanup.
-      expect(res.body.error).toMatch(/manual cleanup|HOLDING/i);
+      expect(res.body.error).toMatch(/partial copy is left/);
     });
   });
 
@@ -661,7 +662,7 @@ describe('storage-panel WU1', () => {
 
       expect(res.status).toBe(500);
       expect(res.body.success).toBe(false);
-      expect(res.body.error).toMatch(/verification/i);
+      expect(res.body.error).toMatch(/^Not archived: .*differ from this Mac/);
       // Local must still exist
       expect(nodeFs.existsSync(localDir)).toBe(true);
     });
@@ -742,12 +743,15 @@ describe('storage-panel WU1', () => {
     }
 
     function assertExcludesPresent(args: string[]) {
-      for (const pattern of ['-trash/', 's3-staging/', '.DS_Store', '._*']) {
+      for (const pattern of ['.DS_Store', '._*']) {
         const idx = args.indexOf(pattern);
         expect(idx).toBeGreaterThan(-1);
         // Every exclude pattern must be preceded by --exclude
         expect(args[idx - 1]).toBe('--exclude');
       }
+      // Nothing else is left behind.
+      expect(args).not.toContain('-trash/');
+      expect(args).not.toContain('s3-staging/');
     }
 
     it('hold rsync calls include all holdExcludeArgs patterns', async () => {
@@ -795,32 +799,43 @@ describe('storage-panel WU1', () => {
   // P1 (review): POST /held-archive — atomic Held → Archive endpoint.
   // ---------------------------------------------------------------------
   describe('P1 (review): POST /:code/held-archive', () => {
-    it.each([
-      ['held', () => makeHeldProject('a1')],
-      ['active', () => makeActiveProject('a1')],
-      [
-        'degraded',
-        () => {
-          makeHeldProject('a1');
-          nodeFs.mkdirSync(nodePath.join(publishedRoot, 'a1'), { recursive: true });
-          nodeFs.writeFileSync(nodePath.join(publishedRoot, 'a1', 'extra.mov'), Buffer.alloc(32, 1));
-        },
-      ],
-    ])('is switched off: refuses a %s project', async (_state, arrange) => {
-      arrange();
-      const app = createApp();
-      const res = await request(app).post('/api/projects/a1/held-archive').send({});
-      expect(res.status).toBe(409);
-      expect(res.body.error).toMatch(/switched off/);
+    const post = (overrides: Partial<Config> = {}) =>
+      request(createApp(overrides)).post('/api/projects/a1/held-archive').send({});
+
+    it('archives a held project, then removes the local folder and the held copy', async () => {
+      makeHeldProject('a1');
+      const res = await post();
+      expect([res.status, res.body]).toEqual([200, { success: true, newState: 'archived' }]);
+      expect(nodeFs.existsSync(nodePath.join(projectsRoot, 'a1'))).toBe(false);
+      expect(nodeFs.existsSync(nodePath.join(holdingRoot, 'a1'))).toBe(false);
+      expect(nodeFs.existsSync(nodePath.join(publishedRoot, 'a1', 'recordings', 'a.mov'))).toBe(true);
+      expect(nodeFs.existsSync(nodePath.join(publishedRoot, 'a1', 'assets', 'img.png'))).toBe(true);
+    });
+
+    it('refuses an active project', async () => {
+      makeActiveProject('a1');
+      const res = await post();
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/state 'active'/);
       expect(nodeFs.existsSync(nodePath.join(projectsRoot, 'a1'))).toBe(true);
     });
 
-    it('refuses the same way when T7 (HOLDING) is not mounted', async () => {
+    it('refuses a degraded project', async () => {
       makeHeldProject('a1');
-      const app = createApp({ holdingPath: '/this/does/not/exist/youtube-HOLDING/appydave' });
-      const res = await request(app).post('/api/projects/a1/held-archive').send({});
+      nodeFs.mkdirSync(nodePath.join(publishedRoot, 'a1'), { recursive: true });
+      nodeFs.writeFileSync(nodePath.join(publishedRoot, 'a1', 'extra.mov'), Buffer.alloc(32, 1));
+      const res = await post();
       expect(res.status).toBe(409);
-      expect(res.body.error).toMatch(/switched off/);
+      expect(res.body.error).toMatch(/degraded/);
+      expect(nodeFs.existsSync(nodePath.join(holdingRoot, 'a1', 'recordings', 'a.mov'))).toBe(true);
+    });
+
+    it('refuses when T7 (HOLDING) is not mounted', async () => {
+      makeHeldProject('a1');
+      const res = await post({ holdingPath: '/this/does/not/exist/youtube-HOLDING/appydave' });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/not mounted/);
+      expect(nodeFs.existsSync(nodePath.join(projectsRoot, 'a1'))).toBe(true);
     });
   });
 
@@ -887,9 +902,10 @@ describe('storage-panel WU1', () => {
 
     it('held-archive refusal: no log entry', async () => {
       makeHeldProject('a1');
-      const app = createApp();
+      // Not mounted → refused.
+      const app = createApp({ holdingPath: '/this/does/not/exist/youtube-HOLDING/appydave' });
       const res = await request(app).post('/api/projects/a1/held-archive').send({});
-      expect(res.status).toBe(409);
+      expect(res.status).toBe(400);
       const entries = await readStorageActivity({ logPath: app.__logPath });
       expect(entries.length).toBe(0);
     });

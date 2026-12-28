@@ -6,6 +6,22 @@ Track what was implemented, fixed, or changed and when.
 
 ---
 
+## A project copy is deleted only when every file is proved to be in the other copy (2026-12-28)
+
+Archive, Archive from held, Hold, Delete local, Delete holding and batch delete local fingerprint (SHA-256)
+every file on both sides first, and check again just before deleting (`server/src/utils/provenCopy.ts`).
+They used to compare file counts, or counts and sizes, and Archive left `-trash/` and `s3-staging/` behind.
+Those folders now travel everywhere. Archive from held is back on.
+
+On the exFAT drive, macOS lists an accented name in a different spelling from the one a delete needs, so
+names are matched and removed across both spellings.
+
+The other copy is written through to its drive before anything goes. One removal runs at a time, and each file is
+looked at once more, on both sides, just before it goes: a file that arrives or changes meanwhile stops it.
+Archive never writes over a published copy it can't read, and Restore never writes over a file that is here.
+
+---
+
 ## Four saves refuse a missing input (2026-12-22)
 
 `asset.prompt.save`, `words.add` (a name), `chapter.override.set` and `poem.brand.set` replaced saved

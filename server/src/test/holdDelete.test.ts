@@ -65,6 +65,7 @@ beforeAll(async () => {
       projectsRootDirectory: projects,
       activeProject: THROWAWAY,
       holdingPath: holding,
+      publishedPath: path.join(temp, 'drive', 'youtube-PUBLISHED', 'test'),
     })
   );
   const port = await freePort();
@@ -157,6 +158,43 @@ describe('Hold on the whole server', () => {
     expect(await exists(take(projects, THROWAWAY))).toBe(false);
     expect(await fs.readFile(take(holding, THROWAWAY), 'utf8')).toBe('footage');
     expect(await exists(path.join(projects, THROWAWAY, 'notes.md'))).toBe(true);
+  }, 30_000);
+
+  it('deletes local only when holding has every file, with the same contents', async () => {
+    const code = 'z96-throwaway-delete';
+    await makeProject(code, false);
+    await fs.cp(path.join(projects, code), path.join(holding, code), { recursive: true });
+    await fs.writeFile(take(holding, code), 'FOOTAGE');
+    const remove = async () => {
+      const res = await fetch(`${base}/api/projects/${code}/local`, {
+        method: 'DELETE',
+        headers: { 'content-type': 'application/json', ...david() },
+        body: JSON.stringify({ confirmCode: code }),
+      });
+      return (await res.json()) as { success: boolean; error?: string };
+    };
+    expect(await remove()).toMatchObject({
+      success: false,
+      error: expect.stringContaining('recordings/01-1-intro.mov'),
+    });
+    expect(await exists(take(projects, code))).toBe(true);
+    await fs.writeFile(take(holding, code), 'footage');
+    expect(await remove()).toMatchObject({ success: true });
+    expect(await exists(path.join(projects, code))).toBe(false);
+  }, 30_000);
+
+  it('archives: every file is on the drive before the local folder goes', async () => {
+    const code = 'z95-throwaway-archive';
+    await makeProject(code, false);
+    const res = await fetch(`${base}/api/projects/${code}/archive`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...david() },
+      body: '{}',
+    });
+    expect(await res.json()).toMatchObject({ success: true, newState: 'archived' });
+    const there = path.join(temp, 'drive', 'youtube-PUBLISHED', 'test');
+    expect(await fs.readFile(take(there, code), 'utf8')).toBe('footage');
+    expect(await exists(path.join(projects, code))).toBe(false);
   }, 30_000);
 
   it('removes control.json when it stops', async () => {

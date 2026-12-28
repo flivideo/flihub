@@ -48,9 +48,8 @@ import {
   deleteHoldingProject,
   HOLD_EXCLUDES,
   holdExcludeArgs,
-  verifyDirsMatch,
-  matchesExcludePattern,
 } from '../utils/holdUtils.js';
+import { proveCopy, type CopyProof } from '../utils/provenCopy.js';
 
 // ---------------------------------------------------------------------------
 // B064: Shared fixture helpers
@@ -87,6 +86,15 @@ async function mirrorToHolding(projectDir: string, holdingRoot: string): Promise
   return holdingDir;
 }
 
+/** A proof that passed, made for a real mirror of `dir`; `from` is then pointed wherever a gate test needs. */
+async function passedProof(dir: string, tmpRoot: string): Promise<CopyProof> {
+  const mirror = path.join(tmpRoot, 'mirror');
+  await fs.cp(dir, mirror, { recursive: true });
+  const proof = await proveCopy(dir, mirror);
+  expect(proof.ok).toBe(true);
+  return proof;
+}
+
 // ---------------------------------------------------------------------------
 // B064: deleteLocalProject — 5-gate safety chain
 // ---------------------------------------------------------------------------
@@ -102,10 +110,10 @@ describe('deleteLocalProject — safety chain', () => {
     await fs.rm(tmpRoot, { recursive: true, force: true });
   });
 
-  it('B064: allows valid path inside projectsRoot (verified=true)', async () => {
+  it('B064: allows valid path inside projectsRoot (proof passed)', async () => {
     const { projectsRoot, projectDir } = await createProjectFixture(tmpRoot);
 
-    const result = await deleteLocalProject(projectDir, projectsRoot, true);
+    const result = await deleteLocalProject(await passedProof(projectDir, tmpRoot), projectsRoot);
 
     expect(result.success).toBe(true);
     // Directory should be gone
@@ -113,19 +121,22 @@ describe('deleteLocalProject — safety chain', () => {
   });
 
   it('B064: rejects path outside projectsRoot', async () => {
-    const { projectsRoot } = await createProjectFixture(tmpRoot);
+    const { projectsRoot, projectDir } = await createProjectFixture(tmpRoot);
     const evilPath = path.join(os.tmpdir(), 'evil-path');
 
-    const result = await deleteLocalProject(evilPath, projectsRoot, true);
+    const result = await deleteLocalProject({ ...(await passedProof(projectDir, tmpRoot)), from: evilPath }, projectsRoot);
 
     expect(result.success).toBe(false);
     expect(result.message).toContain('outside');
   });
 
   it('B064: rejects path equal to projectsRoot', async () => {
-    const { projectsRoot } = await createProjectFixture(tmpRoot);
+    const { projectsRoot, projectDir } = await createProjectFixture(tmpRoot);
 
-    const result = await deleteLocalProject(projectsRoot, projectsRoot, true);
+    const result = await deleteLocalProject(
+      { ...(await passedProof(projectDir, tmpRoot)), from: projectsRoot },
+      projectsRoot
+    );
 
     expect(result.success).toBe(false);
     expect(result.message).toContain('equals projectsRoot');
@@ -136,28 +147,28 @@ describe('deleteLocalProject — safety chain', () => {
     // Construct a traversal path that looks inside but resolves outside
     const traversalPath = path.join(projectDir, '..', '..', 'etc');
 
-    const result = await deleteLocalProject(traversalPath, projectsRoot, true);
+    const result = await deleteLocalProject({ ...(await passedProof(projectDir, tmpRoot)), from: traversalPath }, projectsRoot);
 
     expect(result.success).toBe(false);
     expect(result.message).toContain('outside');
   });
 
-  it('B064: rejects when verified is false', async () => {
+  it('B064: rejects when the proof did not pass', async () => {
     const { projectsRoot, projectDir } = await createProjectFixture(tmpRoot);
 
-    const result = await deleteLocalProject(projectDir, projectsRoot, false);
+    const result = await deleteLocalProject({ ...(await passedProof(projectDir, tmpRoot)), ok: false }, projectsRoot);
 
     expect(result.success).toBe(false);
-    expect(result.message).toContain('verified is false');
+    expect(result.message).toContain('not proved');
     // Directory should still exist
     await expect(fs.access(projectDir)).resolves.toBeUndefined();
   });
 
   it('B064: rejects when project directory does not exist', async () => {
-    const { projectsRoot } = await createProjectFixture(tmpRoot);
+    const { projectsRoot, projectDir } = await createProjectFixture(tmpRoot);
     const missingDir = path.join(projectsRoot, 'b99-nonexistent');
 
-    const result = await deleteLocalProject(missingDir, projectsRoot, true);
+    const result = await deleteLocalProject({ ...(await passedProof(projectDir, tmpRoot)), from: missingDir }, projectsRoot);
 
     expect(result.success).toBe(false);
     expect(result.message).toContain('does not exist');
@@ -179,13 +190,20 @@ describe('deleteHoldingProject — safety chain', () => {
     await fs.rm(tmpRoot, { recursive: true, force: true });
   });
 
-  it('B064: allows valid path inside holdingRoot (verified=true)', async () => {
+  async function somewhere(): Promise<CopyProof> {
+    const dir = path.join(tmpRoot, 'other');
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, 'clip.txt'), 'data');
+    return passedProof(dir, tmpRoot);
+  }
+
+  it('B064: allows valid path inside holdingRoot (proof passed)', async () => {
     const holdingRoot = path.join(tmpRoot, 'holding');
     const holdingDir = path.join(holdingRoot, 'b72-test-project');
     await fs.mkdir(holdingDir, { recursive: true });
     await fs.writeFile(path.join(holdingDir, 'clip.txt'), 'data');
 
-    const result = await deleteHoldingProject(holdingDir, holdingRoot, true);
+    const result = await deleteHoldingProject(await passedProof(holdingDir, tmpRoot), holdingRoot);
 
     expect(result.success).toBe(true);
     await expect(fs.access(holdingDir)).rejects.toThrow();
@@ -196,7 +214,7 @@ describe('deleteHoldingProject — safety chain', () => {
     await fs.mkdir(holdingRoot, { recursive: true });
     const evilPath = path.join(os.tmpdir(), 'evil-holding');
 
-    const result = await deleteHoldingProject(evilPath, holdingRoot, true);
+    const result = await deleteHoldingProject({ ...(await somewhere()), from: evilPath }, holdingRoot);
 
     expect(result.success).toBe(false);
     expect(result.message).toContain('outside');
@@ -206,7 +224,7 @@ describe('deleteHoldingProject — safety chain', () => {
     const holdingRoot = path.join(tmpRoot, 'holding');
     await fs.mkdir(holdingRoot, { recursive: true });
 
-    const result = await deleteHoldingProject(holdingRoot, holdingRoot, true);
+    const result = await deleteHoldingProject({ ...(await somewhere()), from: holdingRoot }, holdingRoot);
 
     expect(result.success).toBe(false);
     expect(result.message).toContain('equals holdingRoot');
@@ -219,21 +237,21 @@ describe('deleteHoldingProject — safety chain', () => {
     // Traversal: goes inside holdingDir then up past holdingRoot
     const traversalPath = path.join(holdingDir, '..', '..', 'etc');
 
-    const result = await deleteHoldingProject(traversalPath, holdingRoot, true);
+    const result = await deleteHoldingProject({ ...(await somewhere()), from: traversalPath }, holdingRoot);
 
     expect(result.success).toBe(false);
     expect(result.message).toContain('outside');
   });
 
-  it('B064: rejects when verified is false', async () => {
+  it('B064: rejects when the proof did not pass', async () => {
     const holdingRoot = path.join(tmpRoot, 'holding');
     const holdingDir = path.join(holdingRoot, 'b72-test-project');
     await fs.mkdir(holdingDir, { recursive: true });
 
-    const result = await deleteHoldingProject(holdingDir, holdingRoot, false);
+    const result = await deleteHoldingProject({ ...(await somewhere()), from: holdingDir, ok: false }, holdingRoot);
 
     expect(result.success).toBe(false);
-    expect(result.message).toContain('verified is false');
+    expect(result.message).toContain('not proved');
     await expect(fs.access(holdingDir)).resolves.toBeUndefined();
   });
 
@@ -242,7 +260,7 @@ describe('deleteHoldingProject — safety chain', () => {
     await fs.mkdir(holdingRoot, { recursive: true });
     const missingDir = path.join(holdingRoot, 'b99-nonexistent');
 
-    const result = await deleteHoldingProject(missingDir, holdingRoot, true);
+    const result = await deleteHoldingProject({ ...(await somewhere()), from: missingDir }, holdingRoot);
 
     expect(result.success).toBe(false);
     expect(result.message).toContain('does not exist');
@@ -291,21 +309,35 @@ describe('verifyHoldingMatch', () => {
     expect(result.holdingFiles).toBeGreaterThan(result.localFiles);
   });
 
-  it('B065: returns match:true when file counts match even if bytes differ', async () => {
-    // B065: match is file-count-only. Byte totals drift across filesystems due to
-    // .DS_Store churn, resource forks, and extended attributes — not a reliable signal.
+  it('returns match:false when a file differs in size, though the count matches', async () => {
     const { projectDir } = await createProjectFixture(tmpRoot);
-    const holdingRoot = path.join(tmpRoot, 'holding');
-    const holdingDir = await mirrorToHolding(projectDir, holdingRoot);
-
-    // Same file count, but different bytes — write different content
-    await fs.writeFile(path.join(holdingDir, 'recordings', 'clip.txt'), 'different content that is much longer');
+    const holdingDir = await mirrorToHolding(projectDir, path.join(tmpRoot, 'holding'));
+    await fs.writeFile(path.join(holdingDir, 'recordings', 'clip.txt'), 'much longer content here');
 
     const result = await verifyHoldingMatch(projectDir, holdingDir);
 
-    expect(result.match).toBe(true); // B065: file counts equal → match
-    expect(result.localFiles).toBe(result.holdingFiles); // same count
-    expect(result.localBytes).not.toBe(result.holdingBytes); // bytes differ but ignored
+    expect(result.localFiles).toBe(result.holdingFiles);
+    expect(result.match).toBe(false);
+  });
+
+  it('returns match:false when the names differ, though count and size match', async () => {
+    const { projectDir } = await createProjectFixture(tmpRoot);
+    const holdingDir = await mirrorToHolding(projectDir, path.join(tmpRoot, 'holding'));
+    await fs.rename(
+      path.join(holdingDir, 'recordings', 'clip.txt'),
+      path.join(holdingDir, 'recordings', 'clap.txt')
+    );
+
+    expect((await verifyHoldingMatch(projectDir, holdingDir)).match).toBe(false);
+  });
+
+  it('ignores the files macOS makes', async () => {
+    const { projectDir } = await createProjectFixture(tmpRoot);
+    const holdingDir = await mirrorToHolding(projectDir, path.join(tmpRoot, 'holding'));
+    await fs.writeFile(path.join(projectDir, '.DS_Store'), 'junk');
+    await fs.writeFile(path.join(holdingDir, 'recordings', '._clip.txt'), 'junk');
+
+    expect((await verifyHoldingMatch(projectDir, holdingDir)).match).toBe(true);
   });
 
   it('B064: returns match:false (not throws) when holdingDir does not exist', async () => {
@@ -399,6 +431,7 @@ describe('restoreFromHolding — rsync args', () => {
     expect(lastSpawnArgs!.args).toEqual([
       '-a',
       ...holdExcludeArgs(),
+      '--ignore-existing',
       holdingDir + '/',
       localDir + '/',
     ]);
@@ -569,22 +602,13 @@ describe('getHoldStatus', () => {
 // ---------------------------------------------------------------------------
 
 describe('holdExcludeArgs — rsync exclude patterns', () => {
-  it('WU3: returns --exclude flag pairs for all HOLD_EXCLUDES', () => {
-    const args = holdExcludeArgs();
-
-    // Each pattern should produce ['--exclude', pattern]
-    expect(args.length).toBe(HOLD_EXCLUDES.length * 2);
-    for (let i = 0; i < HOLD_EXCLUDES.length; i++) {
-      expect(args[i * 2]).toBe('--exclude');
-      expect(args[i * 2 + 1]).toBe(HOLD_EXCLUDES[i]);
-    }
-  });
-
-  it('WU3: includes -trash/, s3-staging/, .DS_Store, and ._* patterns', () => {
-    expect(HOLD_EXCLUDES).toContain('-trash/');
-    expect(HOLD_EXCLUDES).toContain('s3-staging/');
-    expect(HOLD_EXCLUDES).toContain('.DS_Store');
-    expect(HOLD_EXCLUDES).toContain('._*');
+  it('WU3: leaves out only the files macOS makes, never a folder', () => {
+    expect(HOLD_EXCLUDES).toEqual(['.DS_Store', '._*']);
+    // Includes for folders come first: rsync takes the first rule that matches.
+    expect(holdExcludeArgs()).toEqual([
+      '--include', '.DS_Store/', '--include', '._*/',
+      '--exclude', '.DS_Store', '--exclude', '._*',
+    ]);
   });
 
   it('WU3: holdProject rsync args include exclude patterns', async () => {
@@ -600,8 +624,8 @@ describe('holdExcludeArgs — rsync exclude patterns', () => {
       const args = lastSpawnArgs!.args;
       expect(args[0]).toBe('-a');
       expect(args).toContain('--exclude');
-      expect(args).toContain('-trash/');
-      expect(args).toContain('s3-staging/');
+      expect(args).not.toContain('-trash/');
+      expect(args).not.toContain('s3-staging/');
     } finally {
       await fs.rm(tmpRoot, { recursive: true, force: true });
     }
@@ -621,117 +645,10 @@ describe('holdExcludeArgs — rsync exclude patterns', () => {
       const args = lastSpawnArgs!.args;
       expect(args[0]).toBe('-a');
       expect(args).toContain('--exclude');
-      expect(args).toContain('-trash/');
-      expect(args).toContain('s3-staging/');
+      expect(args).not.toContain('-trash/');
+      expect(args).not.toContain('s3-staging/');
     } finally {
       await fs.rm(tmpRoot, { recursive: true, force: true });
     }
-  });
-});
-
-// ---------------------------------------------------------------------------
-// storage-panel: matchesExcludePattern — pattern semantics
-// ---------------------------------------------------------------------------
-describe('matchesExcludePattern', () => {
-  it('matches literal file name', () => {
-    expect(matchesExcludePattern('.DS_Store', false, ['.DS_Store'])).toBe(true);
-    expect(matchesExcludePattern('other.txt', false, ['.DS_Store'])).toBe(false);
-  });
-
-  it('matches wildcard pattern like ._*', () => {
-    expect(matchesExcludePattern('._hidden', false, ['._*'])).toBe(true);
-    expect(matchesExcludePattern('_hidden', false, ['._*'])).toBe(false);
-    expect(matchesExcludePattern('data.txt', false, ['._*'])).toBe(false);
-  });
-
-  it('trailing slash restricts to directories', () => {
-    expect(matchesExcludePattern('-trash', true, ['-trash/'])).toBe(true);
-    expect(matchesExcludePattern('-trash', false, ['-trash/'])).toBe(false);
-  });
-
-  it('checks all HOLD_EXCLUDES together', () => {
-    expect(matchesExcludePattern('-trash', true, HOLD_EXCLUDES)).toBe(true);
-    expect(matchesExcludePattern('s3-staging', true, HOLD_EXCLUDES)).toBe(true);
-    expect(matchesExcludePattern('.DS_Store', false, HOLD_EXCLUDES)).toBe(true);
-    expect(matchesExcludePattern('._afile', false, HOLD_EXCLUDES)).toBe(true);
-    expect(matchesExcludePattern('recordings', true, HOLD_EXCLUDES)).toBe(false);
-    expect(matchesExcludePattern('clip.mov', false, HOLD_EXCLUDES)).toBe(false);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// storage-panel: verifyDirsMatch — treats HOLD_EXCLUDES as invisible on both
-// sides, so macOS junk present only in the source never causes a spurious
-// verification failure after a clean rsync --exclude transfer.
-// Regression: c36-archon-bmad archive had local=99 / published=92 because
-// .DS_Store + -trash/ entries existed locally but were excluded by rsync —
-// verifyDirsMatch flagged it as failed and skipped the local deletion.
-// ---------------------------------------------------------------------------
-describe('verifyDirsMatch — excluded files ignored', () => {
-  let tmpRoot: string;
-
-  beforeEach(async () => {
-    tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'verify-dirs-'));
-  });
-
-  afterEach(async () => {
-    await fs.rm(tmpRoot, { recursive: true, force: true });
-  });
-
-  it('ok=true when real files match and only excluded files differ', async () => {
-    const src = path.join(tmpRoot, 'src');
-    const dest = path.join(tmpRoot, 'dest');
-    await fs.mkdir(path.join(src, 'recordings'), { recursive: true });
-    await fs.mkdir(path.join(dest, 'recordings'), { recursive: true });
-
-    // Real payload on both sides — identical
-    await fs.writeFile(path.join(src, 'recordings', 'a.mov'), 'aaaa');
-    await fs.writeFile(path.join(dest, 'recordings', 'a.mov'), 'aaaa');
-
-    // Excluded noise only on src — this is what rsync would skip
-    await fs.writeFile(path.join(src, '.DS_Store'), 'junk');
-    await fs.writeFile(path.join(src, 'recordings', '.DS_Store'), 'junk');
-    await fs.mkdir(path.join(src, '-trash'), { recursive: true });
-    await fs.writeFile(path.join(src, '-trash', 'old.mov'), 'garbage');
-    await fs.mkdir(path.join(src, 's3-staging'), { recursive: true });
-    await fs.writeFile(path.join(src, 's3-staging', 'sent.zip'), 'zzz');
-    await fs.writeFile(path.join(src, '._metadata'), 'resource-fork');
-
-    const v = await verifyDirsMatch(src, dest);
-    expect(v.ok).toBe(true);
-    expect(v.srcFiles).toBe(1);
-    expect(v.destFiles).toBe(1);
-    expect(v.srcBytes).toBe(v.destBytes);
-  });
-
-  it('ok=false when a real file is missing on dest', async () => {
-    const src = path.join(tmpRoot, 'src');
-    const dest = path.join(tmpRoot, 'dest');
-    await fs.mkdir(path.join(src, 'recordings'), { recursive: true });
-    await fs.mkdir(path.join(dest, 'recordings'), { recursive: true });
-
-    await fs.writeFile(path.join(src, 'recordings', 'a.mov'), 'aaaa');
-    await fs.writeFile(path.join(src, 'recordings', 'b.mov'), 'bbbb');
-    await fs.writeFile(path.join(dest, 'recordings', 'a.mov'), 'aaaa');
-    // b.mov missing on dest — real partial copy
-
-    const v = await verifyDirsMatch(src, dest);
-    expect(v.ok).toBe(false);
-    expect(v.srcFiles).toBe(2);
-    expect(v.destFiles).toBe(1);
-  });
-
-  it('ok=false when real file bytes differ', async () => {
-    const src = path.join(tmpRoot, 'src');
-    const dest = path.join(tmpRoot, 'dest');
-    await fs.mkdir(src, { recursive: true });
-    await fs.mkdir(dest, { recursive: true });
-
-    await fs.writeFile(path.join(src, 'a.mov'), 'aaaa');
-    await fs.writeFile(path.join(dest, 'a.mov'), 'aa'); // truncated
-
-    const v = await verifyDirsMatch(src, dest);
-    expect(v.ok).toBe(false);
-    expect(v.srcBytes).not.toBe(v.destBytes);
   });
 });

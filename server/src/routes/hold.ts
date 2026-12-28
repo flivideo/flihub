@@ -12,6 +12,7 @@ import {
   deleteLocalProject,
   deleteHoldingProject,
 } from '../utils/holdUtils.js';
+import { proveCopy, whyNot } from '../utils/provenCopy.js';
 import { updateDiskCacheHoldData, invalidateDiskCacheEntry } from './projects.js';
 import {
   buildArchiveRow,
@@ -161,23 +162,18 @@ export function createHoldRoutes(getConfig: () => Config): Router {
         return;
       }
 
-      // B064: Gate — verify HOLDING matches local before allowing delete
-      const verification = await verifyHoldingMatch(projectDir, holdingDir);
-      if (!verification.match) {
+      // Gate — every file fingerprinted on both sides, in this run
+      const proof = await proveCopy(projectDir, holdingDir);
+      if (!proof.ok) {
         res.status(400).json({
           success: false,
-          error: 'HOLDING copy does not match local — run hold again before deleting local',
-          verification,
+          error: `Not deleted: ${whyNot(proof, 'this Mac', 'the T7')}. Nothing was deleted.`,
         });
         return;
       }
 
       // B064: All gates passed — delete local
-      const result = await deleteLocalProject(
-        projectDir,
-        expandPath(config.projectsRootDirectory),
-        true
-      );
+      const result = await deleteLocalProject(proof, expandPath(config.projectsRootDirectory));
 
       // B064: Invalidate disk cache on successful delete
       if (result.success) {
@@ -302,19 +298,18 @@ export function createHoldRoutes(getConfig: () => Config): Router {
         return;
       }
 
-      // B064: Gate — verify HOLDING matches local before allowing delete
-      const verification = await verifyHoldingMatch(projectDir, holdingDir);
-      if (!verification.match) {
+      // Gate — every file fingerprinted on both sides, in this run
+      const proof = await proveCopy(holdingDir, projectDir);
+      if (!proof.ok) {
         res.status(400).json({
           success: false,
-          error: 'HOLDING copy does not match local — verify before deleting holding',
-          verification,
+          error: `Not deleted: ${whyNot(proof, 'the T7', 'this Mac')}. Nothing was deleted.`,
         });
         return;
       }
 
       // B064: All gates passed — delete holding
-      const result = await deleteHoldingProject(holdingDir, holdingRoot, true);
+      const result = await deleteHoldingProject(proof, holdingRoot);
 
       res.json(result);
     } catch (error) {
@@ -519,18 +514,18 @@ export function createHoldRoutes(getConfig: () => Config): Router {
         const projectDir = resolveProjectDir(config, code);
         const holdingDir = path.join(holdingRoot, path.basename(projectDir));
 
-        // Verify HOLDING matches local before deleting — same gate as DELETE /:code/local
-        const verification = await verifyHoldingMatch(projectDir, holdingDir);
-        if (!verification.match) {
+        // Same proof as DELETE /:code/local
+        const proof = await proveCopy(projectDir, holdingDir);
+        if (!proof.ok) {
           results.push({
             projectCode: code,
             ok: false,
-            error: 'HOLDING copy does not match local',
+            error: `Not deleted: ${whyNot(proof, 'this Mac', 'the T7')}. Nothing was deleted.`,
           });
           continue;
         }
 
-        const del = await deleteLocalProject(projectDir, projectsRoot, true);
+        const del = await deleteLocalProject(proof, projectsRoot);
         if (!del.success) {
           results.push({
             projectCode: code,

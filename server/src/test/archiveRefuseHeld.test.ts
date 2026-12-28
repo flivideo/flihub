@@ -1,5 +1,5 @@
-// A project with anything on the holding drive is not archived: the buttons could lose files that are
-// only there. Real temp folders, real rsync, through the real routes. Made-up projects only.
+// Archiving a project that has files on the holding drive: nothing that is only there may be lost.
+// Real temp folders, real rsync, through the real routes. Made-up projects only.
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import os from 'node:os';
@@ -10,8 +10,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createStorageRoutes } from '../routes/storage.js';
 import type { Config } from '../../../shared/types.js';
 
-const OFF =
-  'Archive is switched off for a project held on a drive: it could lose files that are only there. Nothing was changed.';
 const CANT_TELL =
   "Can't check the holding drive, so nothing was archived. Plug it in and try again. Nothing was changed.";
 const CODE = 'z01-made-up';
@@ -77,6 +75,14 @@ function app(overrides: Partial<Config> = {}) {
 const post = (verb: 'archive' | 'held-archive', overrides: Partial<Config> = {}) =>
   request(app(overrides)).post(`/api/projects/${CODE}/${verb}`).send({});
 
+/** The contents of every file, wherever it is now. */
+const contents = () => new Set(Object.values(everything()).filter((v) => v !== 'folder'));
+
+/** Nothing that was here before is gone. */
+function nothingLost(before: Set<string>) {
+  expect([...before].filter((hash) => !contents().has(hash))).toEqual([]);
+}
+
 async function refused(
   verb: 'archive' | 'held-archive',
   message: string,
@@ -92,32 +98,66 @@ async function refused(
   expect(everything()).toEqual(before);
 }
 
-describe('held-archive is switched off', () => {
+describe('held-archive keeps what is only on the drive', () => {
   it('keeps a transcript and a project file that are only on the drive', async () => {
     put(projects, 'assets/img.png', 'picture');
     put(holding, 'recordings/01-1-intro.mov', 'footage');
     put(holding, 'hub/transcripts/01-1-intro.txt', 'words');
     put(holding, 'project.json', '{}');
-    await refused('held-archive', OFF);
+    const before = contents();
+    const res = await post('held-archive');
+    expect([res.status, res.body]).toEqual([200, { success: true, newState: 'archived' }]);
+    nothingLost(before);
+    for (const file of ['hub/transcripts/01-1-intro.txt', 'project.json', 'assets/img.png']) {
+      expect(fs.existsSync(path.join(published, CODE, file))).toBe(true);
+    }
+    expect(fs.existsSync(path.join(projects, CODE))).toBe(false);
+    expect(fs.existsSync(path.join(holding, CODE))).toBe(false);
+  });
+
+  it('refuses when a held file differs from the one here, and keeps both', async () => {
+    put(projects, 'notes.md', 'newer notes');
+    put(holding, 'notes.md', 'older notes');
+    put(holding, 'recordings/01-1-intro.mov', 'footage');
+    const res = await post('held-archive');
+    expect(res.status).toBe(500);
+    expect(res.body.error).toBe(
+      `Not archived: 1 file on the archive differs from the held copy (notes.md). Nothing was deleted. A partial copy is left at ${path.join(published, CODE)}.`
+    );
+    expect(fs.readFileSync(path.join(projects, CODE, 'notes.md'), 'utf8')).toBe('newer notes');
+    expect(fs.readFileSync(path.join(holding, CODE, 'notes.md'), 'utf8')).toBe('older notes');
+    expect(fs.existsSync(path.join(holding, CODE, 'recordings', '01-1-intro.mov'))).toBe(true);
   });
 });
 
-describe('archive refuses while the drive holds anything of the project', () => {
+describe('archive with files of the project on the holding drive', () => {
   beforeEach(() => {
     put(projects, 'recordings/01-1-intro.mov', 'footage');
     put(projects, 'notes.md', 'notes');
   });
 
+  /** Archive goes ahead on the proof of its own copy, and does not touch the holding drive. */
+  async function archivedLeavingHolding() {
+    const before = contents();
+    const held = everything(path.join(holding, CODE));
+    const res = await post('archive');
+    expect(res.status).toBe(200);
+    expect(everything(path.join(holding, CODE))).toEqual(held);
+    nothingLost(before);
+    expect(fs.existsSync(path.join(published, CODE, 'recordings', '01-1-intro.mov'))).toBe(true);
+    expect(fs.existsSync(path.join(projects, CODE))).toBe(false);
+  }
+
   it('files in holding', async () => {
     put(holding, 'transcripts/01-1-intro.txt', 'words');
-    await refused('archive', OFF);
+    await archivedLeavingHolding();
   });
 
   it.each(['-trash/old.mov', 's3-staging/cut.mov', 'recordings/-trash/old.mov'])(
     'only %s in holding',
     async (file) => {
       put(holding, file, 'only here');
-      await refused('archive', OFF);
+      await archivedLeavingHolding();
     }
   );
 

@@ -16,6 +16,12 @@ const mockDeleteHoldingProject = vi.fn();
 const mockRestoreFromHolding = vi.fn();
 const mockCheckSsdMounted = vi.fn();
 const mockGetDirStats = vi.fn();
+const mockProveCopy = vi.fn();
+
+vi.mock('../utils/provenCopy.js', () => ({
+  proveCopy: (...args: unknown[]) => mockProveCopy(...args),
+  whyNot: () => '1 file on the T7 differs from this Mac (clip.mov)',
+}));
 
 vi.mock('../utils/holdUtils.js', () => ({
   getHoldStatus: (...args: unknown[]) => mockGetHoldStatus(...args),
@@ -211,6 +217,25 @@ describe('POST /batch-delete-local', () => {
       holdingBytes: 100,
     });
     mockDeleteLocalProject.mockResolvedValue({ success: true, message: 'deleted' });
+    mockProveCopy.mockResolvedValue({ ok: true });
+  });
+
+  it('refuses, and deletes nothing, when the proof does not pass', async () => {
+    setFixtures({ 'proj-a': { state: 'held-local', localBytes: 100, heldBytes: 100 } });
+    mockProveCopy.mockResolvedValue({ ok: false });
+    const { app } = createApp();
+    const res = await request(app)
+      .post('/api/projects/batch-delete-local')
+      .send({ projects: ['proj-a'] });
+
+    expect(res.body.results).toEqual([
+      {
+        projectCode: 'proj-a',
+        ok: false,
+        error: 'Not deleted: 1 file on the T7 differs from this Mac (clip.mov). Nothing was deleted.',
+      },
+    ]);
+    expect(mockDeleteLocalProject).not.toHaveBeenCalled();
   });
 
   it('WU3: returns 400 for empty array', async () => {

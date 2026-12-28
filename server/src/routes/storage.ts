@@ -3,13 +3,15 @@
 // Endpoints:
 //   GET  /api/projects/:code/storage-tree
 //   POST /api/projects/:code/hold           — evacuate HEAVY subfolders to HOLDING (person only; throwaway projects only for now)
-//   POST /api/projects/:code/restore-held   — restore HEAVY subfolders from HOLDING
-//   POST /api/projects/:code/archive        — copy whole folder to PUBLISHED, delete local
+//   POST /api/projects/:code/restore-held   — bring back from HOLDING whatever isn't here
+//   POST /api/projects/:code/archive        — copy whole folder to PUBLISHED, prove it, delete local
+//   POST /api/projects/:code/held-archive   — the same from a held project, then remove the held copy
 //   POST /api/projects/:code/unarchive      — copy whole folder from PUBLISHED back to local
 //
 // All mutations:
 //   - Re-derive state from disk before acting (never trust client-supplied state).
 //   - Pass holdExcludeArgs() to every rsync call.
+//   - Delete a project copy only through `deleteProven` (utils/provenCopy.ts).
 //   - Write flat: `<brand>/<code>/` — never with range buckets.
 //   - Never touch youtube-FAILS.
 //   - Refuse when tree.degraded === true (P8).
@@ -29,11 +31,19 @@ import { expandPath, queryString } from '../utils/pathUtils.js';
 import {
   holdExcludeArgs,
   checkSsdMounted,
-  getDirStats,
   holdingHas,
   spawnAsync,
-  verifyDirsMatch,
 } from '../utils/holdUtils.js';
+import {
+  NO_FILES,
+  NOTHING_DELETED,
+  deleteProven,
+  hasNoFiles,
+  proveContained,
+  proveCopy,
+  whyNot,
+  type CopyProof,
+} from '../utils/provenCopy.js';
 import {
   heavySubfoldersFor,
   getStorageTree,
@@ -53,10 +63,10 @@ import type {
   StorageActivityResponse,
 } from '../../../shared/types.js';
 
-const HELD_REFUSAL =
-  'Archive is switched off for a project held on a drive: it could lose files that are only there. Nothing was changed.';
 const CANT_CHECK_HOLDING =
   "Can't check the holding drive, so nothing was archived. Plug it in and try again. Nothing was changed.";
+const PUBLISHED_HAS_CONTENT =
+  'PUBLISHED destination already has content for this project; resolve manually before archiving';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -97,6 +107,30 @@ function okResponse(newState: StorageState): StorageMutationResponse {
 
 function errResponse(error: string, newState?: StorageState): StorageMutationResponse {
   return { success: false, error, ...(newState ? { newState } : {}) };
+}
+
+/** Copy what `from` has into `to`. A failure is returned, not thrown: the proof then names the files. */
+async function copyInto(from: string, to: string, extra: string[] = []): Promise<unknown> {
+  try {
+    await fs.mkdir(to, { recursive: true });
+    await spawnAsync('rsync', ['-a', ...holdExcludeArgs(), ...extra, from + '/', to + '/']);
+    return null;
+  } catch (err) {
+    return err;
+  }
+}
+
+/** Copy, then fingerprint both sides. `why` is set when anything stands in the way of deleting `from`. */
+async function copyAndProve(
+  from: string,
+  to: string,
+  fromName: string,
+  toName: string,
+): Promise<{ proof: CopyProof; why: string }> {
+  const failed = await copyInto(from, to);
+  const proof = await proveCopy(from, to);
+  if (!proof.ok) return { proof, why: whyNot(proof, fromName, toName) };
+  return { proof, why: failed ? `the copy failed (${String(failed)})` : '' };
 }
 
 // ---------------------------------------------------------------------------
@@ -166,7 +200,7 @@ export function createStorageRoutes(
   // Light files + folder shell stay on local.
   //
   // P3: transactional two-pass —
-  //   Pass 1: rsync+verify every heavy subfolder to HOLDING. If ANY fails,
+  //   Pass 1: rsync every heavy subfolder to HOLDING and prove it. If ANY fails,
   //           STOP and return 500 with no local deletion. HOLDING may have
   //           partial copies of subfolders already rsynced — caller is told
   //           which so they can clean up manually.
@@ -247,10 +281,9 @@ export function createStorageRoutes(
       // Ensure destination exists
       await fs.mkdir(holdingDir, { recursive: true });
 
-      // P3 Pass 1: rsync + verify every heavy subfolder that exists locally.
-      const excludeArgs = holdExcludeArgs();
-      const verifiedSubfolders: string[] = [];
-      const rsyncedSubfolders: string[] = []; // for caller cleanup hint on failure
+      // P3 Pass 1: copy and prove every heavy subfolder that exists locally.
+      const proofs: { sub: string; proof: CopyProof }[] = [];
+      const copied: string[] = []; // for caller cleanup hint on failure
 
       for (const sub of await heavySubfoldersFor(localDir, holdingDir)) {
         const src = path.join(localDir, sub);
@@ -273,37 +306,38 @@ export function createStorageRoutes(
           );
           return;
         }
-        try {
-          await spawnAsync('rsync', ['-a', ...excludeArgs, src + '/', dest + '/']);
-        } catch (err) {
+        copied.push(sub);
+        const { proof, why } = await copyAndProve(src, dest, 'this Mac', 'the T7');
+        // A folder with no files on either side has nothing to hold: it is left where it is.
+        if (proof.problem === NO_FILES) {
+          continue;
+        }
+        if (why) {
           res.status(500).json(
             errResponse(
-              `Hold Pass-1 rsync failed for '${sub}': ${String(err)}. Local NOT modified. Partial copies in HOLDING may need manual cleanup for: ${rsyncedSubfolders.concat(sub).join(', ')}`,
+              `Not held: in '${sub}', ${why}. Nothing was deleted. A partial copy is left in ${holdingDir} (${copied.join(', ')}).`,
               tree.state,
             ),
           );
           return;
         }
-        rsyncedSubfolders.push(sub);
-
-        // P4: verify with both fileCount AND totalBytes
-        const v = await verifyDirsMatch(src, dest);
-        if (!v.ok) {
-          res.status(500).json(
-            errResponse(
-              `Hold verification failed for '${sub}': local=${v.srcFiles} files/${v.srcBytes} bytes, holding=${v.destFiles} files/${v.destBytes} bytes. Local NOT deleted. Partial copies in HOLDING may need manual cleanup for: ${rsyncedSubfolders.join(', ')}`,
-              tree.state,
-            ),
-          );
-          return;
-        }
-        verifiedSubfolders.push(sub);
+        proofs.push({ sub, proof });
       }
 
-      // P3 Pass 2: ALL verifications passed — now delete from local.
-      for (const sub of verifiedSubfolders) {
-        const src = path.join(localDir, sub);
-        await fs.rm(src, { recursive: true, force: true });
+      // P3 Pass 2: ALL proofs passed — now delete from local.
+      const removed: string[] = [];
+      for (const { sub, proof } of proofs) {
+        const result = await deleteProven(proof, localDir);
+        if (!result.ok) {
+          const moved = removed.length
+            ? `Already moved to the T7, every file checked: ${removed.join(', ')}.`
+            : result.after;
+          res
+            .status(500)
+            .json(errResponse(`Not held: '${sub}': ${result.reason}. ${moved}`, tree.state));
+          return;
+        }
+        removed.push(sub);
       }
 
       await logActivity(code, 'hold', tree.sizes.heavyTotal);
@@ -316,7 +350,7 @@ export function createStorageRoutes(
 
   // -------------------------------------------------------------------------
   // POST /:code/restore-held
-  // Restore HEAVY subfolders from HOLDING → local. HOLDING copy stays.
+  // Bring back whatever the held copy has that isn't here. HOLDING copy stays.
   // -------------------------------------------------------------------------
   router.post('/:code/restore-held', async (req: Request, res: Response) => {
     const code = queryString(req.params.code);
@@ -369,21 +403,11 @@ export function createStorageRoutes(
         return;
       }
 
-      // Ensure local dir exists
-      await fs.mkdir(localDir, { recursive: true });
-
-      const excludeArgs = holdExcludeArgs();
-      for (const sub of await heavySubfoldersFor(localDir, holdingDir)) {
-        const src = path.join(holdingDir, sub);
-        const dest = path.join(localDir, sub);
-        try {
-          const stat = await fs.stat(src);
-          if (!stat.isDirectory()) continue;
-        } catch {
-          continue;
-        }
-        await fs.mkdir(dest, { recursive: true });
-        await spawnAsync('rsync', ['-a', ...excludeArgs, src + '/', dest + '/']);
+      // Everything in the held copy that isn't here. A file already here is never overwritten.
+      const failed = await copyInto(holdingDir, localDir, ['--ignore-existing']);
+      if (failed) {
+        res.status(500).json(errResponse(`Restore failed: ${String(failed)}`, tree.state));
+        return;
       }
 
       await logActivity(code, 'restore-held', tree.sizes.heldTotal);
@@ -397,10 +421,10 @@ export function createStorageRoutes(
   // -------------------------------------------------------------------------
   // POST /:code/archive
   // Copy WHOLE local folder → PUBLISHED/<brand>/<code>/ (flat, no buckets),
-  // verify, then delete local folder entirely.
+  // prove every file, then delete local folder entirely.
   //
   // P1: refuse when PUBLISHED destination already has real content.
-  // P4: verify by fileCount AND totalBytes (reusing verifyDirsMatch).
+  // P4: every file fingerprinted on both sides (utils/provenCopy.ts).
   // -------------------------------------------------------------------------
   router.post('/:code/archive', async (req: Request, res: Response) => {
     const code = queryString(req.params.code);
@@ -429,13 +453,10 @@ export function createStorageRoutes(
         return;
       }
 
-      // Archive deletes the local project: not while the holding drive has, or may have, files of it.
-      if (holdingRoot) {
-        const held = await holdingHas(holdingRoot, code);
-        if (held !== 'nothing') {
-          res.status(409).json(errResponse(held === 'unknown' ? CANT_CHECK_HOLDING : HELD_REFUSAL));
-          return;
-        }
+      // Not while we can't tell what the holding drive has of this project.
+      if (holdingRoot && (await holdingHas(holdingRoot, code)) === 'unknown') {
+        res.status(409).json(errResponse(CANT_CHECK_HOLDING));
+        return;
       }
 
       const tree = await getStorageTree(code, {
@@ -470,50 +491,32 @@ export function createStorageRoutes(
       }
 
       // P1: refuse when the PUBLISHED destination already has real content.
-      // hasAnyContent is computed via getDirStats which already filters
-      // .DS_Store / ._* (see getDirStats → readdir → isFile + stat walk).
-      if (await pathExists(publishedDir)) {
-        const existing = await getDirStats(publishedDir);
-        if (existing.fileCount > 0) {
-          res.status(409).json(
-            errResponse(
-              'PUBLISHED destination already has content for this project; resolve manually before archiving',
-              tree.state,
-            ),
-          );
-          return;
-        }
+      if ((await pathExists(publishedDir)) && !(await hasNoFiles(publishedDir))) {
+        res.status(409).json(errResponse(PUBLISHED_HAS_CONTENT, tree.state));
+        return;
       }
 
-      await fs.mkdir(publishedDir, { recursive: true });
-
-      const excludeArgs = holdExcludeArgs();
-      await spawnAsync('rsync', ['-a', ...excludeArgs, localDir + '/', publishedDir + '/']);
-
-      // P4: verify by file count AND total bytes (reuse verifyDirsMatch)
-      const v = await verifyDirsMatch(localDir, publishedDir);
-      if (!v.ok) {
+      const { proof, why } = await copyAndProve(localDir, publishedDir, 'this Mac', 'the T7');
+      if (why) {
         res.status(500).json(
           errResponse(
-            `Archive verification failed: local=${v.srcFiles} files/${v.srcBytes} bytes, published=${v.destFiles} files/${v.destBytes} bytes. Local NOT deleted.`,
+            `Not archived: ${why}. Nothing was deleted. A partial copy is left at ${publishedDir}.`,
             tree.state,
           ),
         );
         return;
       }
 
-      // Safety: must be inside projectsRoot and not equal to it
-      const resolvedLocal = path.resolve(localDir);
-      const resolvedRoot = path.resolve(projectsRoot);
-      if (
-        resolvedLocal === resolvedRoot ||
-        !resolvedLocal.startsWith(resolvedRoot + path.sep)
-      ) {
-        res.status(500).json(errResponse('Safety gate: resolved local path is outside projectsRoot'));
+      const result = await deleteProven(proof, projectsRoot);
+      if (!result.ok) {
+        res.status(500).json(
+          errResponse(
+            `Not archived: ${result.reason}. ${result.after} The copy is left at ${publishedDir}.`,
+            tree.state,
+          ),
+        );
         return;
       }
-
-      await fs.rm(localDir, { recursive: true, force: true });
 
       await logActivity(code, 'archive', tree.sizes.localTotal);
       res.json(okResponse('archived'));
@@ -591,10 +594,8 @@ export function createStorageRoutes(
         return;
       }
 
-      await fs.mkdir(localDir, { recursive: true });
-
-      const excludeArgs = holdExcludeArgs();
-      await spawnAsync('rsync', ['-a', ...excludeArgs, publishedDir + '/', localDir + '/']);
+      const failed = await copyInto(publishedDir, localDir);
+      if (failed) throw failed;
 
       await logActivity(code, 'unarchive', tree.sizes.archivedTotal);
       res.json(okResponse('active'));
@@ -605,15 +606,120 @@ export function createStorageRoutes(
   });
 
   // -------------------------------------------------------------------------
-  // POST /:code/held-archive — switched off: it brought back only the video folders, then deleted the
-  // whole held copy. The full fix rewrites it: flihub-archive-proven-copy-plan.md.
+  // POST /:code/held-archive — Held → Archived, in one go:
+  //   1) bring back everything in the held copy that isn't here (never overwriting)
+  //   2) copy the whole project to PUBLISHED and prove it
+  //   3) prove that everything in the held copy is in PUBLISHED
+  //   4) only with both proofs good: delete local, then holding
   // -------------------------------------------------------------------------
-  router.post('/:code/held-archive', (req: Request, res: Response) => {
-    if (!isValidCode(queryString(req.params.code))) {
+  router.post('/:code/held-archive', async (req: Request, res: Response) => {
+    const code = queryString(req.params.code);
+    if (!isValidCode(code)) {
       res.status(400).json(errResponse('Invalid project code'));
       return;
     }
-    res.status(409).json(errResponse(HELD_REFUSAL));
+    const config = getConfig();
+    const { projectsRoot, holdingRoot, publishedRoot } = resolveRoots(config);
+
+    if (!projectsRoot) {
+      res.status(400).json(errResponse('projectsRootDirectory not configured'));
+      return;
+    }
+    if (!holdingRoot) {
+      res.status(400).json(errResponse('holdingPath not configured'));
+      return;
+    }
+    if (!publishedRoot) {
+      res.status(400).json(errResponse('publishedPath not configured'));
+      return;
+    }
+
+    const localDir = path.join(projectsRoot, code);
+    const holdingDir = path.join(holdingRoot, code);
+    const publishedDir = path.join(publishedRoot, code);
+
+    try {
+      if (!(await checkSsdMounted(holdingRoot))) {
+        res.status(400).json(errResponse('Holding SSD is not mounted'));
+        return;
+      }
+      if (!(await checkSsdMounted(publishedRoot))) {
+        res.status(400).json(errResponse('Published SSD is not mounted'));
+        return;
+      }
+
+      const tree = await getStorageTree(code, { projectsRoot, holdingRoot, publishedRoot });
+
+      // P8: refuse when storage is degraded
+      if (tree.degraded) {
+        res.status(409).json(
+          errResponse(
+            `Project is in a degraded storage state; resolve manually before mutating. Details: ${tree.error ?? 'unknown'}`,
+            tree.state,
+          ),
+        );
+        return;
+      }
+      if (tree.state !== 'held') {
+        res.status(400).json(
+          errResponse(`Cannot held-archive: project is in state '${tree.state}'`, tree.state),
+        );
+        return;
+      }
+      if ((await pathExists(publishedDir)) && !(await hasNoFiles(publishedDir))) {
+        res.status(409).json(errResponse(PUBLISHED_HAS_CONTENT, tree.state));
+        return;
+      }
+
+      const refuse = (why: string, left: string, after = NOTHING_DELETED) => {
+        res.status(500).json(errResponse(`Not archived: ${why}. ${after}${left}`, tree.state));
+      };
+
+      const failed = await copyInto(holdingDir, localDir, ['--ignore-existing']);
+      if (failed) {
+        const check = await proveContained(holdingDir, localDir);
+        refuse(
+          check.unreadable.length
+            ? whyNot(check, 'the T7', 'this Mac')
+            : `the held files could not be brought back (${String(failed)})`,
+          '',
+        );
+        return;
+      }
+
+      const published = await copyAndProve(localDir, publishedDir, 'this Mac', 'the T7');
+      const left = ` A partial copy is left at ${publishedDir}.`;
+      if (published.why) {
+        refuse(published.why, left);
+        return;
+      }
+      const held = await proveContained(holdingDir, publishedDir);
+      if (!held.ok) {
+        refuse(whyNot(held, 'the held copy', 'the archive'), left);
+        return;
+      }
+
+      const local = await deleteProven(published.proof, projectsRoot);
+      if (!local.ok) {
+        refuse(local.reason, left, local.after);
+        return;
+      }
+      const holdingGone = await deleteProven(held, holdingRoot);
+      if (!holdingGone.ok) {
+        res.status(500).json(
+          errResponse(
+            `Archived, and the local folder deleted, but the held copy was not removed: ${holdingGone.reason}. ${holdingGone.after} It is at ${holdingDir}.`,
+          ),
+        );
+        return;
+      }
+
+      await logActivity(code, 'held-archive', tree.sizes.heldTotal + tree.sizes.localTotal);
+      res.json(okResponse('archived'));
+    } catch (error) {
+      console.error(`[storage-panel] held-archive error for ${code}:`, error);
+      res.status(500).json(errResponse(String(error)));
+    }
   });
 
   // -------------------------------------------------------------------------
