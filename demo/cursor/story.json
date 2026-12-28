@@ -1,0 +1,119 @@
+{
+  "schema": "driver-story/1",
+  "app": "flihub",
+  "driver": "our-driver-kit",
+  "title": "File, title, park, unpark",
+  "start": "/#incoming",
+  "shots": [
+    {
+      "id": 1,
+      "title": "File the take",
+      "steps": [
+        {
+          "do": "type",
+          "target": {
+            "selector": "input[placeholder=\"01\"]"
+          },
+          "text": "05"
+        },
+        {
+          "do": "type",
+          "target": {
+            "selector": "input[placeholder=\"1\"]"
+          },
+          "text": "1"
+        },
+        {
+          "do": "type",
+          "target": {
+            "selector": "input[placeholder=\"intro\"]"
+          },
+          "text": "demo"
+        },
+        {
+          "do": "click",
+          "target": {
+            "selector": "button:text-is(\"Rename · Keep\") >> nth=0"
+          }
+        },
+        {
+          "do": "hold",
+          "ms": 1500
+        }
+      ],
+      "check": "filed"
+    },
+    {
+      "id": 2,
+      "title": "Title the chapter",
+      "steps": [
+        {
+          "do": "goto",
+          "path": "/#recordings"
+        },
+        {
+          "do": "click",
+          "target": {
+            "selector": "button:text-is(\"+ Chapter title\") >> nth=0"
+          }
+        },
+        {
+          "do": "type",
+          "target": {
+            "selector": "input[placeholder$=\" title\"]"
+          },
+          "text": "Sound off"
+        },
+        {
+          "do": "step",
+          "name": "enter"
+        }
+      ],
+      "check": "titled"
+    },
+    {
+      "id": 3,
+      "title": "Park",
+      "steps": [
+        {
+          "do": "click",
+          "target": {
+            "selector": "button:text-is(\"→ Park\") >> nth=0"
+          }
+        },
+        {
+          "do": "hold",
+          "ms": 1500
+        }
+      ],
+      "check": "parked"
+    },
+    {
+      "id": 4,
+      "title": "Unpark",
+      "steps": [
+        {
+          "do": "click",
+          "target": {
+            "selector": "button:text-is(\"← Unpark\") >> nth=0"
+          }
+        },
+        {
+          "do": "hold",
+          "ms": 800
+        },
+        {
+          "do": "hover",
+          "target": {
+            "selector": "text=\"Project Recordings\""
+          }
+        },
+        {
+          "do": "hold",
+          "ms": 1500
+        }
+      ],
+      "check": "unparked"
+    }
+  ]
+}
