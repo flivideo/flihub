@@ -149,6 +149,33 @@ export async function checkSsdMounted(holdingRoot: string): Promise<boolean> {
   }
 }
 
+// A drive under /Volumes is there only as a real folder on its own device: an empty folder left behind
+// with the drive's name is not a drive. Elsewhere, the usual mount check.
+async function driveIsThere(holdingRoot: string): Promise<boolean> {
+  const [, volumes, name] = path.resolve(holdingRoot).split(path.sep);
+  if (volumes !== 'Volumes' || !name) return checkSsdMounted(holdingRoot);
+  try {
+    const [drive, parent] = await Promise.all([fs.lstat(`/Volumes/${name}`), fs.stat('/Volumes')]);
+    return drive.isDirectory() && drive.dev !== parent.dev;
+  } catch {
+    return false;
+  }
+}
+
+/** Whether the holding drive has anything at all of a project; 'unknown' when we can't tell. */
+export async function holdingHas(
+  holdingRoot: string,
+  projectCode: string,
+): Promise<'nothing' | 'something' | 'unknown'> {
+  if (!(await driveIsThere(holdingRoot))) return 'unknown';
+  try {
+    const entries = await fs.readdir(path.join(holdingRoot, projectCode));
+    return entries.length > 0 ? 'something' : 'nothing';
+  } catch (err) {
+    return (err as NodeJS.ErrnoException).code === 'ENOENT' ? 'nothing' : 'unknown';
+  }
+}
+
 // ---------------------------------------------------------------------------
 // B064: 2. verifyHoldingMatch
 // Compare local and holding directories by file count and total bytes.

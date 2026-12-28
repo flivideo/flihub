@@ -795,102 +795,32 @@ describe('storage-panel WU1', () => {
   // P1 (review): POST /held-archive — atomic Held → Archive endpoint.
   // ---------------------------------------------------------------------
   describe('P1 (review): POST /:code/held-archive', () => {
-    it('happy path: restores heavy from HOLDING, publishes to PUBLISHED, deletes local + HOLDING', async () => {
-      makeHeldProject('a1');
-      const app = createApp();
-      const res = await request(app).post('/api/projects/a1/held-archive').send({});
-      expect(res.status).toBe(200);
-      const body = res.body as StorageMutationResponse;
-      expect(body.success).toBe(true);
-      expect(body.newState).toBe('archived');
-      // Local folder deleted
-      expect(nodeFs.existsSync(nodePath.join(projectsRoot, 'a1'))).toBe(false);
-      // HOLDING deleted
-      expect(nodeFs.existsSync(nodePath.join(holdingRoot, 'a1'))).toBe(false);
-      // PUBLISHED has the heavy content + previously-local light files
-      expect(nodeFs.existsSync(nodePath.join(publishedRoot, 'a1', 'recordings', 'a.mov'))).toBe(true);
-      expect(nodeFs.existsSync(nodePath.join(publishedRoot, 'a1', 'assets', 'img.png'))).toBe(true);
-    });
-
-    it('refuses when T7 (HOLDING) is not mounted', async () => {
-      makeHeldProject('a1');
-      const app = createApp({ holdingPath: '/this/does/not/exist/youtube-HOLDING/appydave' });
-      const res = await request(app).post('/api/projects/a1/held-archive').send({});
-      expect(res.status).toBe(400);
-      expect(res.body.error).toMatch(/not mounted/i);
-    });
-
-    it('refuses when project state is not `held` (active)', async () => {
-      makeActiveProject('a1');
-      const app = createApp();
-      const res = await request(app).post('/api/projects/a1/held-archive').send({});
-      expect(res.status).toBe(400);
-      expect(res.body.success).toBe(false);
-      expect(res.body.newState).toBe('active');
-    });
-
-    it('refuses when tree is degraded', async () => {
-      // Held + extra published content → degraded.
-      makeHeldProject('a1');
-      const pub = nodePath.join(publishedRoot, 'a1');
-      nodeFs.mkdirSync(pub, { recursive: true });
-      nodeFs.writeFileSync(nodePath.join(pub, 'extra.mov'), Buffer.alloc(32, 1));
+    it.each([
+      ['held', () => makeHeldProject('a1')],
+      ['active', () => makeActiveProject('a1')],
+      [
+        'degraded',
+        () => {
+          makeHeldProject('a1');
+          nodeFs.mkdirSync(nodePath.join(publishedRoot, 'a1'), { recursive: true });
+          nodeFs.writeFileSync(nodePath.join(publishedRoot, 'a1', 'extra.mov'), Buffer.alloc(32, 1));
+        },
+      ],
+    ])('is switched off: refuses a %s project', async (_state, arrange) => {
+      arrange();
       const app = createApp();
       const res = await request(app).post('/api/projects/a1/held-archive').send({});
       expect(res.status).toBe(409);
-      expect(res.body.error).toMatch(/degraded/i);
+      expect(res.body.error).toMatch(/switched off/);
+      expect(nodeFs.existsSync(nodePath.join(projectsRoot, 'a1'))).toBe(true);
     });
 
-    it('leaves everything intact when publish-verify fails', async () => {
+    it('refuses the same way when T7 (HOLDING) is not mounted', async () => {
       makeHeldProject('a1');
-      // spawn: perform real copy on HOLDING→local (restore step) but truncate
-      // files on the local→PUBLISHED rsync so byte-count diverges.
-      const cp = await import('child_process');
-      const spawnSpy = vi.spyOn(cp, 'spawn').mockImplementation(((cmd: string, args: string[]) => {
-        const src = args[args.length - 2];
-        const dest = args[args.length - 1];
-        const emitter = new EventEmitter() as EventEmitter & {
-          stdin: unknown;
-          stdout: EventEmitter;
-          stderr: EventEmitter;
-        };
-        emitter.stdout = new EventEmitter();
-        emitter.stderr = new EventEmitter();
-        setImmediate(() => {
-          try {
-            const srcDir = src.replace(/\/$/, '');
-            const destDir = dest.replace(/\/$/, '');
-            copyRecursive(srcDir, destDir);
-            // If this is the publish step (dest inside publishedRoot), shrink.
-            if (destDir.startsWith(publishedRoot + nodePath.sep) || destDir === publishedRoot) {
-              const shrink = (dir: string) => {
-                for (const e of nodeFs.readdirSync(dir, { withFileTypes: true })) {
-                  const p = nodePath.join(dir, e.name);
-                  if (e.isDirectory()) shrink(p);
-                  else if (e.isFile()) nodeFs.writeFileSync(p, Buffer.alloc(1, 0));
-                }
-              };
-              shrink(destDir);
-            }
-            emitter.emit('close', 0);
-          } catch (err) {
-            emitter.emit('error', err);
-          }
-        });
-        return emitter as unknown as import('child_process').ChildProcess;
-      }) as typeof cp.spawn);
-
-      const app = createApp();
+      const app = createApp({ holdingPath: '/this/does/not/exist/youtube-HOLDING/appydave' });
       const res = await request(app).post('/api/projects/a1/held-archive').send({});
-      spawnSpy.mockRestore();
-
-      expect(res.status).toBe(500);
-      expect(res.body.success).toBe(false);
-      expect(res.body.error).toMatch(/verification/i);
-      // HOLDING still intact (not deleted)
-      expect(nodeFs.existsSync(nodePath.join(holdingRoot, 'a1', 'recordings', 'a.mov'))).toBe(true);
-      // Local still exists
-      expect(nodeFs.existsSync(nodePath.join(projectsRoot, 'a1'))).toBe(true);
+      expect(res.status).toBe(409);
+      expect(res.body.error).toMatch(/switched off/);
     });
   });
 
@@ -939,15 +869,6 @@ describe('storage-panel WU1', () => {
       expect(entries[0].action).toBe('unarchive');
     });
 
-    it('held-archive: appends one entry', async () => {
-      makeHeldProject('a1');
-      const app = createApp();
-      const res = await request(app).post('/api/projects/a1/held-archive').send({});
-      expect(res.status).toBe(200);
-      const entries = await readStorageActivity({ logPath: app.__logPath });
-      expect(entries.length).toBe(1);
-      expect(entries[0].action).toBe('held-archive');
-    });
   });
 
   describe('P5 (review): refused mutations do NOT append activity entries', () => {
@@ -964,11 +885,11 @@ describe('storage-panel WU1', () => {
       expect(entries.length).toBe(0);
     });
 
-    it('held-archive not-held refusal: no log entry', async () => {
-      makeActiveProject('a1');
+    it('held-archive refusal: no log entry', async () => {
+      makeHeldProject('a1');
       const app = createApp();
       const res = await request(app).post('/api/projects/a1/held-archive').send({});
-      expect(res.status).toBe(400);
+      expect(res.status).toBe(409);
       const entries = await readStorageActivity({ logPath: app.__logPath });
       expect(entries.length).toBe(0);
     });
