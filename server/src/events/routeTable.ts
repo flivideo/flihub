@@ -1036,20 +1036,13 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
     inputs: { path: need(str('The path to look for.')) },
   }),
 
-  // POEM / YLO
+  // POEM
   read('GET', '/api/poem-wui/status', 'poem.status', 'Whether the project can be sent on.', {
     inputs: {},
   }),
   outside('POST', '/api/poem-wui/send', 'poem.send', 'Send the transcript to POEM.', {
     inputs: {},
   }),
-  outside(
-    'POST',
-    '/api/poem-wui/send-ylo',
-    'poem.ylo.send',
-    'Send the transcript to YouTube Launch Optimizer.',
-    { ...starred, inputs: {} }
-  ),
   outside(
     'POST',
     '/api/poem-wui/resume',
