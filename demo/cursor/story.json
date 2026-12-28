@@ -2,38 +2,24 @@
   "schema": "driver-story/1",
   "app": "flihub",
   "driver": "our-driver-kit",
-  "title": "File, title, park, unpark",
+  "title": "Three takes, one keeper, a second chapter, park",
   "start": "/#incoming",
   "shots": [
     {
       "id": 1,
-      "title": "File the take",
+      "title": "Keep the third take",
       "steps": [
-        {
-          "do": "type",
-          "target": {
-            "selector": "input[placeholder=\"01\"]"
-          },
-          "text": "05"
-        },
-        {
-          "do": "type",
-          "target": {
-            "selector": "input[placeholder=\"1\"]"
-          },
-          "text": "1"
-        },
         {
           "do": "type",
           "target": {
             "selector": "input[placeholder=\"intro\"]"
           },
-          "text": "demo"
+          "text": "why-sourdough"
         },
         {
           "do": "click",
           "target": {
-            "selector": "button:text-is(\"Rename · Keep\") >> nth=0"
+            "selector": "button:text-is(\"Rename · Discard\") >> nth=2"
           }
         },
         {
@@ -45,6 +31,40 @@
     },
     {
       "id": 2,
+      "title": "The next part",
+      "steps": [
+        {
+          "do": "step",
+          "name": "fourth"
+        },
+        {
+          "do": "click",
+          "target": {
+            "selector": "button:text-is(\"New Chapter\")"
+          }
+        },
+        {
+          "do": "type",
+          "target": {
+            "selector": "input[placeholder=\"intro\"]"
+          },
+          "text": "feeding-the-starter"
+        },
+        {
+          "do": "click",
+          "target": {
+            "selector": "button:text-is(\"Rename\")"
+          }
+        },
+        {
+          "do": "hold",
+          "ms": 1500
+        }
+      ],
+      "check": "second"
+    },
+    {
+      "id": 3,
       "title": "Title the chapter",
       "steps": [
         {
@@ -62,7 +82,7 @@
           "target": {
             "selector": "input[placeholder$=\" title\"]"
           },
-          "text": "Sound off"
+          "text": "Why Bake Your Own Bread"
         },
         {
           "do": "step",
@@ -72,13 +92,13 @@
       "check": "titled"
     },
     {
-      "id": 3,
+      "id": 4,
       "title": "Park",
       "steps": [
         {
           "do": "click",
           "target": {
-            "selector": "button:text-is(\"→ Park\") >> nth=0"
+            "selector": "button:text-is(\"→ Park\") >> nth=1"
           }
         },
         {
@@ -89,13 +109,13 @@
       "check": "parked"
     },
     {
-      "id": 4,
+      "id": 5,
       "title": "Unpark",
       "steps": [
         {
           "do": "click",
           "target": {
-            "selector": "button:text-is(\"← Unpark\") >> nth=0"
+            "selector": "button:text-is(\"← Unpark\")"
           }
         },
         {

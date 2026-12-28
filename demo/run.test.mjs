@@ -46,16 +46,18 @@ async function tiny(t) {
      const ports = ${JSON.stringify(ports)}, dir = ${JSON.stringify(dir)}, home = ${JSON.stringify(home)};
      const env = { HOME: dir + '/home', PATH: process.env.PATH };
      const p = (name, port, ...more) => ({ name, env, cwd: dir, command: [process.execPath, home + '/app.mjs', String(port), ...more] });
-     await main({ app: 'tiny', ports, url: 'http://127.0.0.1:' + ports.client, healthPath: '/', writable: [], readable: [home],
+     const made = (v) => writeFileSync(dir + '/home/made', v);
+     await main({ app: 'tiny', sets: ['one', 'two'], ports,
+       extras: { more: { set: 'two', run: async () => writeFileSync(dir + '/home/more', 'x') } }, url: 'http://127.0.0.1:' + ports.client, healthPath: '/', writable: [], readable: [home],
        offUrls: [], secretFiles: () => [], brandPaths: () => [dir + '/home/x'],
        processes: () => [p('server', ports.server, 'child'), p('client', ports.client)],
-       seedFiles: async () => { mkdirSync(dir + '/home', { recursive: true }); writeFileSync(dir + '/home/made', 'x'); } });`
+       seedFiles: async (l, set) => { mkdirSync(dir + '/home', { recursive: true }); made(set ?? 'x'); } });`
   );
   const run = (verb, env = {}) =>
     new Promise((r) =>
       execFile(
         process.execPath,
-        [path.join(home, 'demo.mjs'), verb],
+        [path.join(home, 'demo.mjs'), ...verb.split(' ')],
         { env: { ...process.env, HOME: home, ...env } },
         (e, out, err) => r({ code: e ? e.code : 0, said: out + err })
       )
@@ -130,3 +132,56 @@ test(
     assert.ok(stranger.listening);
   }
 );
+
+const made = (a) => readFileSync(path.join(a.dir, 'home', 'made'), 'utf8');
+
+test('a first start loads the first set and status names it', { skip }, async (t) => {
+  const a = await tiny(t);
+  await a.run('start');
+  assert.equal(made(a), 'one');
+  assert.match((await a.run('status')).said, /^set: one$/m);
+});
+
+test('reset with a name loads that set; without one, the loaded set again', { skip }, async (t) => {
+  const a = await tiny(t);
+  assert.equal((await a.run('reset two')).code, 0);
+  assert.equal(made(a), 'two');
+  writeFileSync(path.join(a.dir, 'home', 'changed-while-filming'), 'x');
+  assert.equal((await a.run('reset')).code, 0);
+  assert.equal(made(a), 'two');
+  assert.ok(!existsSync(path.join(a.dir, 'home', 'changed-while-filming')));
+  assert.match((await a.run('status')).said, /^set: two$/m);
+});
+
+test('an unknown set name changes nothing and lists the names', { skip }, async (t) => {
+  const a = await tiny(t);
+  await a.run('reset two');
+  writeFileSync(path.join(a.dir, 'home', 'keep'), 'x');
+  const said = await a.run('reset three');
+  assert.equal(said.code, 1);
+  assert.match(said.said, /one, two/);
+  assert.equal(made(a), 'two');
+  assert.ok(existsSync(path.join(a.dir, 'home', 'keep')));
+});
+
+test('a copy seeded before sets had names is made again', { skip }, async (t) => {
+  const a = await tiny(t);
+  await a.run('reset two');
+  rmSync(path.join(a.dir, '.set'), { force: true });
+  writeFileSync(path.join(a.dir, 'home', 'old-world'), 'x');
+  await a.run('start');
+  assert.equal(made(a), 'one');
+  assert.ok(!existsSync(path.join(a.dir, 'home', 'old-world')));
+});
+
+test('an extra runs only on its own set', { skip }, async (t) => {
+  const a = await tiny(t);
+  await a.run('start');
+  const refused = await a.run('more');
+  assert.equal(refused.code, 1);
+  assert.match(refused.said, /reset two/);
+  assert.ok(!existsSync(path.join(a.dir, 'home', 'more')));
+  await a.run('reset two');
+  assert.equal((await a.run('more')).code, 0);
+  assert.ok(existsSync(path.join(a.dir, 'home', 'more')));
+});
