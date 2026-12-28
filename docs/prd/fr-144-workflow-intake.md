@@ -10,7 +10,7 @@
 
 ## User Story
 
-As a video producer, after my video is finished and the transcript is available, I want to click a single button in FliHub to send the project transcript and metadata to POEM WUI (SupportSignal), so it auto-loads into the YouTube Launch Optimizer workflow ready for me to generate YouTube optimisation artefacts (titles, descriptions, chapters, etc.) without any copy-paste friction.
+As a video producer, after my video is finished and the transcript is available, I want to click a single button in FliHub to send the project transcript and metadata to POEM WUI (NorthHarbour), so it auto-loads into the YouTube Launch Optimizer workflow ready for me to generate YouTube optimisation artefacts (titles, descriptions, chapters, etc.) without any copy-paste friction.
 
 ---
 
@@ -21,7 +21,7 @@ Once a video is finished — recording done, SRT generated, final edit complete 
 1. Locating the raw transcript `.txt` file on disk
 2. Opening it in a text editor
 3. Copying the full text
-4. Switching to POEM WUI (SupportSignal prompt app)
+4. Switching to POEM WUI (NorthHarbour prompt app)
 5. Pasting into the workflow intake form along with project metadata
 6. Submitting
 
@@ -31,7 +31,7 @@ This is a multi-step, context-switching, error-prone manual process. FliHub alre
 
 ## Context
 
-The POEM WUI app (SupportSignal `prompt.supportsignal.com.au`, running locally on port 3001) exposes a workflow intake endpoint:
+The POEM WUI app (NorthHarbour `prompt.northharbour.com.au`, running locally on port 3001) exposes a workflow intake endpoint:
 
 ```
 POST http://localhost:5041/api/workflow/intake
@@ -40,7 +40,7 @@ Content-Type: application/json
 
 This endpoint accepts a payload that specifies which workflow to launch and pre-populates the relevant data store. Within ~3 seconds, POEM WUI's landing screen detects the incoming data, auto-populates the paste textarea, switches to the correct workflow, and shows a "Data received from FliHub" banner. The user then reviews and clicks Submit.
 
-The endpoint is being built in SupportSignal WUI Round 11. FliHub must be ready to call it as soon as that round ships.
+The endpoint is being built in NorthHarbour WUI Round 11. FliHub must be ready to call it as soon as that round ships.
 
 ---
 
@@ -278,7 +278,7 @@ If POEM WUI is not running, the FliHub call will fail at network level and show 
 
 - Sending chapter folder names (array will be sent as empty `[]` for now; future FR when chapters are formalised)
 - Sending `brandConfig` (sent as null; future FR)
-- Any UI inside POEM WUI (that is SupportSignal's domain)
+- Any UI inside POEM WUI (that is NorthHarbour's domain)
 - Authentication between FliHub and POEM WUI (playground mode, no auth required)
 - Multiple workflow targets (only `youtube-launch-optimizer` for now)
 - Queueing or retry logic if POEM WUI is temporarily unavailable

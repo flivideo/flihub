@@ -33,11 +33,13 @@ function titleCase(key: string): string {
 }
 
 // T7 layout convention (matches the existing appydave config values).
+// FLIHUB_STORAGE_ROOT stands in for the drive, so a fenced copy (demo/) derives nothing outside its own folder.
+const storageRoot = () => process.env.FLIHUB_STORAGE_ROOT || '/Volumes/T7';
 function derivedPublished(key: string): string {
-  return `/Volumes/T7/youtube-PUBLISHED/${key}`;
+  return `${storageRoot()}/youtube-PUBLISHED/${key}`;
 }
 function derivedHolding(key: string): string {
-  return `/Volumes/T7/youtube-HOLDING/${key}`;
+  return `${storageRoot()}/youtube-HOLDING/${key}`;
 }
 
 async function readBrandsFile(brandsPath = BRANDS_JSON): Promise<Record<string, BrandsFileEntry>> {
