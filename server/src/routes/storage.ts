@@ -30,6 +30,7 @@ import {
   holdExcludeArgs,
   checkSsdMounted,
   getDirStats,
+  holdingHas,
   spawnAsync,
   verifyDirsMatch,
 } from '../utils/holdUtils.js';
@@ -51,6 +52,11 @@ import type {
   StorageActivityAction,
   StorageActivityResponse,
 } from '../../../shared/types.js';
+
+const HELD_REFUSAL =
+  'Archive is switched off for a project held on a drive: it could lose files that are only there. Nothing was changed.';
+const CANT_CHECK_HOLDING =
+  "Can't check the holding drive, so nothing was archived. Plug it in and try again. Nothing was changed.";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -423,6 +429,15 @@ export function createStorageRoutes(
         return;
       }
 
+      // Archive deletes the local project: not while the holding drive has, or may have, files of it.
+      if (holdingRoot) {
+        const held = await holdingHas(holdingRoot, code);
+        if (held !== 'nothing') {
+          res.status(409).json(errResponse(held === 'unknown' ? CANT_CHECK_HOLDING : HELD_REFUSAL));
+          return;
+        }
+      }
+
       const tree = await getStorageTree(code, {
         projectsRoot,
         holdingRoot,
@@ -590,191 +605,15 @@ export function createStorageRoutes(
   });
 
   // -------------------------------------------------------------------------
-  // POST /:code/held-archive  (P1, review patch)
-  // Atomic Held → Archive transition. The earlier client-side two-step chain
-  // (restore then archive) left an orphan HOLDING copy mid-sequence, which
-  // made the tree read `degraded` and locked the user out. This endpoint
-  // performs the whole transition server-side with verify-before-destroy:
-  //   1) restore heavy subfolders HOLDING → local (rsync)
-  //   2) verify restored dirs match HOLDING (verifyDirsMatch)
-  //   3) rsync whole local → PUBLISHED
-  //   4) verify PUBLISHED matches local (verifyDirsMatch)
-  //   5) delete local folder
-  //   6) delete HOLDING folder
-  // Any failure short-circuits BEFORE a destructive step (5+6).
+  // POST /:code/held-archive — switched off: it brought back only the video folders, then deleted the
+  // whole held copy. The full fix rewrites it: flihub-archive-proven-copy-plan.md.
   // -------------------------------------------------------------------------
-  router.post('/:code/held-archive', async (req: Request, res: Response) => {
-    const code = queryString(req.params.code);
-    if (!isValidCode(code)) {
+  router.post('/:code/held-archive', (req: Request, res: Response) => {
+    if (!isValidCode(queryString(req.params.code))) {
       res.status(400).json(errResponse('Invalid project code'));
       return;
     }
-    const config = getConfig();
-    const { projectsRoot, holdingRoot, publishedRoot } = resolveRoots(config);
-
-    if (!projectsRoot) {
-      res.status(400).json(errResponse('projectsRootDirectory not configured'));
-      return;
-    }
-    if (!holdingRoot) {
-      res.status(400).json(errResponse('holdingPath not configured'));
-      return;
-    }
-    if (!publishedRoot) {
-      res.status(400).json(errResponse('publishedPath not configured'));
-      return;
-    }
-
-    const localDir = path.join(projectsRoot, code);
-    const holdingDir = path.join(holdingRoot, code);
-    const publishedDir = path.join(publishedRoot, code);
-
-    try {
-      // Mount check: both HOLDING and PUBLISHED live on T7 — if either is
-      // unreachable we must refuse before doing any disk work.
-      if (!(await checkSsdMounted(holdingRoot))) {
-        res.status(400).json(errResponse('Holding SSD is not mounted'));
-        return;
-      }
-      if (!(await checkSsdMounted(publishedRoot))) {
-        res.status(400).json(errResponse('Published SSD is not mounted'));
-        return;
-      }
-
-      const tree = await getStorageTree(code, {
-        projectsRoot,
-        holdingRoot,
-        publishedRoot,
-      });
-
-      if (tree.degraded) {
-        res.status(409).json(
-          errResponse(
-            `Project is in a degraded storage state; resolve manually before mutating. Details: ${tree.error ?? 'unknown'}`,
-            tree.state,
-          ),
-        );
-        return;
-      }
-
-      if (tree.state !== 'held') {
-        res.status(400).json(
-          errResponse(`Cannot held-archive: project is in state '${tree.state}'`, tree.state),
-        );
-        return;
-      }
-
-      // P1: refuse when the PUBLISHED destination already has real content.
-      if (await pathExists(publishedDir)) {
-        const existing = await getDirStats(publishedDir);
-        if (existing.fileCount > 0) {
-          res.status(409).json(
-            errResponse(
-              'PUBLISHED destination already has content for this project; resolve manually before archiving',
-              tree.state,
-            ),
-          );
-          return;
-        }
-      }
-
-      await fs.mkdir(localDir, { recursive: true });
-
-      const excludeArgs = holdExcludeArgs();
-
-      // Step 1: restore HOLDING heavy subfolders → local (rsync + verify).
-      const restoredSubfolders: string[] = [];
-      for (const sub of await heavySubfoldersFor(localDir, holdingDir)) {
-        const src = path.join(holdingDir, sub);
-        const dest = path.join(localDir, sub);
-        try {
-          const stat = await fs.stat(src);
-          if (!stat.isDirectory()) continue;
-        } catch {
-          continue;
-        }
-        await fs.mkdir(dest, { recursive: true });
-        try {
-          await spawnAsync('rsync', ['-a', ...excludeArgs, src + '/', dest + '/']);
-        } catch (err) {
-          res.status(500).json(
-            errResponse(
-              `Held-archive Pass-1 rsync failed for '${sub}': ${String(err)}. Nothing destructive has been done. Restored subfolders: ${restoredSubfolders.concat(sub).join(', ')}`,
-              tree.state,
-            ),
-          );
-          return;
-        }
-        // Step 2: verify per-subfolder HOLDING↔local match.
-        const v = await verifyDirsMatch(src, dest);
-        if (!v.ok) {
-          res.status(500).json(
-            errResponse(
-              `Held-archive restore verification failed for '${sub}': holding=${v.srcFiles} files/${v.srcBytes} bytes, local=${v.destFiles} files/${v.destBytes} bytes. Nothing destructive has been done.`,
-              tree.state,
-            ),
-          );
-          return;
-        }
-        restoredSubfolders.push(sub);
-      }
-
-      // Step 3: rsync whole local → PUBLISHED.
-      await fs.mkdir(publishedDir, { recursive: true });
-      try {
-        await spawnAsync('rsync', ['-a', ...excludeArgs, localDir + '/', publishedDir + '/']);
-      } catch (err) {
-        res.status(500).json(
-          errResponse(
-            `Held-archive publish rsync failed: ${String(err)}. Local restore succeeded — nothing destructive has been done.`,
-            tree.state,
-          ),
-        );
-        return;
-      }
-
-      // Step 4: verify PUBLISHED matches local.
-      const pubVerify = await verifyDirsMatch(localDir, publishedDir);
-      if (!pubVerify.ok) {
-        res.status(500).json(
-          errResponse(
-            `Held-archive publish verification failed: local=${pubVerify.srcFiles} files/${pubVerify.srcBytes} bytes, published=${pubVerify.destFiles} files/${pubVerify.destBytes} bytes. Nothing destructive has been done.`,
-            tree.state,
-          ),
-        );
-        return;
-      }
-
-      // Safety: local must be inside projectsRoot, holding inside holdingRoot.
-      const resolvedLocal = path.resolve(localDir);
-      const resolvedProjectsRoot = path.resolve(projectsRoot);
-      const resolvedHolding = path.resolve(holdingDir);
-      const resolvedHoldingRoot = path.resolve(holdingRoot);
-      if (
-        resolvedLocal === resolvedProjectsRoot ||
-        !resolvedLocal.startsWith(resolvedProjectsRoot + path.sep)
-      ) {
-        res.status(500).json(errResponse('Safety gate: resolved local path is outside projectsRoot'));
-        return;
-      }
-      if (
-        resolvedHolding === resolvedHoldingRoot ||
-        !resolvedHolding.startsWith(resolvedHoldingRoot + path.sep)
-      ) {
-        res.status(500).json(errResponse('Safety gate: resolved holding path is outside holdingRoot'));
-        return;
-      }
-
-      // Step 5 + 6: destructive. Both verifications passed — proceed.
-      await fs.rm(localDir, { recursive: true, force: true });
-      await fs.rm(holdingDir, { recursive: true, force: true });
-
-      await logActivity(code, 'held-archive', tree.sizes.heldTotal + tree.sizes.localTotal);
-      res.json(okResponse('archived'));
-    } catch (error) {
-      console.error(`[storage-panel] held-archive error for ${code}:`, error);
-      res.status(500).json(errResponse(String(error)));
-    }
+    res.status(409).json(errResponse(HELD_REFUSAL));
   });
 
   // -------------------------------------------------------------------------
