@@ -6,10 +6,6 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   PORT: z.coerce.number().int().positive().default(5101),
   CLIENT_URL: z.string().url().default('http://localhost:5173'),
-
-  // YouTube Launch Optimizer (YLO) — Supabase inbox endpoint
-  YLO_BEARER_TOKEN: z.string().optional(),
-  YLO_INBOX_URL: z.string().url().optional(),
 });
 
 // Parse and validate environment variables

@@ -3,13 +3,13 @@
 > Generated from the code, not written about it. Do not hand-edit — every line below is anchored to a `file:line` and is re-derived on every run. `verify_mirror.py` fails when this page no longer matches its JSON. To record a gap the extractor cannot find, use `docs/schema-mirror.known-gaps.json`.
 
 - **stack** `typescript` · **extractor** `extract_typescript.py`
-- **commit** `87d29dacff3d` · **generated** 2026-12-01T08:36:17+00:00
+- **commit** `b18ce1705c99` · **generated** 2026-12-28T12:40:36+00:00
 - **scope** include `*.ts`, `*.tsx` · exclude `*.test.ts`, `*.test.tsx`, `*.spec.ts`, `*.spec.tsx`, `*.stories.tsx`, `*.config.ts`, `*/test/*`, `*/tests/*`, `*/__tests__/*`, `*/e2e/*`, `*/__mocks__/*`, `*/fixtures/*`, `*.d.ts`, `*/dist/*`, `*/build/*`, `*/out/*`
 - **zod bound** in 3 file(s) by a direct import, 0 through a re-export, 0 by call shape only
 
 | shapes | declared sets | derived sets | gaps | declared but not read | findings |
 |---|---|---|---|---|---|
-| 404 | 109 | 17 | 3 | 64 | 17 |
+| 413 | 114 | 18 | 3 | 68 | 18 |
 
 > **Read the gaps, the census and the never-read list before trusting the shape.** Derived sets have no declaring symbol and will drift silently. Gaps are things this mirror could not reach — they are not absences in the code.
 
@@ -19,7 +19,7 @@ Top-level entries by file, with the line each is declared on. Search the page fo
 
 - `client/src/App.tsx` — `ViewTab` (set) :54 · `NamingState` :99
 - `client/src/components/ApiExplorer.tsx` — `ParamValues` :14 · `ApiResponse` :19 · `ApiExplorerProps` :27
-- `client/src/components/AssetsPage.tsx` — `VariantOption` (set) :29 · `PairedAsset` :32 · `ThumbnailSize` (set) :45 · `AssignmentState` :77 · `stored (membership)` (set) :206 · `stored (membership) #2` (set) :214 · `ImageCardProps` :1363
+- `client/src/components/AssetsPage.tsx` — `VariantOption` (set) :29 · `PairedAsset` :32 · `ThumbnailSize` (set) :45 · `AssignmentState` :77 · `stored (membership)` (set) :209 · `stored (membership) #2` (set) :217 · `ImageCardProps` :1376
 - `client/src/components/ChapterContextPanel.tsx` — `ChapterContextPanelProps` :6 · `ChapterSummary` :10
 - `client/src/components/ChapterHelpPanel.tsx` — `HelpSectionProps` :166
 - `client/src/components/ChapterPanel.tsx` — `ChapterInfo` :6 · `ChapterPanelProps` :14
@@ -53,7 +53,7 @@ Top-level entries by file, with the line each is declared on. Search the page fo
 - `client/src/components/TranscriptSyncModal.tsx` — `Props` :7
 - `client/src/components/TranscriptSyncPanel.tsx` — `HighlightMode` (set) :16 · `Props` :18
 - `client/src/components/TranscriptionProgressBar.tsx` — `TranscriptionProgressBarProps` :7
-- `client/src/components/TranscriptionsPage.tsx` — `status (switch)` (set) :258
+- `client/src/components/TranscriptionsPage.tsx` — `status (switch)` (set) :333
 - `client/src/components/VideoTranscriptModal.tsx` — `VideoTranscriptModalProps` :9 · `CombinedTranscriptResponse` :13
 - `client/src/components/WatchPage.tsx` — `VideoSize` (set) :56 · `ChapterGroup` :82 · `VideoMeta` :158
 - `client/src/components/shared/BatchToolbar.tsx` — `BatchToolbarProps` :12 · `PopoverType` (set) :26
@@ -85,7 +85,7 @@ Top-level entries by file, with the line each is declared on. Search the page fo
 - `client/src/components/shared/storage/StorageActivityFeed.tsx` — `StorageActivityFeedProps` :14
 - `client/src/components/shared/storage/StorageStateHeader.tsx` — `Props` :5
 - `client/src/components/shared/storage/StorageTree.tsx` — `Props` :14
-- `client/src/hooks/useAssetApi.ts` — `ClipboardAssignRequest` :180
+- `client/src/hooks/useAssetApi.ts` — `ClipboardAssignRequest` :182
 - `client/src/hooks/useBestTake.ts` — `BestTakeResult` :5
 - `client/src/hooks/useBrandsApi.ts` — `BrandInfo` :5
 - `client/src/hooks/useBrollApi.ts` — `BrollFile` :6 · `BrollRegisterRequest` :35 · `BrollRegisterResponse` :40
@@ -93,7 +93,7 @@ Top-level entries by file, with the line each is declared on. Search the page fo
 - `client/src/hooks/useEditApi.ts` — `PrepData` :16
 - `client/src/hooks/useMicAnalyser.ts` — `MicStatus` (set) :54 · `MicMode` (set) :61 · `MicMetrics` :63 · `ConstraintReport` :75 · `DeviceChoice` :86 · `MicError` :91 · `ProbeVerdict` (set) :99 · `ProbeResult` :101
 - `client/src/hooks/useOpenFolder.ts` — `OpenFolderOptions` :9
-- `client/src/hooks/usePoemWuiApi.ts` — `AwbJsonInfo` :6 · `FliHubChapter` :14 · `PoemWuiStatus` :20 · `SendResult` :36 · `YloResult` :70
+- `client/src/hooks/usePoemWuiApi.ts` — `AwbJsonInfo` :6 · `FliHubChapter` :14 · `PoemWuiStatus` :20 · `SendResult` :36
 - `client/src/hooks/usePolledQuery.ts` — `Options` :18
 - `client/src/hooks/useProjectsApi.ts` — `NextCodeResponse` :286
 - `client/src/hooks/useRecordingsApi.ts` — `TrashArtifact` :68 · `TrashPreviewItem` :76 · `TrashRecordingsResponse` :82
@@ -110,19 +110,23 @@ Top-level entries by file, with the line each is declared on. Search the page fo
 - `client/src/utils/projectFilters.ts` — `FilterOptions` :11 · `activePreset (branching)` (set) :39
 - `client/src/utils/segmentLanding.ts` — `LandsAs` :6 · `LandingOption` :11
 - `client/src/utils/srt.ts` — `SrtEntry` :10 · `TimedWord` :20
+- `client/src/utils/transcriptionCancel.ts` — `CancelState` :6
 - `server/src/WatcherManager.ts` — `WatcherConfig` :19
+- `server/src/config/configManager.ts` — `ConfigSaveResult` :72
 - `server/src/config/env.ts` — `envSchema` :5
+- `server/src/door/busy.ts` — `BusyItem` :19 · `BusyTracker` :39
 - `server/src/door/describe.ts` — `DoorIdentity` :75
 - `server/src/door/dispatch.ts` — `RouteRequest` :15 · `Answer` :98 · `RestBody` :144
 - `server/src/door/router.ts` — `DoorDeps` :8
-- `server/src/events/routeTable.ts` — `Method` (set) :12 · `Effect` (set) :13 · `ID_PATTERNS` (set) :16 · `Route` :30 · `NotVerb` :49
+- `server/src/events/routeTable.ts` — `Method` (set) :12 · `Effect` (set) :13 · `ID_PATTERNS` (set) :16 · `Input` :34 · `Route` :41 · `NotVerb` :69
 - `server/src/events/seam.ts` — `CallContext` :70 · `FlihubEvents` :117
 - `server/src/routes/assets.ts` — `IMAGE_EXTENSIONS` (set) :30
 - `server/src/routes/index.ts` — `RecentRename` :59
 - `server/src/routes/projects.ts` — `priority (membership)` (set) :148
 - `server/src/routes/query/recordings.ts` — `UnifiedRecording` :20
-- `server/src/routes/thumbs.ts` — `IMAGE_EXTENSIONS` (set) :11 · `ThumbInfo` :57 · `ZipInfo` :65 · `ZipImagePreview` :73
-- `server/src/routes/transcriptions.ts` — `Pass2Watch` :41 · `FollowOptions` :48 · `scope (membership)` (set) :781
+- `server/src/routes/system.ts` — `platform (switch)` (set) :58
+- `server/src/routes/thumbs.ts` — `IMAGE_EXTENSIONS` (set) :11 · `ThumbInfo` :55 · `ZipInfo` :63 · `ZipImagePreview` :71
+- `server/src/routes/transcriptions.ts` — `Pass2Watch` :41 · `FollowOptions` :50 · `scope (membership)` (set) :890
 - `server/src/routes/video.ts` — `folder (branching)` (set) :98 · `ext (membership)` (set) :178 · `ext (membership) #2` (set) :264
 - `server/src/scripts/scanProjects.ts` — `DiscrepancyType` (set) :30 · `DiscrepancySeverity` (set) :31 · `Discrepancy` :33 · `ProjectScanResult` :44 · `ScanSummary` :51
 - `server/src/utils/archiveInventory.ts` — `BuildArchiveRowOpts` :82
@@ -134,7 +138,7 @@ Top-level entries by file, with the line each is declared on. Search the page fo
 - `server/src/utils/chapterRecording.ts` — `SegmentInfo` :14 · `ChapterSegments` :23
 - `server/src/utils/diskUtils.ts` — `NodeDirent` :39
 - `server/src/utils/finalMedia.ts` — `FinalMediaLocation` (set) :16 · `FinalVideoInfo` :19 · `FinalSrtInfo` :27 · `AdditionalSegment` :34 · `FinalMediaResponse` :40
-- `server/src/utils/flitoolsClient.ts` — `TranscriptHealth` :21 · `FlitoolsJobView` :27 · `FlitoolsFailure` (set) :53 · `FlitoolsClient` :65 · `RunOptions` :139
+- `server/src/utils/flitoolsClient.ts` — `TranscriptHealth` :25 · `FlitoolsJobView` :31 · `FlitoolsFailure` (set) :57 · `FlitoolsClient` :69 · `FlitoolsCancelResult` :84 · `RunOptions` :159
 - `server/src/utils/loopback.ts` — `LOOPBACK_HOSTS` (set) :13
 - `server/src/utils/micCheckStore.ts` — `StartSessionInput` :57 · `FinishSessionInput` :264
 - `server/src/utils/nextProjectCode.ts` — `SeriesCode` :21 · `NextCodeResult` :71
@@ -158,7 +162,7 @@ Top-level entries by file, with the line each is declared on. Search the page fo
 - `shared/contextSchemas.ts` — `NonEmpty` :9 · `OpenContextArgSchema` (set) :11 · `HubContextSchema` :18 · `ContextRefusalSchema` :48 · `OpenContextStateSchema` :55
 - `shared/naming.ts` — `ParsedRecording` :159 · `ParsedImageAsset` :165 · `ParseOptions` :180
 - `shared/paths.ts` — `ProjectPaths` :116
-- `shared/types.ts` — `MachineRole` (set) :4 · `FileInfo` :6 · `SoundHole` :19 · `SoundHoleCheck` :27 · `ProjectAspectValue` (set) :38 · `AspectCheck` :39 · `ChapterFilter` :53 · `CommonName` :59 · `Config` :66 · `DiskSizeData` :96 · `TrashSummaryResponse` :115 · `DiskThresholdConfig` :127 · `DiskThresholds` :134 · `DiskThresholdLevel` (set) :145 · `HoldLocation` (set) :148 · `HoldVerification` :151 · `HoldStatus` :160 · `ArchiveState` (set) :173 · `ArchiveRow` :175 · `ArchiveInventoryResponse` :190 · `StorageState` (set) :199 · `StorageClassification` (set) :200 · `StorageLocation` (set) :201 · `StorageTreeNode` :203 · `StorageTreeSizes` :212 · `StorageTreePaths` :220 · `StorageTreeResponse` :226 · `StorageMutationResponse` :242 · `StorageActivityAction` (set) :251 · `StorageActivityEntry` :253 · `StorageActivityResponse` :260 · `HoldOperationResult` :267 · `RenameRequest` :275 · `RenameResponse` :284 · `SuggestedNaming` :297 · `ProjectInfo` :305 · `ProjectPriority` (set) :313 · `ProjectStage` (set) :316 · `TranscriptSyncStatus` :360 · `TranscriptSyncResponse` :367 · `ProjectStats` :376 · `RecordingFile` :425 · `ImageInfo` :445 · `ImageAsset` :456 · `AssignImageRequest` :470 · `AssignImageResponse` :480 · `NextImageOrderResponse` :488 · `PromptAsset` :496 · `SavePromptRequest` :512 · `SavePromptResponse` :522 · `LoadPromptResponse` :532 · `ServerToClientEvents` :543 · `ClientToServerEvents` :590 · `TranscriptionStatus` (set) :595 · `TranscriptionJob` :598 · `TranscriptHealth` :616 · `TranscriptionsResponse` :628 · `TranscriptionStatusResponse` :635 · `TranscriptContentResponse` :649 · `FileContentResponse` :655 · `FinalMediaLocation` (set) :664 · `FinalVideoInfo` :666 · `FinalSrtInfo` :674 · `AdditionalSegment` :681 · `FinalMediaResponse` :687 · `ChapterMatchStatus` (set) :695 · `ChapterMatchCandidate` :698 · `ChapterMatch` :706 · `ChaptersResponse` :721 · `ChapterVerifyRequest` :737 · `ChapterVerifyResponse` :752 · `ChapterOverride` :767 · `SetChapterOverrideRequest` :778 · `SetChapterOverrideResponse` :787 · `ChapterRecordingConfig` :794 · `ChapterRecordingRequest` :802 · `ChapterRecordingResponse` :809 · `ChapterGenerationProgress` :817 · `QueryProjectSummary` :829 · `QueryProjectDetail` :853 · `QueryRecording` :883 · `QueryTranscript` :899 · `QueryChapter` :910 · `QueryImage` :922 · `SafeResponse` :937 · `RestoreResponse` :946 · `ParkResponse` :955 · `UnparkResponse` :964 · `RenameChapterResponse` :973 · `QueueAllResponse` :980 · `RecentRename` :992 · `InboxFile` :1001 · `InboxSubfolder` :1008 · `InboxResponse` :1016 · `ChapterRecordingStatusResponse` :1025 · `EnvironmentResponse` :1037 · `RecordingState` :1054 · `ChapterState` :1065 · `ProjectShips` (set) :1088 · `ProjectState` :1091 · `ProjectStateResponse` :1102 · `UpdateProjectStateRequest` :1109 · `EditManifestFile` :1118 · `EditFolderManifest` :1126 · `EditManifest` :1132 · `FolderKey` (set) :1139 · `EditFolderKey` (set) :1160 · `ManifestFileStatus` :1163 · `ManifestStatus` (set) :1171 · `ManifestStatusDetail` :1173 · `ManifestStatusResponse` :1184 · `CleanEditFolderResponse` :1192 · `RestoreEditFolderResponse` :1203 · `SplitChapterRequest` :1213 · `SplitChapterResponse` :1218 · `UndoRenameResponse` :1229 · `MicCheckMode` (set) :1247 · `MicCheckTick` :1249 · `MicCheckEventKind` (set) :1277 · `MicCheckEvent` :1292 · `MicCheckConstraints` :1301 · `MicCheckProbeVerdict` (set) :1308 · `MicCheckProbe` :1310 · `MicCheckNotMeasured` :1323 · `MicCheckDevice` :1328 · `MicCheckSummary` :1335 · `MicCheckSession` :1349 · `MicCheckSessionListEntry` :1368 · `MicCheckLiveResponse` :1389 · `RecordingSetRole` (set) :1403 · `RecordingSetSummary` :1406 · `RecordingSetsResponse` :1423 · `RecordingSetChangeResponse` :1434
+- `shared/types.ts` — `MachineRole` (set) :4 · `FileInfo` :6 · `SoundHole` :19 · `SoundHoleCheck` :27 · `ProjectAspectValue` (set) :38 · `AspectCheck` :39 · `ChapterFilter` :53 · `CommonName` :59 · `Config` :66 · `DiskSizeData` :96 · `TrashSummaryResponse` :115 · `DiskThresholdConfig` :127 · `DiskThresholds` :134 · `DiskThresholdLevel` (set) :145 · `HoldLocation` (set) :148 · `HoldVerification` :151 · `HoldStatus` :160 · `ArchiveState` (set) :173 · `ArchiveRow` :175 · `ArchiveInventoryResponse` :190 · `StorageState` (set) :199 · `StorageClassification` (set) :200 · `StorageLocation` (set) :201 · `StorageTreeNode` :203 · `StorageTreeSizes` :212 · `StorageTreePaths` :220 · `StorageTreeResponse` :226 · `StorageMutationResponse` :242 · `StorageActivityAction` (set) :251 · `StorageActivityEntry` :253 · `StorageActivityResponse` :260 · `HoldOperationResult` :267 · `RenameRequest` :275 · `RenameResponse` :284 · `SuggestedNaming` :297 · `ProjectInfo` :305 · `ProjectPriority` (set) :313 · `ProjectStage` (set) :316 · `TranscriptSyncStatus` :360 · `TranscriptSyncResponse` :367 · `ProjectStats` :376 · `RecordingFile` :425 · `ImageInfo` :445 · `ImageAsset` :456 · `AssignImageRequest` :470 · `AssignImageResponse` :480 · `NextImageOrderResponse` :488 · `PromptAsset` :496 · `SavePromptRequest` :512 · `SavePromptResponse` :522 · `LoadPromptResponse` :532 · `ServerToClientEvents` :543 · `ClientToServerEvents` :590 · `TranscriptionStatus` (set) :595 · `TranscriptionJob` :598 · `FlitoolsJobRef` :619 · `Pass2JobView` :626 · `TranscriptionCancelResponse` :635 · `TranscriptHealth` :647 · `TranscriptionsResponse` :659 · `TranscriptionStatusResponse` :668 · `TranscriptContentResponse` :682 · `FileContentResponse` :688 · `FinalMediaLocation` (set) :697 · `FinalVideoInfo` :699 · `FinalSrtInfo` :707 · `AdditionalSegment` :714 · `FinalMediaResponse` :720 · `ChapterMatchStatus` (set) :728 · `ChapterMatchCandidate` :731 · `ChapterMatch` :739 · `ChaptersResponse` :754 · `ChapterVerifyRequest` :770 · `ChapterVerifyResponse` :785 · `ChapterOverride` :800 · `SetChapterOverrideRequest` :811 · `SetChapterOverrideResponse` :820 · `ChapterRecordingConfig` :827 · `ChapterRecordingRequest` :835 · `ChapterRecordingResponse` :842 · `ChapterGenerationProgress` :850 · `QueryProjectSummary` :862 · `QueryProjectDetail` :886 · `QueryRecording` :916 · `QueryTranscript` :932 · `QueryChapter` :943 · `QueryImage` :955 · `SafeResponse` :970 · `RestoreResponse` :979 · `ParkResponse` :988 · `UnparkResponse` :997 · `RenameChapterResponse` :1006 · `QueueAllResponse` :1013 · `RecentRename` :1025 · `InboxFile` :1034 · `InboxSubfolder` :1041 · `InboxResponse` :1049 · `ChapterRecordingStatusResponse` :1058 · `EnvironmentResponse` :1070 · `RecordingState` :1087 · `ChapterState` :1098 · `ProjectShips` (set) :1121 · `ProjectState` :1124 · `ProjectStateResponse` :1135 · `UpdateProjectStateRequest` :1142 · `EditManifestFile` :1151 · `EditFolderManifest` :1159 · `EditManifest` :1165 · `FolderKey` (set) :1172 · `EditFolderKey` (set) :1193 · `ManifestFileStatus` :1196 · `ManifestStatus` (set) :1204 · `ManifestStatusDetail` :1206 · `ManifestStatusResponse` :1217 · `CleanEditFolderResponse` :1225 · `RestoreEditFolderResponse` :1236 · `SplitChapterRequest` :1246 · `SplitChapterResponse` :1251 · `UndoRenameResponse` :1262 · `MicCheckMode` (set) :1280 · `MicCheckTick` :1282 · `MicCheckEventKind` (set) :1310 · `MicCheckEvent` :1325 · `MicCheckConstraints` :1334 · `MicCheckProbeVerdict` (set) :1341 · `MicCheckProbe` :1343 · `MicCheckNotMeasured` :1356 · `MicCheckDevice` :1361 · `MicCheckSummary` :1368 · `MicCheckSession` :1382 · `MicCheckSessionListEntry` :1401 · `MicCheckLiveResponse` :1422 · `RecordingSetRole` (set) :1436 · `RecordingSetSummary` :1439 · `RecordingSetsResponse` :1456 · `RecordingSetChangeResponse` :1467
 
 ## Never read by this extractor
 
@@ -179,7 +183,7 @@ These constructs are outside what this extractor reads **on every run, in every 
 
 ## Coverage census
 
-**477** top-level declarations counted = **410** mirrored + **3** listed as gaps + **64** declared but not read.
+**489** top-level declarations counted = **418** mirrored + **3** listed as gaps + **68** declared but not read.
 
 Counted: every top-level interface, enum, class and type alias (exported or not) and every exported constant, in the files in scope.
 Not counted, as not schema-bearing: 5 functions, 4 function types, 38 literal constants.
@@ -203,23 +207,25 @@ Not counted, as not schema-bearing: 5 functions, 4 function types, 38 literal co
 | `client/src/utils/micGrading.ts` | 6 | 5 | 0 | **1** |
 | `client/src/utils/micTrajectory.ts` | 6 | 5 | 0 | **1** |
 | `client/src/utils/screenPrincipal.ts` | 1 | 0 | 0 | **1** |
+| `client/src/utils/transcriptionCancel.ts` | 2 | 1 | 0 | **1** |
 | `server/src/WatcherManager.ts` | 2 | 1 | 0 | **1** |
-| `server/src/config/configManager.ts` | 2 | 0 | 0 | **2** |
+| `server/src/config/configManager.ts` | 3 | 1 | 0 | **2** |
 | `server/src/config/env.ts` | 2 | 0 | 0 | **2** |
 | `server/src/config/logger.ts` | 2 | 0 | 0 | **2** |
+| `server/src/door/busy.ts` | 3 | 2 | 0 | **1** |
 | `server/src/door/describe.ts` | 3 | 1 | 1 | **1** |
 | `server/src/door/dispatch.ts` | 4 | 3 | 0 | **1** |
 | `server/src/events/manifest.ts` | 1 | 0 | 0 | **1** |
-| `server/src/events/routeTable.ts` | 9 | 6 | 0 | **3** |
+| `server/src/events/routeTable.ts` | 11 | 7 | 0 | **4** |
 | `server/src/events/seam.ts` | 4 | 2 | 0 | **2** |
 | `server/src/middleware/errorHandler.ts` | 1 | 0 | 0 | **1** |
 | `server/src/routes/miccheck.ts` | 1 | 0 | 0 | **1** |
 | `server/src/utils/aspectCheck.ts` | 3 | 2 | 0 | **1** |
 | `server/src/utils/brollRegister.ts` | 6 | 5 | 0 | **1** |
-| `server/src/utils/flitoolsClient.ts` | 6 | 5 | 0 | **1** |
+| `server/src/utils/flitoolsClient.ts` | 7 | 6 | 0 | **1** |
 | `server/src/utils/formatters.ts` | 1 | 0 | 0 | **1** |
 | `server/src/utils/holdUtils.ts` | 1 | 0 | 0 | **1** |
-| `server/src/utils/managedBrandConfig.ts` | 2 | 0 | 0 | **2** |
+| `server/src/utils/managedBrandConfig.ts` | 3 | 0 | 0 | **3** |
 | `server/src/utils/openContext.ts` | 5 | 3 | 0 | **2** |
 | `server/src/utils/poemWuiUtils.ts` | 1 | 0 | 0 | **1** |
 | `server/src/utils/segmentOps.ts` | 13 | 11 | 0 | **2** |
@@ -227,7 +233,7 @@ Not counted, as not schema-bearing: 5 functions, 4 function types, 38 literal co
 | `shared/constants.ts` | 2 | 0 | 0 | **2** |
 | `shared/contextSchemas.ts` | 11 | 8 | 2 | **1** |
 | `shared/naming.ts` | 6 | 3 | 0 | **3** |
-| `shared/types.ts` | 137 | 133 | 0 | **4** |
+| `shared/types.ts` | 140 | 136 | 0 | **4** |
 
 ## Closed sets — declared
 
@@ -631,6 +637,15 @@ FR-41: Time format styles
 | `replace` | `client/src/utils/segmentLanding.ts:8` |
 | `insert` | `client/src/utils/segmentLanding.ts:9` |
 
+### `server/src/config/configManager.ConfigSaveResult.saved` — `server/src/config/configManager.ts:72`
+
+*the `saved` discriminator of union type `ConfigSaveResult` - each value declared by a literal type in one variant*
+
+| value | declared at |
+|---|---|
+| `true` | `server/src/config/configManager.ts:72` |
+| `false` | `server/src/config/configManager.ts:72` |
+
 ### `server/src/config/env.envSchema.NODE_ENV` — `server/src/config/env.ts:6`
 
 *`z.enum` `NODE_ENV` - a single declaring symbol*
@@ -677,6 +692,15 @@ The ONE route table: every web route FliHub answers, named as a verb (plan §4 F
 | `code` | `server/src/events/routeTable.ts:19` |
 | `video` | `server/src/events/routeTable.ts:21` |
 | `id` | `server/src/events/routeTable.ts:23` |
+
+### `server/src/routes/transcriptions.Pass2Watch.status` — `server/src/routes/transcriptions.ts:46`
+
+*literal union type of `status` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `queued` | `server/src/routes/transcriptions.ts:46` |
+| `running` | `server/src/routes/transcriptions.ts:46` |
 
 ### `server/src/scripts/scanProjects.DiscrepancyType` — `server/src/scripts/scanProjects.ts:30`
 
@@ -751,49 +775,49 @@ The ONE route table: every web route FliHub answers, named as a verb (plan §4 F
 | `s3-staging` | `server/src/utils/finalMedia.ts:16` |
 | `root` | `server/src/utils/finalMedia.ts:16` |
 
-### `server/src/utils/flitoolsClient.FlitoolsJobView.status` — `server/src/utils/flitoolsClient.ts:29`
+### `server/src/utils/flitoolsClient.FlitoolsJobView.status` — `server/src/utils/flitoolsClient.ts:33`
 
 *literal union type of `status` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `queued` | `server/src/utils/flitoolsClient.ts:29` |
-| `running` | `server/src/utils/flitoolsClient.ts:29` |
-| `done` | `server/src/utils/flitoolsClient.ts:29` |
-| `failed` | `server/src/utils/flitoolsClient.ts:29` |
+| `queued` | `server/src/utils/flitoolsClient.ts:33` |
+| `running` | `server/src/utils/flitoolsClient.ts:33` |
+| `done` | `server/src/utils/flitoolsClient.ts:33` |
+| `failed` | `server/src/utils/flitoolsClient.ts:33` |
 
-### `server/src/utils/flitoolsClient.FlitoolsJobView.upgrade.status` — `server/src/utils/flitoolsClient.ts:35`
+### `server/src/utils/flitoolsClient.FlitoolsJobView.upgrade.status` — `server/src/utils/flitoolsClient.ts:39`
 
 *literal union type of `status` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `queued` | `server/src/utils/flitoolsClient.ts:35` |
-| `running` | `server/src/utils/flitoolsClient.ts:35` |
-| `done` | `server/src/utils/flitoolsClient.ts:35` |
-| `failed` | `server/src/utils/flitoolsClient.ts:35` |
-| `none` | `server/src/utils/flitoolsClient.ts:35` |
+| `queued` | `server/src/utils/flitoolsClient.ts:39` |
+| `running` | `server/src/utils/flitoolsClient.ts:39` |
+| `done` | `server/src/utils/flitoolsClient.ts:39` |
+| `failed` | `server/src/utils/flitoolsClient.ts:39` |
+| `none` | `server/src/utils/flitoolsClient.ts:39` |
 
-### `server/src/utils/flitoolsClient.FlitoolsJobView.result.reused` — `server/src/utils/flitoolsClient.ts:46`
+### `server/src/utils/flitoolsClient.FlitoolsJobView.result.reused` — `server/src/utils/flitoolsClient.ts:50`
 
 *literal union type of `reused` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `cache` | `server/src/utils/flitoolsClient.ts:46` |
-| `beside` | `server/src/utils/flitoolsClient.ts:46` |
+| `cache` | `server/src/utils/flitoolsClient.ts:50` |
+| `beside` | `server/src/utils/flitoolsClient.ts:50` |
 
-### `server/src/utils/flitoolsClient.FlitoolsFailure` — `server/src/utils/flitoolsClient.ts:53`
+### `server/src/utils/flitoolsClient.FlitoolsFailure` — `server/src/utils/flitoolsClient.ts:57`
 
 *literal union type alias `FlitoolsFailure` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `unavailable` | `server/src/utils/flitoolsClient.ts:53` |
-| `refused` | `server/src/utils/flitoolsClient.ts:53` |
-| `job-not-found` | `server/src/utils/flitoolsClient.ts:53` |
-| `failed` | `server/src/utils/flitoolsClient.ts:53` |
-| `not-saved` | `server/src/utils/flitoolsClient.ts:53` |
+| `unavailable` | `server/src/utils/flitoolsClient.ts:57` |
+| `refused` | `server/src/utils/flitoolsClient.ts:57` |
+| `job-not-found` | `server/src/utils/flitoolsClient.ts:57` |
+| `failed` | `server/src/utils/flitoolsClient.ts:57` |
+| `not-saved` | `server/src/utils/flitoolsClient.ts:57` |
 
 ### `server/src/utils/nextProjectCode.NextCodeResult.state` — `server/src/utils/nextProjectCode.ts:72`
 
@@ -1173,123 +1197,157 @@ ok · mismatch (shout) · skipped (project has no aspect set) · unknown (could 
 | `complete` | `shared/types.ts:595` |
 | `error` | `shared/types.ts:595` |
 
-### `shared/types.TranscriptionStatusResponse.pass` — `shared/types.ts:642`
-
-*literal union type of `pass` - a single declaring symbol*
-
-| value | declared at |
-|---|---|
-| `1` | `shared/types.ts:642` |
-| `2` | `shared/types.ts:642` |
-
-### `shared/types.FinalMediaLocation` — `shared/types.ts:664`
-
-*literal union type alias `FinalMediaLocation` - a single declaring symbol*
-
-| value | declared at |
-|---|---|
-| `final` | `shared/types.ts:664` |
-| `s3-staging` | `shared/types.ts:664` |
-| `root` | `shared/types.ts:664` |
-
-### `shared/types.ChapterMatchStatus` — `shared/types.ts:695`
-
-*literal union type alias `ChapterMatchStatus` - a single declaring symbol*
-
-| value | declared at |
-|---|---|
-| `matched` | `shared/types.ts:695` |
-| `low_confidence` | `shared/types.ts:695` |
-| `not_found` | `shared/types.ts:695` |
-
-### `shared/types.ChapterMatchCandidate.matchMethod` — `shared/types.ts:703`
-
-*literal union type of `matchMethod` - a single declaring symbol*
-
-| value | declared at |
-|---|---|
-| `phrase` | `shared/types.ts:703` |
-| `partial` | `shared/types.ts:703` |
-| `keyword` | `shared/types.ts:703` |
-
-### `shared/types.ChapterVerifyResponse.recommendation.action` — `shared/types.ts:757`
-
-*literal union type of `action` - a single declaring symbol*
-
-| value | declared at |
-|---|---|
-| `use_current` | `shared/types.ts:757` |
-| `use_alternative` | `shared/types.ts:757` |
-| `manual_timestamp` | `shared/types.ts:757` |
-| `skip` | `shared/types.ts:757` |
-
-### `shared/types.ChapterOverride.action` — `shared/types.ts:770`
-
-*literal union type of `action` - a single declaring symbol*
-
-| value | declared at |
-|---|---|
-| `override` | `shared/types.ts:770` |
-| `skip` | `shared/types.ts:770` |
-
-### `shared/types.SetChapterOverrideRequest.action` — `shared/types.ts:781`
-
-*literal union type of `action` - a single declaring symbol*
-
-| value | declared at |
-|---|---|
-| `override` | `shared/types.ts:781` |
-| `skip` | `shared/types.ts:781` |
-
-### `shared/types.ChapterRecordingConfig.resolution` — `shared/types.ts:796`
-
-*literal union type of `resolution` - a single declaring symbol*
-
-| value | declared at |
-|---|---|
-| `720p` | `shared/types.ts:796` |
-| `1080p` | `shared/types.ts:796` |
-
-### `shared/types.ChapterGenerationProgress.status` — `shared/types.ts:819`
+### `shared/types.FlitoolsJobRef.status` — `shared/types.ts:621`
 
 *literal union type of `status` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `pending` | `shared/types.ts:819` |
-| `generating` | `shared/types.ts:819` |
-| `complete` | `shared/types.ts:819` |
-| `error` | `shared/types.ts:819` |
+| `queued` | `shared/types.ts:621` |
+| `running` | `shared/types.ts:621` |
+| `done` | `shared/types.ts:621` |
+| `failed` | `shared/types.ts:621` |
 
-### `shared/types.QueueAllResponse.scope` — `shared/types.ts:982`
+### `shared/types.Pass2JobView.status` — `shared/types.ts:629`
+
+'unknown' = FliHub has not asked FliTools yet (a watch saved by an older FliHub).
+
+*literal union type of `status` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `queued` | `shared/types.ts:629` |
+| `running` | `shared/types.ts:629` |
+| `unknown` | `shared/types.ts:629` |
+
+### `shared/types.TranscriptionCancelResponse.where` — `shared/types.ts:639`
+
+flihub-queue = removed before FliTools got it; flitools = FliTools cancelled its queued job.
+
+*literal union type of `where` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `flihub-queue` | `shared/types.ts:639` |
+| `flitools` | `shared/types.ts:639` |
+
+### `shared/types.TranscriptionStatusResponse.pass` — `shared/types.ts:675`
+
+*literal union type of `pass` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `1` | `shared/types.ts:675` |
+| `2` | `shared/types.ts:675` |
+
+### `shared/types.FinalMediaLocation` — `shared/types.ts:697`
+
+*literal union type alias `FinalMediaLocation` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `final` | `shared/types.ts:697` |
+| `s3-staging` | `shared/types.ts:697` |
+| `root` | `shared/types.ts:697` |
+
+### `shared/types.ChapterMatchStatus` — `shared/types.ts:728`
+
+*literal union type alias `ChapterMatchStatus` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `matched` | `shared/types.ts:728` |
+| `low_confidence` | `shared/types.ts:728` |
+| `not_found` | `shared/types.ts:728` |
+
+### `shared/types.ChapterMatchCandidate.matchMethod` — `shared/types.ts:736`
+
+*literal union type of `matchMethod` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `phrase` | `shared/types.ts:736` |
+| `partial` | `shared/types.ts:736` |
+| `keyword` | `shared/types.ts:736` |
+
+### `shared/types.ChapterVerifyResponse.recommendation.action` — `shared/types.ts:790`
+
+*literal union type of `action` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `use_current` | `shared/types.ts:790` |
+| `use_alternative` | `shared/types.ts:790` |
+| `manual_timestamp` | `shared/types.ts:790` |
+| `skip` | `shared/types.ts:790` |
+
+### `shared/types.ChapterOverride.action` — `shared/types.ts:803`
+
+*literal union type of `action` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `override` | `shared/types.ts:803` |
+| `skip` | `shared/types.ts:803` |
+
+### `shared/types.SetChapterOverrideRequest.action` — `shared/types.ts:814`
+
+*literal union type of `action` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `override` | `shared/types.ts:814` |
+| `skip` | `shared/types.ts:814` |
+
+### `shared/types.ChapterRecordingConfig.resolution` — `shared/types.ts:829`
+
+*literal union type of `resolution` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `720p` | `shared/types.ts:829` |
+| `1080p` | `shared/types.ts:829` |
+
+### `shared/types.ChapterGenerationProgress.status` — `shared/types.ts:852`
+
+*literal union type of `status` - a single declaring symbol*
+
+| value | declared at |
+|---|---|
+| `pending` | `shared/types.ts:852` |
+| `generating` | `shared/types.ts:852` |
+| `complete` | `shared/types.ts:852` |
+| `error` | `shared/types.ts:852` |
+
+### `shared/types.QueueAllResponse.scope` — `shared/types.ts:1015`
 
 *literal union type of `scope` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `project` | `shared/types.ts:982` |
-| `chapter` | `shared/types.ts:982` |
+| `project` | `shared/types.ts:1015` |
+| `chapter` | `shared/types.ts:1015` |
 
-### `shared/types.EnvironmentResponse.platform` — `shared/types.ts:1038`
+### `shared/types.EnvironmentResponse.platform` — `shared/types.ts:1071`
 
 *literal union type of `platform` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `win32` | `shared/types.ts:1038` |
-| `linux` | `shared/types.ts:1038` |
-| `darwin` | `shared/types.ts:1038` |
+| `win32` | `shared/types.ts:1071` |
+| `linux` | `shared/types.ts:1071` |
+| `darwin` | `shared/types.ts:1071` |
 
-### `shared/types.EnvironmentResponse.pathFormat` — `shared/types.ts:1040`
+### `shared/types.EnvironmentResponse.pathFormat` — `shared/types.ts:1073`
 
 *literal union type of `pathFormat` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `windows` | `shared/types.ts:1040` |
-| `linux` | `shared/types.ts:1040` |
+| `windows` | `shared/types.ts:1073` |
+| `linux` | `shared/types.ts:1073` |
 
-### `shared/types.ProjectShips` — `shared/types.ts:1088`
+### `shared/types.ProjectShips` — `shared/types.ts:1121`
 
 FR-168: RENDER GRAIN — does this project ship ONE video, or one video per chapter?
 
@@ -1297,67 +1355,67 @@ FR-168: RENDER GRAIN — does this project ship ONE video, or one video per chap
 
 | value | declared at |
 |---|---|
-| `per-project` | `shared/types.ts:1088` |
-| `per-chapter` | `shared/types.ts:1088` |
+| `per-project` | `shared/types.ts:1121` |
+| `per-chapter` | `shared/types.ts:1121` |
 
-### `shared/types.FolderKey` — `shared/types.ts:1139-1157`
+### `shared/types.FolderKey` — `shared/types.ts:1172-1190`
 
 *literal union type alias `FolderKey` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `ecamm` | `shared/types.ts:1140` |
-| `downloads` | `shared/types.ts:1141` |
-| `recordings` | `shared/types.ts:1142` |
-| `safe` | `shared/types.ts:1143` |
-| `trash` | `shared/types.ts:1144` |
-| `images` | `shared/types.ts:1145` |
-| `thumbs` | `shared/types.ts:1146` |
-| `transcripts` | `shared/types.ts:1147` |
-| `project` | `shared/types.ts:1148` |
-| `final` | `shared/types.ts:1149` |
-| `s3Staging` | `shared/types.ts:1150` |
-| `s3Prep` | `shared/types.ts:1151` |
-| `s3Post` | `shared/types.ts:1152` |
-| `inbox` | `shared/types.ts:1153` |
-| `chapters` | `shared/types.ts:1154` |
-| `edit-1st` | `shared/types.ts:1155` |
-| `edit-2nd` | `shared/types.ts:1156` |
-| `edit-final` | `shared/types.ts:1157` |
+| `ecamm` | `shared/types.ts:1173` |
+| `downloads` | `shared/types.ts:1174` |
+| `recordings` | `shared/types.ts:1175` |
+| `safe` | `shared/types.ts:1176` |
+| `trash` | `shared/types.ts:1177` |
+| `images` | `shared/types.ts:1178` |
+| `thumbs` | `shared/types.ts:1179` |
+| `transcripts` | `shared/types.ts:1180` |
+| `project` | `shared/types.ts:1181` |
+| `final` | `shared/types.ts:1182` |
+| `s3Staging` | `shared/types.ts:1183` |
+| `s3Prep` | `shared/types.ts:1184` |
+| `s3Post` | `shared/types.ts:1185` |
+| `inbox` | `shared/types.ts:1186` |
+| `chapters` | `shared/types.ts:1187` |
+| `edit-1st` | `shared/types.ts:1188` |
+| `edit-2nd` | `shared/types.ts:1189` |
+| `edit-final` | `shared/types.ts:1190` |
 
-### `shared/types.EditFolderKey` — `shared/types.ts:1160`
+### `shared/types.EditFolderKey` — `shared/types.ts:1193`
 
 *literal union type alias `EditFolderKey` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `edit-1st` | `shared/types.ts:1160` |
-| `edit-2nd` | `shared/types.ts:1160` |
-| `edit-final` | `shared/types.ts:1160` |
+| `edit-1st` | `shared/types.ts:1193` |
+| `edit-2nd` | `shared/types.ts:1193` |
+| `edit-final` | `shared/types.ts:1193` |
 
-### `shared/types.ManifestFileStatus.status` — `shared/types.ts:1165`
+### `shared/types.ManifestFileStatus.status` — `shared/types.ts:1198`
 
 *literal union type of `status` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `present` | `shared/types.ts:1165` |
-| `missing` | `shared/types.ts:1165` |
-| `changed` | `shared/types.ts:1165` |
+| `present` | `shared/types.ts:1198` |
+| `missing` | `shared/types.ts:1198` |
+| `changed` | `shared/types.ts:1198` |
 
-### `shared/types.ManifestStatus` — `shared/types.ts:1171`
+### `shared/types.ManifestStatus` — `shared/types.ts:1204`
 
 *literal union type alias `ManifestStatus` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `present` | `shared/types.ts:1171` |
-| `cleaned` | `shared/types.ts:1171` |
-| `changed` | `shared/types.ts:1171` |
-| `missing` | `shared/types.ts:1171` |
-| `no-manifest` | `shared/types.ts:1171` |
+| `present` | `shared/types.ts:1204` |
+| `cleaned` | `shared/types.ts:1204` |
+| `changed` | `shared/types.ts:1204` |
+| `missing` | `shared/types.ts:1204` |
+| `no-manifest` | `shared/types.ts:1204` |
 
-### `shared/types.MicCheckMode` — `shared/types.ts:1247`
+### `shared/types.MicCheckMode` — `shared/types.ts:1280`
 
 One rolling sample, posted ~1 Hz. The worklet emits ~23 Hz; posting at that rate
 
@@ -1365,51 +1423,51 @@ One rolling sample, posted ~1 Hz. The worklet emits ~23 Hz; posting at that rate
 
 | value | declared at |
 |---|---|
-| `room` | `shared/types.ts:1247` |
-| `speaking` | `shared/types.ts:1247` |
+| `room` | `shared/types.ts:1280` |
+| `speaking` | `shared/types.ts:1280` |
 
-### `shared/types.MicCheckEventKind` — `shared/types.ts:1277-1282`
+### `shared/types.MicCheckEventKind` — `shared/types.ts:1310-1315`
 
 *literal union type alias `MicCheckEventKind` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `level-step` | `shared/types.ts:1278` |
-| `clip` | `shared/types.ts:1279` |
-| `near-clip-run` | `shared/types.ts:1280` |
-| `level-instability` | `shared/types.ts:1281` |
-| `room-contaminated` | `shared/types.ts:1282` |
+| `level-step` | `shared/types.ts:1311` |
+| `clip` | `shared/types.ts:1312` |
+| `near-clip-run` | `shared/types.ts:1313` |
+| `level-instability` | `shared/types.ts:1314` |
+| `room-contaminated` | `shared/types.ts:1315` |
 
-### `shared/types.MicCheckProbeVerdict` — `shared/types.ts:1308`
+### `shared/types.MicCheckProbeVerdict` — `shared/types.ts:1341`
 
 *literal union type alias `MicCheckProbeVerdict` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `clean` | `shared/types.ts:1308` |
-| `suspicious` | `shared/types.ts:1308` |
-| `inconclusive` | `shared/types.ts:1308` |
+| `clean` | `shared/types.ts:1341` |
+| `suspicious` | `shared/types.ts:1341` |
+| `inconclusive` | `shared/types.ts:1341` |
 
-### `shared/types.RecordingSetRole` — `shared/types.ts:1403`
+### `shared/types.RecordingSetRole` — `shared/types.ts:1436`
 
 *literal union type alias `RecordingSetRole` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `video` | `shared/types.ts:1403` |
-| `part` | `shared/types.ts:1403` |
+| `video` | `shared/types.ts:1436` |
+| `part` | `shared/types.ts:1436` |
 
-### `shared/types.RecordingSetChangeResponse.reason` — `shared/types.ts:1439`
+### `shared/types.RecordingSetChangeResponse.reason` — `shared/types.ts:1472`
 
 *literal union type of `reason` - a single declaring symbol*
 
 | value | declared at |
 |---|---|
-| `no-project` | `shared/types.ts:1439` |
-| `not-a-set-project` | `shared/types.ts:1439` |
-| `bad-id` | `shared/types.ts:1439` |
-| `set-exists` | `shared/types.ts:1439` |
-| `no-such-set` | `shared/types.ts:1439` |
+| `no-project` | `shared/types.ts:1472` |
+| `not-a-set-project` | `shared/types.ts:1472` |
+| `bad-id` | `shared/types.ts:1472` |
+| `set-exists` | `shared/types.ts:1472` |
+| `no-such-set` | `shared/types.ts:1472` |
 
 ## Closed sets — derived (no declaring symbol)
 
@@ -1427,31 +1485,31 @@ Each set below was read out of the real authority — control flow, membership t
 
 > **REFACTOR: the set for `selectedEndpoint.method` is inlined at client/src/components/ApiExplorer.tsx:156. Name it once (z.enum / literal union) so it has one authority.**
 
-### `client/src/components/AssetsPage.stored (membership)` — `client/src/components/AssetsPage.tsx:206`
+### `client/src/components/AssetsPage.stored (membership)` — `client/src/components/AssetsPage.tsx:209`
 
 *inline membership test `[...].includes(stored)` - no declaring symbol*
 
 | value | read from |
 |---|---|
-| `S` | `client/src/components/AssetsPage.tsx:206` |
-| `M` | `client/src/components/AssetsPage.tsx:206` |
-| `L` | `client/src/components/AssetsPage.tsx:206` |
-| `XL` | `client/src/components/AssetsPage.tsx:206` |
+| `S` | `client/src/components/AssetsPage.tsx:209` |
+| `M` | `client/src/components/AssetsPage.tsx:209` |
+| `L` | `client/src/components/AssetsPage.tsx:209` |
+| `XL` | `client/src/components/AssetsPage.tsx:209` |
 
-> **REFACTOR: the set for `stored` is inlined at client/src/components/AssetsPage.tsx:206. Name it once (z.enum / literal union) so it has one authority.**
+> **REFACTOR: the set for `stored` is inlined at client/src/components/AssetsPage.tsx:209. Name it once (z.enum / literal union) so it has one authority.**
 
-### `client/src/components/AssetsPage.stored (membership) #2` — `client/src/components/AssetsPage.tsx:214`
+### `client/src/components/AssetsPage.stored (membership) #2` — `client/src/components/AssetsPage.tsx:217`
 
 *inline membership test `[...].includes(stored)` - no declaring symbol*
 
 | value | read from |
 |---|---|
-| `S` | `client/src/components/AssetsPage.tsx:214` |
-| `M` | `client/src/components/AssetsPage.tsx:214` |
-| `L` | `client/src/components/AssetsPage.tsx:214` |
-| `XL` | `client/src/components/AssetsPage.tsx:214` |
+| `S` | `client/src/components/AssetsPage.tsx:217` |
+| `M` | `client/src/components/AssetsPage.tsx:217` |
+| `L` | `client/src/components/AssetsPage.tsx:217` |
+| `XL` | `client/src/components/AssetsPage.tsx:217` |
 
-> **REFACTOR: the set for `stored` is inlined at client/src/components/AssetsPage.tsx:214. Name it once (z.enum / literal union) so it has one authority.**
+> **REFACTOR: the set for `stored` is inlined at client/src/components/AssetsPage.tsx:217. Name it once (z.enum / literal union) so it has one authority.**
 
 ### `client/src/components/ConfigPanel.preset (branching)` — `client/src/components/ConfigPanel.tsx:844`
 
@@ -1485,16 +1543,16 @@ Each set below was read out of the real authority — control flow, membership t
 
 > **REFACTOR (minor): `VIEWABLE_EXTENSIONS` at client/src/components/InboxPage.tsx:19 names the set but does not type it. A z.enum or `as const` + `typeof VIEWABLE_EXTENSIONS[number]` would make a wrong value a static error rather than a runtime miss.**
 
-### `client/src/components/TranscriptionsPage.status (switch)` — `client/src/components/TranscriptionsPage.tsx:258`
+### `client/src/components/TranscriptionsPage.status (switch)` — `client/src/components/TranscriptionsPage.tsx:333`
 
 *`switch` on `status` - its type is not a literal union, no enum, no z.enum*
 
 | value | read from |
 |---|---|
-| `complete` | `client/src/components/TranscriptionsPage.tsx:259` |
-| `error` | `client/src/components/TranscriptionsPage.tsx:261` |
+| `complete` | `client/src/components/TranscriptionsPage.tsx:334` |
+| `error` | `client/src/components/TranscriptionsPage.tsx:336` |
 
-> **REFACTOR: `status` is a closed set enforced only by control flow at client/src/components/TranscriptionsPage.tsx:258. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.**
+> **REFACTOR: `status` is a closed set enforced only by control flow at client/src/components/TranscriptionsPage.tsx:333. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.**
 
 ### `client/src/utils/projectFilters.activePreset (branching)` — `client/src/utils/projectFilters.ts:39`
 
@@ -1533,6 +1591,18 @@ Each set below was read out of the real authority — control flow, membership t
 
 > **REFACTOR: the set for `priority` is inlined at server/src/routes/projects.ts:148. Name it once (z.enum / literal union) so it has one authority.**
 
+### `server/src/routes/system.platform (switch)` — `server/src/routes/system.ts:58`
+
+*`switch` on `platform` - its type is not a literal union, no enum, no z.enum*
+
+| value | read from |
+|---|---|
+| `darwin` | `server/src/routes/system.ts:59` |
+| `win32` | `server/src/routes/system.ts:61` |
+| `linux` | `server/src/routes/system.ts:63` |
+
+> **REFACTOR: `platform` is a closed set enforced only by control flow at server/src/routes/system.ts:58. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.**
+
 ### `server/src/routes/thumbs.IMAGE_EXTENSIONS` — `server/src/routes/thumbs.ts:11`
 
 *module constant `IMAGE_EXTENSIONS` used in a `.includes()` test - one place to change, but no z.enum or literal union, so nothing checks a value against it*
@@ -1546,16 +1616,16 @@ Each set below was read out of the real authority — control flow, membership t
 
 > **REFACTOR (minor): `IMAGE_EXTENSIONS` at server/src/routes/thumbs.ts:11 names the set but does not type it. A z.enum or `as const` + `typeof IMAGE_EXTENSIONS[number]` would make a wrong value a static error rather than a runtime miss.**
 
-### `server/src/routes/transcriptions.scope (membership)` — `server/src/routes/transcriptions.ts:781`
+### `server/src/routes/transcriptions.scope (membership)` — `server/src/routes/transcriptions.ts:890`
 
 *inline membership test `[...].includes(scope)` - no declaring symbol*
 
 | value | read from |
 |---|---|
-| `project` | `server/src/routes/transcriptions.ts:781` |
-| `chapter` | `server/src/routes/transcriptions.ts:781` |
+| `project` | `server/src/routes/transcriptions.ts:890` |
+| `chapter` | `server/src/routes/transcriptions.ts:890` |
 
-> **REFACTOR: the set for `scope` is inlined at server/src/routes/transcriptions.ts:781. Name it once (z.enum / literal union) so it has one authority.**
+> **REFACTOR: the set for `scope` is inlined at server/src/routes/transcriptions.ts:890. Name it once (z.enum / literal union) so it has one authority.**
 
 ### `server/src/routes/video.folder (branching)` — `server/src/routes/video.ts:98`
 
@@ -1691,21 +1761,21 @@ Each set below was read out of the real authority — control flow, membership t
 | `variant` | `VariantOption → client/src/components/AssetsPage.VariantOption` | — | `client/src/components/AssetsPage.tsx:80` |
 | `label` | `string` | — | `client/src/components/AssetsPage.tsx:81` |
 
-### `client/src/components/AssetsPage.ImageCardProps` — interface — `client/src/components/AssetsPage.tsx:1363-1378`
+### `client/src/components/AssetsPage.ImageCardProps` — interface — `client/src/components/AssetsPage.tsx:1376-1391`
 
 | field | type | default | at |
 |---|---|---|---|
-| `image` | `ImageInfo → shared/types.ImageInfo` | — | `client/src/components/AssetsPage.tsx:1364` |
-| `onAssign` | `() => void` | — | `client/src/components/AssetsPage.tsx:1365` |
-| `onDelete` | `() => void` | — | `client/src/components/AssetsPage.tsx:1366` |
-| `isAssigning` | `boolean` | — | `client/src/components/AssetsPage.tsx:1367` |
-| `isDeleting` | `boolean` | — | `client/src/components/AssetsPage.tsx:1368` |
-| `canAssign` | `boolean` | — | `client/src/components/AssetsPage.tsx:1369` |
-| `shiftHeld` | `boolean` | — | `client/src/components/AssetsPage.tsx:1370` |
-| `onPreviewEnter` | `(image: { url: string; filename: string; size: number; timestamp: string }, e: React.MouseEvent) => void → React (@types/react), MouseEvent (@types/react)` | — | `client/src/components/AssetsPage.tsx:1371` |
-| `onPreviewMove` | `(e: React.MouseEvent) => void → React (@types/react), MouseEvent (@types/react)` | — | `client/src/components/AssetsPage.tsx:1375` |
-| `onPreviewLeave` | `() => void` | — | `client/src/components/AssetsPage.tsx:1376` |
-| `thumbnailSize` | `ThumbnailSize → client/src/components/AssetsPage.ThumbnailSize` | — | `client/src/components/AssetsPage.tsx:1377` |
+| `image` | `ImageInfo → shared/types.ImageInfo` | — | `client/src/components/AssetsPage.tsx:1377` |
+| `onAssign` | `() => void` | — | `client/src/components/AssetsPage.tsx:1378` |
+| `onDelete` | `() => void` | — | `client/src/components/AssetsPage.tsx:1379` |
+| `isAssigning` | `boolean` | — | `client/src/components/AssetsPage.tsx:1380` |
+| `isDeleting` | `boolean` | — | `client/src/components/AssetsPage.tsx:1381` |
+| `canAssign` | `boolean` | — | `client/src/components/AssetsPage.tsx:1382` |
+| `shiftHeld` | `boolean` | — | `client/src/components/AssetsPage.tsx:1383` |
+| `onPreviewEnter` | `(image: { url: string; filename: string; size: number; timestamp: string }, e: React.MouseEvent) => void → React (@types/react), MouseEvent (@types/react)` | — | `client/src/components/AssetsPage.tsx:1384` |
+| `onPreviewMove` | `(e: React.MouseEvent) => void → React (@types/react), MouseEvent (@types/react)` | — | `client/src/components/AssetsPage.tsx:1388` |
+| `onPreviewLeave` | `() => void` | — | `client/src/components/AssetsPage.tsx:1389` |
+| `thumbnailSize` | `ThumbnailSize → client/src/components/AssetsPage.ThumbnailSize` | — | `client/src/components/AssetsPage.tsx:1390` |
 
 ### `client/src/components/ChapterContextPanel.ChapterContextPanelProps` — interface — `client/src/components/ChapterContextPanel.tsx:6-8`
 
@@ -2490,16 +2560,16 @@ B047: SplitMarker — amber dashed line between files showing chapter break poin
 | `nodes` | `StorageTreeNode[] → shared/types.StorageTreeNode` | — | `client/src/components/shared/storage/StorageTree.tsx:15` |
 | `state` | `StorageState → shared/types.StorageState` | — | `client/src/components/shared/storage/StorageTree.tsx:16` |
 
-### `client/src/hooks/useAssetApi.ClipboardAssignRequest` — interface — `client/src/hooks/useAssetApi.ts:180-187`
+### `client/src/hooks/useAssetApi.ClipboardAssignRequest` — interface — `client/src/hooks/useAssetApi.ts:182-189`
 
 | field | type | default | at |
 |---|---|---|---|
-| `imageData` | `string` | — | `client/src/hooks/useAssetApi.ts:181` |
-| `chapter` | `string` | — | `client/src/hooks/useAssetApi.ts:182` |
-| `sequence` | `string` | — | `client/src/hooks/useAssetApi.ts:183` |
-| `imageOrder` | `string` | — | `client/src/hooks/useAssetApi.ts:184` |
-| `variant` | `string \| null` | — | `client/src/hooks/useAssetApi.ts:185` |
-| `label` | `string` | — | `client/src/hooks/useAssetApi.ts:186` |
+| `imageData` | `string` | — | `client/src/hooks/useAssetApi.ts:183` |
+| `chapter` | `string` | — | `client/src/hooks/useAssetApi.ts:184` |
+| `sequence` | `string` | — | `client/src/hooks/useAssetApi.ts:185` |
+| `imageOrder` | `string` | — | `client/src/hooks/useAssetApi.ts:186` |
+| `variant` | `string \| null` | — | `client/src/hooks/useAssetApi.ts:187` |
+| `label` | `string` | — | `client/src/hooks/useAssetApi.ts:188` |
 
 ### `client/src/hooks/useBestTake.BestTakeResult` — interface — `client/src/hooks/useBestTake.ts:5-8`
 
@@ -2751,24 +2821,6 @@ B047: SplitMarker — amber dashed line between files showing chapter break poin
 |---|---|---|---|
 | `ok` | `boolean` | — | `client/src/hooks/usePoemWuiApi.ts:37` |
 | `error` | `?: string` | — | `client/src/hooks/usePoemWuiApi.ts:38` |
-
-### `client/src/hooks/usePoemWuiApi.YloResult` — interface — `client/src/hooks/usePoemWuiApi.ts:70-80`
-
-| field | type | default | at |
-|---|---|---|---|
-| `ok` | `boolean` | — | `client/src/hooks/usePoemWuiApi.ts:71` |
-| `error` | `?: string` | — | `client/src/hooks/usePoemWuiApi.ts:72` |
-| `result` | `?: { success: boolean; project_id?: string; project_name?: string; stage?: number; message?: string; }` | — | `client/src/hooks/usePoemWuiApi.ts:73` |
-
-### `client/src/hooks/usePoemWuiApi.YloResult.result` — type — `client/src/hooks/usePoemWuiApi.ts:73-79`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `client/src/hooks/usePoemWuiApi.ts:74` |
-| `project_id` | `?: string` | — | `client/src/hooks/usePoemWuiApi.ts:75` |
-| `project_name` | `?: string` | — | `client/src/hooks/usePoemWuiApi.ts:76` |
-| `stage` | `?: number` | — | `client/src/hooks/usePoemWuiApi.ts:77` |
-| `message` | `?: string` | — | `client/src/hooks/usePoemWuiApi.ts:78` |
 
 ### `client/src/hooks/usePolledQuery.Options` — type — `client/src/hooks/usePolledQuery.ts:18-23`
 
@@ -3190,6 +3242,13 @@ A word with computed timing (for word-level highlighting)
 | `endTime` | `number` | — | `client/src/utils/srt.ts:23` |
 | `entryIndex` | `number` | — | `client/src/utils/srt.ts:24` |
 
+### `client/src/utils/transcriptionCancel.CancelState` — interface — `client/src/utils/transcriptionCancel.ts:6-10`
+
+| field | type | default | at | note |
+|---|---|---|---|---|
+| `can` | `boolean` | — | `client/src/utils/transcriptionCancel.ts:7` |  |
+| `why` | `string` | — | `client/src/utils/transcriptionCancel.ts:9` | Shown beside a disabled button (and as its tooltip), or as the enabled button's tooltip. |
+
 ### `server/src/WatcherManager.WatcherConfig` — interface — `server/src/WatcherManager.ts:19-27`
 
 WatcherManager centralizes all file system watchers.
@@ -3204,15 +3263,51 @@ WatcherManager centralizes all file system watchers.
 | `ignored` | `?: RegExp` | — | `server/src/WatcherManager.ts:25` |
 | `watchEvents` | `?: ('add' \| 'unlink' \| 'change' \| 'addDir' \| 'unlinkDir')[]` | — | `server/src/WatcherManager.ts:26` |
 
-### `server/src/config/env.envSchema` — zod-object — `server/src/config/env.ts:5-13`
+### `server/src/config/configManager.ConfigSaveResult` — type-union on `saved` — `server/src/config/configManager.ts:72`
+
+| variant | shape | default | at |
+|---|---|---|---|
+| `true` | `{ saved: true }` | — | `server/src/config/configManager.ts:72` |
+| `false` | `{ saved: false; reason: string }` | — | `server/src/config/configManager.ts:72` |
+
+### `server/src/config/configManager.ConfigSaveResult[saved=false]` — type — `server/src/config/configManager.ts:72`
+
+| field | type | default | at |
+|---|---|---|---|
+| `saved` | `false` | — | `server/src/config/configManager.ts:72` |
+| `reason` | `string` | — | `server/src/config/configManager.ts:72` |
+
+### `server/src/config/configManager.ConfigSaveResult[saved=true]` — type — `server/src/config/configManager.ts:72`
+
+| field | type | default | at |
+|---|---|---|---|
+| `saved` | `true` | — | `server/src/config/configManager.ts:72` |
+
+### `server/src/config/env.envSchema` — zod-object — `server/src/config/env.ts:5-9`
 
 | field | type | default | at |
 |---|---|---|---|
 | `NODE_ENV` | `z.enum(['development', 'production', 'test']).default('development')` | `'development'` | `server/src/config/env.ts:6` |
 | `PORT` | `z.coerce.number().int().positive().default(5101)` | `5101` | `server/src/config/env.ts:7` |
 | `CLIENT_URL` | `z.string().url().default('http://localhost:5173')` | `'http://localhost:5173'` | `server/src/config/env.ts:8` |
-| `YLO_BEARER_TOKEN` | `z.string().optional()` | — | `server/src/config/env.ts:11` |
-| `YLO_INBOX_URL` | `z.string().url().optional()` | — | `server/src/config/env.ts:12` |
+
+### `server/src/door/busy.BusyItem` — interface — `server/src/door/busy.ts:19-22`
+
+What FliHub is doing that a restart would break (brief strip-fixes, 7 Dec 2026): FliStudio's auto-update asks
+
+| field | type | default | at |
+|---|---|---|---|
+| `what` | `string` | — | `server/src/door/busy.ts:20` |
+| `since` | `?: string` | — | `server/src/door/busy.ts:21` |
+
+### `server/src/door/busy.BusyTracker` — interface — `server/src/door/busy.ts:39-42`
+
+The calls running now.
+
+| field | type | default | at |
+|---|---|---|---|
+| `middleware` | `RequestHandler → RequestHandler (express)` | — | `server/src/door/busy.ts:40` |
+| `now` | `() => BusyItem[] → server/src/door/busy.BusyItem` | — | `server/src/door/busy.ts:41` |
 
 ### `server/src/door/describe.DoorIdentity` — interface — `server/src/door/describe.ts:75-79`
 
@@ -3246,38 +3341,52 @@ WatcherManager centralizes all file system watchers.
 | `error` | `?: unknown` | — | `server/src/door/dispatch.ts:146` |
 | `message` | `?: unknown` | — | `server/src/door/dispatch.ts:147` |
 
-### `server/src/door/router.DoorDeps` — interface — `server/src/door/router.ts:8-14`
+### `server/src/door/router.DoorDeps` — interface — `server/src/door/router.ts:8-16`
 
 | field | type | default | at | note |
 |---|---|---|---|---|
 | `events` | `Pick<FlihubEvents, 'record' \| 'failed'> → server/src/events/seam.FlihubEvents` | — | `server/src/door/router.ts:10` | The call recorder, for the calls the door answers itself. A verb run through its route is recorded there. |
 | `identity` | `DoorIdentity → server/src/door/describe.DoorIdentity` | — | `server/src/door/router.ts:11` |  |
 | `context` | `() => Promise<{ brand: string; project: string } \| null>` | — | `server/src/door/router.ts:13` | The brand + project FliHub is pointed at, or null. |
+| `busy` | `?: () => Array<{ what: string; since?: string }>` | — | `server/src/door/router.ts:15` | The work a restart would break (`door/busy.ts`); none when not given. |
 
-### `server/src/events/routeTable.Route` — interface — `server/src/events/routeTable.ts:30-46`
+### `server/src/events/routeTable.Input` — interface — `server/src/events/routeTable.ts:34-39`
+
+One input a route reads from its query (a GET) or its body (the rest).
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `method` | `Method → server/src/events/routeTable.Method` | — | `server/src/events/routeTable.ts:31` |  |
-| `path` | `string` | — | `server/src/events/routeTable.ts:33` | The full Express path. |
-| `verb` | `string` | — | `server/src/events/routeTable.ts:34` |  |
-| `effect` | `Effect → server/src/events/routeTable.Effect` | — | `server/src/events/routeTable.ts:35` |  |
-| `description` | `string` | — | `server/src/events/routeTable.ts:36` |  |
-| `ids` | `?: Partial<Record<IdName, IdSource>> → server/src/events/routeTable.IdName, server/src/events/routeTable.IdSource` | — | `server/src/events/routeTable.ts:37` |  |
-| `star` | `?: true` | — | `server/src/events/routeTable.ts:38` |  |
-| `door` | `?: true` | — | `server/src/events/routeTable.ts:40` | `POST /api/rpc`: the verb is in the body, and the door records it. |
-| `when` | `?: readonly string[]` | — | `server/src/events/routeTable.ts:45` | For a verb with several routes: on `/api/rpc` this one is meant when any of these inputs is given. |
+| `schema` | `InputSchema → server/src/events/routeTable.InputSchema` | — | `server/src/events/routeTable.ts:35` |  |
+| `required` | `boolean` | — | `server/src/events/routeTable.ts:37` | The route refuses a call that leaves it out. |
+| `description` | `string` | — | `server/src/events/routeTable.ts:38` |  |
 
-### `server/src/events/routeTable.NotVerb` — interface — `server/src/events/routeTable.ts:49-54`
+### `server/src/events/routeTable.Route` — interface — `server/src/events/routeTable.ts:41-66`
+
+| field | type | default | at | note |
+|---|---|---|---|---|
+| `method` | `Method → server/src/events/routeTable.Method` | — | `server/src/events/routeTable.ts:42` |  |
+| `path` | `string` | — | `server/src/events/routeTable.ts:44` | The full Express path. |
+| `verb` | `string` | — | `server/src/events/routeTable.ts:45` |  |
+| `effect` | `Effect → server/src/events/routeTable.Effect` | — | `server/src/events/routeTable.ts:46` |  |
+| `description` | `string` | — | `server/src/events/routeTable.ts:47` |  |
+| `ids` | `?: Partial<Record<IdName, IdSource>> → server/src/events/routeTable.IdName, server/src/events/routeTable.IdSource` | — | `server/src/events/routeTable.ts:48` |  |
+| `inputs` | `Readonly<Record<string, Input>> → server/src/events/routeTable.Input` | — | `server/src/events/routeTable.ts:50` | Every input the handler reads that is not an address part or an id: `{}` says it reads none. |
+| `requiredIds` | `?: readonly IdName[] → server/src/events/routeTable.IdName` | — | `server/src/events/routeTable.ts:52` | Ids the handler refuses without, though they are not in its address. |
+| `bodyType` | `?: `${string}#${string}`` | — | `server/src/events/routeTable.ts:57` | For a handler that passes its body on whole: the `file#Type` (from the repo root) of that body, |
+| `star` | `?: true` | — | `server/src/events/routeTable.ts:58` |  |
+| `door` | `?: true` | — | `server/src/events/routeTable.ts:60` | `POST /api/rpc`: the verb is in the body, and the door records it. |
+| `when` | `?: readonly string[]` | — | `server/src/events/routeTable.ts:65` | For a verb with several routes: on `/api/rpc` this one is meant when any of these inputs is given. |
+
+### `server/src/events/routeTable.NotVerb` — interface — `server/src/events/routeTable.ts:69-74`
 
 A route that is not a verb, and so is not recorded: bytes, developer pages, the mic tick.
 
 | field | type | default | at |
 |---|---|---|---|
-| `method` | `Method → server/src/events/routeTable.Method` | — | `server/src/events/routeTable.ts:50` |
-| `path` | `string` | — | `server/src/events/routeTable.ts:51` |
-| `verb` | `null` | — | `server/src/events/routeTable.ts:52` |
-| `why` | `string` | — | `server/src/events/routeTable.ts:53` |
+| `method` | `Method → server/src/events/routeTable.Method` | — | `server/src/events/routeTable.ts:70` |
+| `path` | `string` | — | `server/src/events/routeTable.ts:71` |
+| `verb` | `null` | — | `server/src/events/routeTable.ts:72` |
+| `why` | `string` | — | `server/src/events/routeTable.ts:73` |
 
 ### `server/src/events/seam.CallContext` — interface — `server/src/events/seam.ts:70-73`
 
@@ -3315,35 +3424,35 @@ A route that is not a verb, and so is not recorded: bytes, developer pages, the 
 
 *No annotated fields found — this shape declares its fields elsewhere.*
 
-### `server/src/routes/thumbs.ThumbInfo` — interface — `server/src/routes/thumbs.ts:57-63`
+### `server/src/routes/thumbs.ThumbInfo` — interface — `server/src/routes/thumbs.ts:55-61`
 
 | field | type | default | at |
 |---|---|---|---|
-| `filename` | `string` | — | `server/src/routes/thumbs.ts:58` |
-| `path` | `string` | — | `server/src/routes/thumbs.ts:59` |
-| `size` | `number` | — | `server/src/routes/thumbs.ts:60` |
-| `timestamp` | `string` | — | `server/src/routes/thumbs.ts:61` |
-| `order` | `number` | — | `server/src/routes/thumbs.ts:62` |
+| `filename` | `string` | — | `server/src/routes/thumbs.ts:56` |
+| `path` | `string` | — | `server/src/routes/thumbs.ts:57` |
+| `size` | `number` | — | `server/src/routes/thumbs.ts:58` |
+| `timestamp` | `string` | — | `server/src/routes/thumbs.ts:59` |
+| `order` | `number` | — | `server/src/routes/thumbs.ts:60` |
 
-### `server/src/routes/thumbs.ZipInfo` — interface — `server/src/routes/thumbs.ts:65-71`
-
-| field | type | default | at |
-|---|---|---|---|
-| `filename` | `string` | — | `server/src/routes/thumbs.ts:66` |
-| `path` | `string` | — | `server/src/routes/thumbs.ts:67` |
-| `size` | `number` | — | `server/src/routes/thumbs.ts:68` |
-| `timestamp` | `string` | — | `server/src/routes/thumbs.ts:69` |
-| `imageCount` | `number` | — | `server/src/routes/thumbs.ts:70` |
-
-### `server/src/routes/thumbs.ZipImagePreview` — interface — `server/src/routes/thumbs.ts:73-77`
+### `server/src/routes/thumbs.ZipInfo` — interface — `server/src/routes/thumbs.ts:63-69`
 
 | field | type | default | at |
 |---|---|---|---|
-| `name` | `string` | — | `server/src/routes/thumbs.ts:74` |
-| `size` | `number` | — | `server/src/routes/thumbs.ts:75` |
-| `dataUrl` | `string` | — | `server/src/routes/thumbs.ts:76` |
+| `filename` | `string` | — | `server/src/routes/thumbs.ts:64` |
+| `path` | `string` | — | `server/src/routes/thumbs.ts:65` |
+| `size` | `number` | — | `server/src/routes/thumbs.ts:66` |
+| `timestamp` | `string` | — | `server/src/routes/thumbs.ts:67` |
+| `imageCount` | `number` | — | `server/src/routes/thumbs.ts:68` |
 
-### `server/src/routes/transcriptions.Pass2Watch` — interface — `server/src/routes/transcriptions.ts:41-46`
+### `server/src/routes/thumbs.ZipImagePreview` — interface — `server/src/routes/thumbs.ts:71-75`
+
+| field | type | default | at |
+|---|---|---|---|
+| `name` | `string` | — | `server/src/routes/thumbs.ts:72` |
+| `size` | `number` | — | `server/src/routes/thumbs.ts:73` |
+| `dataUrl` | `string` | — | `server/src/routes/thumbs.ts:74` |
+
+### `server/src/routes/transcriptions.Pass2Watch` — interface — `server/src/routes/transcriptions.ts:41-48`
 
 FliTools' background pass 2 for a take FliHub transcribed: watched so it lands under the take's current name.
 
@@ -3353,13 +3462,15 @@ FliTools' background pass 2 for a take FliHub transcribed: watched so it lands u
 | `path` | `string` | — | `server/src/routes/transcriptions.ts:43` |
 | `since` | `number` | — | `server/src/routes/transcriptions.ts:44` |
 | `retried` | `?: boolean` | — | `server/src/routes/transcriptions.ts:45` |
+| `status` | `?: 'queued' \| 'running'` | — | `server/src/routes/transcriptions.ts:46` |
+| `phase` | `?: string` | — | `server/src/routes/transcriptions.ts:47` |
 
-### `server/src/routes/transcriptions.FollowOptions` — interface — `server/src/routes/transcriptions.ts:48-53`
+### `server/src/routes/transcriptions.FollowOptions` — interface — `server/src/routes/transcriptions.ts:50-55`
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `stateFile` | `?: string \| null` | — | `server/src/routes/transcriptions.ts:50` | Where the rename records and pass-2 watches survive a restart (null = memory only). |
-| `pass2PollMs` | `?: number` | — | `server/src/routes/transcriptions.ts:52` | How often to ask FliTools about watched pass-2 jobs (0 = never on a timer; tests call checkPass2). |
+| `stateFile` | `?: string \| null` | — | `server/src/routes/transcriptions.ts:52` | Where the rename records and pass-2 watches survive a restart (null = memory only). |
+| `pass2PollMs` | `?: number` | — | `server/src/routes/transcriptions.ts:54` | How often to ask FliTools about watched pass-2 jobs (0 = never on a timer; tests call checkPass2). |
 
 ### `server/src/scripts/scanProjects.Discrepancy` — interface — `server/src/scripts/scanProjects.ts:33-42`
 
@@ -3596,89 +3707,99 @@ Sequence numbers for takes MOVED into another chapter.
 | `srt` | `?: FinalSrtInfo → server/src/utils/finalMedia.FinalSrtInfo` | — | `server/src/utils/finalMedia.ts:43` |
 | `additionalSegments` | `?: AdditionalSegment[] → server/src/utils/finalMedia.AdditionalSegment` | — | `server/src/utils/finalMedia.ts:44` |
 
-### `server/src/utils/flitoolsClient.TranscriptHealth` — interface — `server/src/utils/flitoolsClient.ts:21-25`
+### `server/src/utils/flitoolsClient.TranscriptHealth` — interface — `server/src/utils/flitoolsClient.ts:25-29`
 
 | field | type | default | at |
 |---|---|---|---|
-| `suspect` | `boolean` | — | `server/src/utils/flitoolsClient.ts:22` |
-| `reasons` | `string[]` | — | `server/src/utils/flitoolsClient.ts:23` |
-| `retried` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:24` |
+| `suspect` | `boolean` | — | `server/src/utils/flitoolsClient.ts:26` |
+| `reasons` | `string[]` | — | `server/src/utils/flitoolsClient.ts:27` |
+| `retried` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:28` |
 
-### `server/src/utils/flitoolsClient.FlitoolsJobView` — interface — `server/src/utils/flitoolsClient.ts:27-51`
+### `server/src/utils/flitoolsClient.FlitoolsJobView` — interface — `server/src/utils/flitoolsClient.ts:31-55`
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `id` | `string` | — | `server/src/utils/flitoolsClient.ts:28` |  |
-| `status` | `'queued' \| 'running' \| 'done' \| 'failed'` | — | `server/src/utils/flitoolsClient.ts:29` |  |
-| `pct` | `?: number` | — | `server/src/utils/flitoolsClient.ts:30` |  |
-| `phase` | `?: string` | — | `server/src/utils/flitoolsClient.ts:31` |  |
-| `health` | `?: TranscriptHealth → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:32` |  |
-| `error` | `?: unknown` | — | `server/src/utils/flitoolsClient.ts:33` |  |
-| `upgrade` | `?: { jobId: string \| null; status: 'queued' \| 'running' \| 'done' \| 'failed' \| 'none'; provider?: string; why?: string }` | — | `server/src/utils/flitoolsClient.ts:35` | On a fast job: FliTools' background edit-grade pass 2 for the same content. |
-| `note` | `?: string` | — | `server/src/utils/flitoolsClient.ts:37` | On an edit job: why it did not replace the transcript ("the recording changed or is gone…"). |
-| `upgraded` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:38` |  |
-| `result` | `?: { transcript?: { engine?: { name?: string; model?: string }; health?: TranscriptHealth; source?: { sha256?: string }; verbatim?: boolean; }… → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:39` |  |
+| `id` | `string` | — | `server/src/utils/flitoolsClient.ts:32` |  |
+| `status` | `'queued' \| 'running' \| 'done' \| 'failed'` | — | `server/src/utils/flitoolsClient.ts:33` |  |
+| `pct` | `?: number` | — | `server/src/utils/flitoolsClient.ts:34` |  |
+| `phase` | `?: string` | — | `server/src/utils/flitoolsClient.ts:35` |  |
+| `health` | `?: TranscriptHealth → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:36` |  |
+| `error` | `?: unknown` | — | `server/src/utils/flitoolsClient.ts:37` |  |
+| `upgrade` | `?: { jobId: string \| null; status: 'queued' \| 'running' \| 'done' \| 'failed' \| 'none'; provider?: string; why?: string }` | — | `server/src/utils/flitoolsClient.ts:39` | On a fast job: FliTools' background edit-grade pass 2 for the same content. |
+| `note` | `?: string` | — | `server/src/utils/flitoolsClient.ts:41` | On an edit job: why it did not replace the transcript ("the recording changed or is gone…"). |
+| `upgraded` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:42` |  |
+| `result` | `?: { transcript?: { engine?: { name?: string; model?: string }; health?: TranscriptHealth; source?: { sha256?: string }; verbatim?: boolean; }… → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:43` |  |
 
-### `server/src/utils/flitoolsClient.FlitoolsJobView.upgrade` — type — `server/src/utils/flitoolsClient.ts:35`
-
-| field | type | default | at |
-|---|---|---|---|
-| `jobId` | `string \| null` | — | `server/src/utils/flitoolsClient.ts:35` |
-| `status` | `'queued' \| 'running' \| 'done' \| 'failed' \| 'none'` | — | `server/src/utils/flitoolsClient.ts:35` |
-| `provider` | `?: string` | — | `server/src/utils/flitoolsClient.ts:35` |
-| `why` | `?: string` | — | `server/src/utils/flitoolsClient.ts:35` |
-
-### `server/src/utils/flitoolsClient.FlitoolsJobView.result` — type — `server/src/utils/flitoolsClient.ts:39-50`
+### `server/src/utils/flitoolsClient.FlitoolsJobView.upgrade` — type — `server/src/utils/flitoolsClient.ts:39`
 
 | field | type | default | at |
 |---|---|---|---|
-| `transcript` | `?: { engine?: { name?: string; model?: string }; health?: TranscriptHealth; source?: { sha256?: string }; verbatim?: boolean; } → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:40` |
-| `reused` | `?: null \| 'cache' \| 'beside'` | — | `server/src/utils/flitoolsClient.ts:46` |
-| `files` | `?: { json: string; srt: string; txt: string } \| null` | — | `server/src/utils/flitoolsClient.ts:47` |
-| `saveError` | `?: string` | — | `server/src/utils/flitoolsClient.ts:48` |
-| `trashed` | `?: string[]` | — | `server/src/utils/flitoolsClient.ts:49` |
+| `jobId` | `string \| null` | — | `server/src/utils/flitoolsClient.ts:39` |
+| `status` | `'queued' \| 'running' \| 'done' \| 'failed' \| 'none'` | — | `server/src/utils/flitoolsClient.ts:39` |
+| `provider` | `?: string` | — | `server/src/utils/flitoolsClient.ts:39` |
+| `why` | `?: string` | — | `server/src/utils/flitoolsClient.ts:39` |
 
-### `server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript` — type — `server/src/utils/flitoolsClient.ts:40-45`
-
-| field | type | default | at |
-|---|---|---|---|
-| `engine` | `?: { name?: string; model?: string }` | — | `server/src/utils/flitoolsClient.ts:41` |
-| `health` | `?: TranscriptHealth → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:42` |
-| `source` | `?: { sha256?: string }` | — | `server/src/utils/flitoolsClient.ts:43` |
-| `verbatim` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:44` |
-
-### `server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript.engine` — type — `server/src/utils/flitoolsClient.ts:41`
+### `server/src/utils/flitoolsClient.FlitoolsJobView.result` — type — `server/src/utils/flitoolsClient.ts:43-54`
 
 | field | type | default | at |
 |---|---|---|---|
-| `name` | `?: string` | — | `server/src/utils/flitoolsClient.ts:41` |
-| `model` | `?: string` | — | `server/src/utils/flitoolsClient.ts:41` |
+| `transcript` | `?: { engine?: { name?: string; model?: string }; health?: TranscriptHealth; source?: { sha256?: string }; verbatim?: boolean; } → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:44` |
+| `reused` | `?: null \| 'cache' \| 'beside'` | — | `server/src/utils/flitoolsClient.ts:50` |
+| `files` | `?: { json: string; srt: string; txt: string } \| null` | — | `server/src/utils/flitoolsClient.ts:51` |
+| `saveError` | `?: string` | — | `server/src/utils/flitoolsClient.ts:52` |
+| `trashed` | `?: string[]` | — | `server/src/utils/flitoolsClient.ts:53` |
 
-### `server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript.source` — type — `server/src/utils/flitoolsClient.ts:43`
-
-| field | type | default | at |
-|---|---|---|---|
-| `sha256` | `?: string` | — | `server/src/utils/flitoolsClient.ts:43` |
-
-### `server/src/utils/flitoolsClient.FlitoolsClient` — interface — `server/src/utils/flitoolsClient.ts:65-72`
+### `server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript` — type — `server/src/utils/flitoolsClient.ts:44-49`
 
 | field | type | default | at |
 |---|---|---|---|
-| `baseUrl` | `string` | — | `server/src/utils/flitoolsClient.ts:66` |
-| `submit` | `(path: string, opts?: { force?: boolean; forceSave?: boolean; language?: string; tier?: 'fast' \| 'edit' \| 'both' }): Promise<Flitools…` | — | `server/src/utils/flitoolsClient.ts:67` |
-| `job` | `(id: string): Promise<FlitoolsJobView>` | — | `server/src/utils/flitoolsClient.ts:71` |
+| `engine` | `?: { name?: string; model?: string }` | — | `server/src/utils/flitoolsClient.ts:45` |
+| `health` | `?: TranscriptHealth → server/src/utils/flitoolsClient.TranscriptHealth` | — | `server/src/utils/flitoolsClient.ts:46` |
+| `source` | `?: { sha256?: string }` | — | `server/src/utils/flitoolsClient.ts:47` |
+| `verbatim` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:48` |
 
-### `server/src/utils/flitoolsClient.RunOptions` — interface — `server/src/utils/flitoolsClient.ts:139-147`
+### `server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript.engine` — type — `server/src/utils/flitoolsClient.ts:45`
 
 | field | type | default | at |
 |---|---|---|---|
-| `force` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:140` |
-| `forceSave` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:141` |
-| `language` | `?: string` | — | `server/src/utils/flitoolsClient.ts:142` |
-| `pollMs` | `?: number` | — | `server/src/utils/flitoolsClient.ts:143` |
-| `onProgress` | `?: (view: FlitoolsJobView) => void → server/src/utils/flitoolsClient.FlitoolsJobView` | — | `server/src/utils/flitoolsClient.ts:144` |
-| `isAborted` | `?: () => boolean` | — | `server/src/utils/flitoolsClient.ts:145` |
-| `sleep` | `?: (ms: number) => Promise<void>` | — | `server/src/utils/flitoolsClient.ts:146` |
+| `name` | `?: string` | — | `server/src/utils/flitoolsClient.ts:45` |
+| `model` | `?: string` | — | `server/src/utils/flitoolsClient.ts:45` |
+
+### `server/src/utils/flitoolsClient.FlitoolsJobView.result.transcript.source` — type — `server/src/utils/flitoolsClient.ts:47`
+
+| field | type | default | at |
+|---|---|---|---|
+| `sha256` | `?: string` | — | `server/src/utils/flitoolsClient.ts:47` |
+
+### `server/src/utils/flitoolsClient.FlitoolsClient` — interface — `server/src/utils/flitoolsClient.ts:69-82`
+
+| field | type | default | at | note |
+|---|---|---|---|---|
+| `baseUrl` | `string` | — | `server/src/utils/flitoolsClient.ts:70` |  |
+| `submit` | `(path: string, opts?: { force?: boolean; forceSave?: boolean; language?: string; tier?: 'fast' \| 'edit' \| 'both' }): Promise<Flitools…` | — | `server/src/utils/flitoolsClient.ts:71` |  |
+| `job` | `(id: string): Promise<FlitoolsJobView>` | — | `server/src/utils/flitoolsClient.ts:75` |  |
+| `cancel` | `(id: string): Promise<FlitoolsCancelResult>` | — | `server/src/utils/flitoolsClient.ts:81` | FliTools `transcribe.cancel` (JSON-RPC, POST /api/rpc): only a QUEUED edit-grade job can be cancelled. A running |
+
+### `server/src/utils/flitoolsClient.FlitoolsCancelResult` — interface — `server/src/utils/flitoolsClient.ts:84-88`
+
+| field | type | default | at |
+|---|---|---|---|
+| `id` | `string` | — | `server/src/utils/flitoolsClient.ts:85` |
+| `cancelled` | `boolean` | — | `server/src/utils/flitoolsClient.ts:86` |
+| `status` | `string` | — | `server/src/utils/flitoolsClient.ts:87` |
+
+### `server/src/utils/flitoolsClient.RunOptions` — interface — `server/src/utils/flitoolsClient.ts:159-169`
+
+| field | type | default | at | note |
+|---|---|---|---|---|
+| `force` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:160` |  |
+| `forceSave` | `?: boolean` | — | `server/src/utils/flitoolsClient.ts:161` |  |
+| `language` | `?: string` | — | `server/src/utils/flitoolsClient.ts:162` |  |
+| `pollMs` | `?: number` | — | `server/src/utils/flitoolsClient.ts:163` |  |
+| `onProgress` | `?: (view: FlitoolsJobView) => void → server/src/utils/flitoolsClient.FlitoolsJobView` | — | `server/src/utils/flitoolsClient.ts:164` |  |
+| `onSubmit` | `?: (view: FlitoolsJobView) => void → server/src/utils/flitoolsClient.FlitoolsJobView` | — | `server/src/utils/flitoolsClient.ts:166` | Each submit's answer (the first, and a resubmit after FliTools forgot the job): which FliTools job this is. |
+| `isAborted` | `?: () => boolean` | — | `server/src/utils/flitoolsClient.ts:167` |  |
+| `sleep` | `?: (ms: number) => Promise<void>` | — | `server/src/utils/flitoolsClient.ts:168` |  |
 
 ### `server/src/utils/micCheckStore.StartSessionInput` — interface — `server/src/utils/micCheckStore.ts:57-62`
 
@@ -4842,808 +4963,844 @@ Options for parsing functions
 
 *No annotated fields found — this shape declares its fields elsewhere.*
 
-### `shared/types.TranscriptionJob` — interface — `shared/types.ts:598-612`
-
-| field | type | default | at |
-|---|---|---|---|
-| `jobId` | `string` | — | `shared/types.ts:599` |
-| `videoPath` | `string` | — | `shared/types.ts:600` |
-| `videoFilename` | `string` | — | `shared/types.ts:601` |
-| `status` | `TranscriptionStatus → shared/types.TranscriptionStatus` | — | `shared/types.ts:602` |
-| `duration` | `?: number` | — | `shared/types.ts:603` |
-| `size` | `?: number` | — | `shared/types.ts:604` |
-| `queuedAt` | `?: string` | — | `shared/types.ts:605` |
-| `startedAt` | `?: string` | — | `shared/types.ts:606` |
-| `completedAt` | `?: string` | — | `shared/types.ts:607` |
-| `error` | `?: string` | — | `shared/types.ts:608` |
-| `streamedText` | `?: string` | — | `shared/types.ts:609` |
-| `force` | `?: boolean` | — | `shared/types.ts:610` |
-| `health` | `?: TranscriptHealth → shared/types.TranscriptHealth` | — | `shared/types.ts:611` |
-
-### `shared/types.TranscriptHealth` — interface — `shared/types.ts:616-625`
-
-| field | type | default | at |
-|---|---|---|---|
-| `suspect` | `boolean` | — | `shared/types.ts:617` |
-| `reasons` | `string[]` | — | `shared/types.ts:618` |
-| `retried` | `?: boolean` | — | `shared/types.ts:619` |
-| `wordsBackInTime` | `?: Array<{ start: number; end: number; words: number }>` | — | `shared/types.ts:622` |
-| `overlapRepaired` | `?: Array<{ start: number; end: number; words: number; text: string }>` | — | `shared/types.ts:624` |
-
-### `shared/types.TranscriptionsResponse` — interface — `shared/types.ts:628-632`
-
-| field | type | default | at |
-|---|---|---|---|
-| `active` | `TranscriptionJob \| null → shared/types.TranscriptionJob` | — | `shared/types.ts:629` |
-| `queue` | `TranscriptionJob[] → shared/types.TranscriptionJob` | — | `shared/types.ts:630` |
-| `recent` | `TranscriptionJob[] → shared/types.TranscriptionJob` | — | `shared/types.ts:631` |
-
-### `shared/types.TranscriptionStatusResponse` — interface — `shared/types.ts:635-646`
-
-| field | type | default | at |
-|---|---|---|---|
-| `filename` | `string` | — | `shared/types.ts:636` |
-| `status` | `TranscriptionStatus → shared/types.TranscriptionStatus` | — | `shared/types.ts:637` |
-| `transcriptPath` | `?: string` | — | `shared/types.ts:638` |
-| `health` | `?: TranscriptHealth → shared/types.TranscriptHealth` | — | `shared/types.ts:639` |
-| `pass` | `?: 1 \| 2` | — | `shared/types.ts:642` |
-| `engine` | `?: string` | — | `shared/types.ts:643` |
-| `createdAt` | `?: string` | — | `shared/types.ts:644` |
-| `pass2Pending` | `?: boolean` | — | `shared/types.ts:645` |
-
-### `shared/types.TranscriptContentResponse` — interface — `shared/types.ts:649-652`
-
-| field | type | default | at |
-|---|---|---|---|
-| `filename` | `string` | — | `shared/types.ts:650` |
-| `content` | `string` | — | `shared/types.ts:651` |
-
-### `shared/types.FileContentResponse` — interface — `shared/types.ts:655-661`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:656` |
-| `filename` | `string` | — | `shared/types.ts:657` |
-| `content` | `string` | — | `shared/types.ts:658` |
-| `mimeType` | `string` | — | `shared/types.ts:659` |
-| `error` | `?: string` | — | `shared/types.ts:660` |
-
-### `shared/types.FinalVideoInfo` — interface — `shared/types.ts:666-672`
-
-| field | type | default | at |
-|---|---|---|---|
-| `path` | `string` | — | `shared/types.ts:667` |
-| `filename` | `string` | — | `shared/types.ts:668` |
-| `size` | `number` | — | `shared/types.ts:669` |
-| `version` | `?: number` | — | `shared/types.ts:670` |
-| `location` | `FinalMediaLocation → shared/types.FinalMediaLocation` | — | `shared/types.ts:671` |
-
-### `shared/types.FinalSrtInfo` — interface — `shared/types.ts:674-679`
-
-| field | type | default | at |
-|---|---|---|---|
-| `path` | `string` | — | `shared/types.ts:675` |
-| `filename` | `string` | — | `shared/types.ts:676` |
-| `size` | `number` | — | `shared/types.ts:677` |
-| `location` | `FinalMediaLocation → shared/types.FinalMediaLocation` | — | `shared/types.ts:678` |
-
-### `shared/types.AdditionalSegment` — interface — `shared/types.ts:681-685`
-
-| field | type | default | at |
-|---|---|---|---|
-| `filename` | `string` | — | `shared/types.ts:682` |
-| `size` | `number` | — | `shared/types.ts:683` |
-| `hasSrt` | `boolean` | — | `shared/types.ts:684` |
-
-### `shared/types.FinalMediaResponse` — interface — `shared/types.ts:687-692`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:688` |
-| `video` | `?: FinalVideoInfo → shared/types.FinalVideoInfo` | — | `shared/types.ts:689` |
-| `srt` | `?: FinalSrtInfo → shared/types.FinalSrtInfo` | — | `shared/types.ts:690` |
-| `additionalSegments` | `?: AdditionalSegment[] → shared/types.AdditionalSegment` | — | `shared/types.ts:691` |
-
-### `shared/types.ChapterMatchCandidate` — interface — `shared/types.ts:698-704`
-
-| field | type | default | at |
-|---|---|---|---|
-| `timestamp` | `string` | — | `shared/types.ts:699` |
-| `timestampSeconds` | `number` | — | `shared/types.ts:700` |
-| `confidence` | `number` | — | `shared/types.ts:701` |
-| `matchedText` | `string` | — | `shared/types.ts:702` |
-| `matchMethod` | `'phrase' \| 'partial' \| 'keyword'` | — | `shared/types.ts:703` |
-
-### `shared/types.ChapterMatch` — interface — `shared/types.ts:706-719`
-
-| field | type | default | at |
-|---|---|---|---|
-| `chapter` | `number` | — | `shared/types.ts:707` |
-| `name` | `string` | — | `shared/types.ts:708` |
-| `displayName` | `string` | — | `shared/types.ts:709` |
-| `timestamp` | `?: string` | — | `shared/types.ts:710` |
-| `timestampSeconds` | `?: number` | — | `shared/types.ts:711` |
-| `confidence` | `number` | — | `shared/types.ts:712` |
-| `status` | `ChapterMatchStatus → shared/types.ChapterMatchStatus` | — | `shared/types.ts:713` |
-| `matchedText` | `?: string` | — | `shared/types.ts:715` |
-| `transcriptSnippet` | `?: string` | — | `shared/types.ts:716` |
-| `alternatives` | `?: ChapterMatchCandidate[] → shared/types.ChapterMatchCandidate` | — | `shared/types.ts:717` |
-| `matchReason` | `?: string` | — | `shared/types.ts:718` |
-
-### `shared/types.ChaptersResponse` — interface — `shared/types.ts:721-732`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:722` |
-| `chapters` | `ChapterMatch[] → shared/types.ChapterMatch` | — | `shared/types.ts:723` |
-| `formatted` | `string` | — | `shared/types.ts:724` |
-| `error` | `?: string` | — | `shared/types.ts:725` |
-| `stats` | `?: { elapsedMs: number; // Time taken in milliseconds srtSegments: number; // Number of SRT segments parsed chaptersFound: number; // Chapters…` | — | `shared/types.ts:726` |
-
-### `shared/types.ChaptersResponse.stats` — type — `shared/types.ts:726-731`
-
-| field | type | default | at |
-|---|---|---|---|
-| `elapsedMs` | `number` | — | `shared/types.ts:727` |
-| `srtSegments` | `number` | — | `shared/types.ts:728` |
-| `chaptersFound` | `number` | — | `shared/types.ts:729` |
-| `chaptersTotal` | `number` | — | `shared/types.ts:730` |
-
-### `shared/types.ChapterVerifyRequest` — interface — `shared/types.ts:737-749`
-
-| field | type | default | at |
-|---|---|---|---|
-| `chapter` | `number` | — | `shared/types.ts:738` |
-| `name` | `string` | — | `shared/types.ts:739` |
-| `transcriptSnippet` | `string` | — | `shared/types.ts:740` |
-| `currentMatch` | `?: { // Current algorithmic match (if any) timestamp: string; confidence: number; matchedText: string; }` | — | `shared/types.ts:741` |
-| `alternatives` | `?: ChapterMatchCandidate[] → shared/types.ChapterMatchCandidate` | — | `shared/types.ts:747` |
-| `userHint` | `?: string` | — | `shared/types.ts:748` |
-
-### `shared/types.ChapterVerifyRequest.currentMatch` — type — `shared/types.ts:741-746`
-
-| field | type | default | at |
-|---|---|---|---|
-| `timestamp` | `string` | — | `shared/types.ts:743` |
-| `confidence` | `number` | — | `shared/types.ts:744` |
-| `matchedText` | `string` | — | `shared/types.ts:745` |
-
-### `shared/types.ChapterVerifyResponse` — interface — `shared/types.ts:752-764`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:753` |
-| `chapter` | `number` | — | `shared/types.ts:754` |
-| `name` | `string` | — | `shared/types.ts:755` |
-| `recommendation` | `{ action: 'use_current' \| 'use_alternative' \| 'manual_timestamp' \| 'skip'; timestamp?: string; // Recommended timestamp timestampSeconds?: …` | — | `shared/types.ts:756` |
-| `error` | `?: string` | — | `shared/types.ts:763` |
-
-### `shared/types.ChapterVerifyResponse.recommendation` — type — `shared/types.ts:756-762`
-
-| field | type | default | at |
-|---|---|---|---|
-| `action` | `'use_current' \| 'use_alternative' \| 'manual_timestamp' \| 'skip'` | — | `shared/types.ts:757` |
-| `timestamp` | `?: string` | — | `shared/types.ts:758` |
-| `timestampSeconds` | `?: number` | — | `shared/types.ts:759` |
-| `confidence` | `number` | — | `shared/types.ts:760` |
-| `reasoning` | `string` | — | `shared/types.ts:761` |
-
-### `shared/types.ChapterOverride` — interface — `shared/types.ts:767-775`
-
-| field | type | default | at |
-|---|---|---|---|
-| `chapter` | `number` | — | `shared/types.ts:768` |
-| `name` | `string` | — | `shared/types.ts:769` |
-| `action` | `'override' \| 'skip'` | — | `shared/types.ts:770` |
-| `timestamp` | `?: string` | — | `shared/types.ts:771` |
-| `timestampSeconds` | `?: number` | — | `shared/types.ts:772` |
-| `reason` | `?: string` | — | `shared/types.ts:773` |
-| `createdAt` | `string` | — | `shared/types.ts:774` |
-
-### `shared/types.SetChapterOverrideRequest` — interface — `shared/types.ts:778-784`
-
-| field | type | default | at |
-|---|---|---|---|
-| `chapter` | `number` | — | `shared/types.ts:779` |
-| `name` | `string` | — | `shared/types.ts:780` |
-| `action` | `'override' \| 'skip'` | — | `shared/types.ts:781` |
-| `timestamp` | `?: string` | — | `shared/types.ts:782` |
-| `reason` | `?: string` | — | `shared/types.ts:783` |
-
-### `shared/types.SetChapterOverrideResponse` — interface — `shared/types.ts:787-791`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:788` |
-| `override` | `ChapterOverride → shared/types.ChapterOverride` | — | `shared/types.ts:789` |
-| `error` | `?: string` | — | `shared/types.ts:790` |
-
-### `shared/types.ChapterRecordingConfig` — interface — `shared/types.ts:794-799`
-
-| field | type | default | at |
-|---|---|---|---|
-| `slideDuration` | `number` | — | `shared/types.ts:795` |
-| `resolution` | `'720p' \| '1080p'` | — | `shared/types.ts:796` |
-| `autoGenerate` | `boolean` | — | `shared/types.ts:797` |
-| `includeTitleSlides` | `?: boolean` | — | `shared/types.ts:798` |
-
-### `shared/types.ChapterRecordingRequest` — interface — `shared/types.ts:802-806`
-
-| field | type | default | at |
-|---|---|---|---|
-| `chapter` | `?: string` | — | `shared/types.ts:803` |
-| `slideDuration` | `?: number` | — | `shared/types.ts:804` |
-| `resolution` | `?: string` | — | `shared/types.ts:805` |
-
-### `shared/types.ChapterRecordingResponse` — interface — `shared/types.ts:809-814`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:810` |
-| `generated` | `string[]` | — | `shared/types.ts:811` |
-| `errors` | `?: string[]` | — | `shared/types.ts:812` |
-| `error` | `?: string` | — | `shared/types.ts:813` |
-
-### `shared/types.ChapterGenerationProgress` — interface — `shared/types.ts:817-822`
-
-| field | type | default | at |
-|---|---|---|---|
-| `chapter` | `string` | — | `shared/types.ts:818` |
-| `status` | `'pending' \| 'generating' \| 'complete' \| 'error'` | — | `shared/types.ts:819` |
-| `outputFile` | `?: string` | — | `shared/types.ts:820` |
-| `error` | `?: string` | — | `shared/types.ts:821` |
-
-### `shared/types.QueryProjectSummary` — interface — `shared/types.ts:829-850`
-
-| field | type | default | at |
-|---|---|---|---|
-| `code` | `string` | — | `shared/types.ts:830` |
-| `brand` | `string` | — | `shared/types.ts:831` |
-| `path` | `string` | — | `shared/types.ts:832` |
-| `stage` | `ProjectStage → shared/types.ProjectStage` | — | `shared/types.ts:833` |
-| `priority` | `ProjectPriority → shared/types.ProjectPriority` | — | `shared/types.ts:834` |
-| `stats` | `{ recordings: number; chapters: number; transcriptPercent: number; images: number; thumbs: number; }` | — | `shared/types.ts:835` |
-| `lastModified` | `string \| null` | — | `shared/types.ts:842` |
-| `hasInbox` | `boolean` | — | `shared/types.ts:844` |
-| `hasAssets` | `boolean` | — | `shared/types.ts:845` |
-| `hasChapters` | `boolean` | — | `shared/types.ts:846` |
-| `ships` | `ProjectShips → shared/types.ProjectShips` | — | `shared/types.ts:848` |
-| `shipsDeclared` | `boolean` | — | `shared/types.ts:849` |
-
-### `shared/types.QueryProjectSummary.stats` — type — `shared/types.ts:835-841`
-
-| field | type | default | at |
-|---|---|---|---|
-| `recordings` | `number` | — | `shared/types.ts:836` |
-| `chapters` | `number` | — | `shared/types.ts:837` |
-| `transcriptPercent` | `number` | — | `shared/types.ts:838` |
-| `images` | `number` | — | `shared/types.ts:839` |
-| `thumbs` | `number` | — | `shared/types.ts:840` |
-
-### `shared/types.QueryProjectDetail` — interface — `shared/types.ts:853-880`
-
-| field | type | default | at |
-|---|---|---|---|
-| `code` | `string` | — | `shared/types.ts:854` |
-| `path` | `string` | — | `shared/types.ts:855` |
-| `title` | `?: string` | — | `shared/types.ts:856` |
-| `ships` | `?: ProjectShips → shared/types.ProjectShips` | — | `shared/types.ts:857` |
-| `shipsDeclared` | `?: boolean` | — | `shared/types.ts:858` |
-| `stage` | `ProjectStage → shared/types.ProjectStage` | — | `shared/types.ts:859` |
-| `priority` | `ProjectPriority → shared/types.ProjectPriority` | — | `shared/types.ts:860` |
-| `stats` | `{ recordings: number; chapters: number; transcripts: { matched: number; missing: number; orphaned: number; }; images: number; thumbs: numbe…` | — | `shared/types.ts:862` |
-| `finalMedia` | `{ video?: { filename: string; size: number }; srt?: { filename: string }; } \| null` | — | `shared/types.ts:874` |
-| `createdAt` | `string \| null` | — | `shared/types.ts:878` |
-| `lastModified` | `string \| null` | — | `shared/types.ts:879` |
-
-### `shared/types.QueryProjectDetail.stats` — type — `shared/types.ts:862-873`
-
-| field | type | default | at |
-|---|---|---|---|
-| `recordings` | `number` | — | `shared/types.ts:863` |
-| `chapters` | `number` | — | `shared/types.ts:864` |
-| `transcripts` | `{ matched: number; missing: number; orphaned: number; }` | — | `shared/types.ts:865` |
-| `images` | `number` | — | `shared/types.ts:870` |
-| `thumbs` | `number` | — | `shared/types.ts:871` |
-| `totalDuration` | `number \| null` | — | `shared/types.ts:872` |
-
-### `shared/types.QueryProjectDetail.stats.transcripts` — type — `shared/types.ts:865-869`
-
-| field | type | default | at |
-|---|---|---|---|
-| `matched` | `number` | — | `shared/types.ts:866` |
-| `missing` | `number` | — | `shared/types.ts:867` |
-| `orphaned` | `number` | — | `shared/types.ts:868` |
-
-### `shared/types.QueryRecording` — interface — `shared/types.ts:883-896`
-
-| field | type | default | at |
-|---|---|---|---|
-| `filename` | `string` | — | `shared/types.ts:884` |
-| `chapter` | `string` | — | `shared/types.ts:885` |
-| `sequence` | `string` | — | `shared/types.ts:886` |
-| `name` | `string` | — | `shared/types.ts:887` |
-| `tags` | `string[]` | — | `shared/types.ts:888` |
-| `folder` | `'recordings'` | — | `shared/types.ts:889` |
-| `isSafe` | `boolean` | — | `shared/types.ts:890` |
-| `isParked` | `boolean` | — | `shared/types.ts:891` |
-| `annotation` | `?: string` | — | `shared/types.ts:892` |
-| `size` | `number` | — | `shared/types.ts:893` |
-| `duration` | `number \| null` | — | `shared/types.ts:894` |
-| `hasTranscript` | `boolean` | — | `shared/types.ts:895` |
-
-### `shared/types.QueryTranscript` — interface — `shared/types.ts:899-907`
-
-| field | type | default | at |
-|---|---|---|---|
-| `filename` | `string` | — | `shared/types.ts:900` |
-| `chapter` | `string` | — | `shared/types.ts:901` |
-| `sequence` | `string` | — | `shared/types.ts:902` |
-| `name` | `string` | — | `shared/types.ts:903` |
-| `size` | `number` | — | `shared/types.ts:904` |
-| `preview` | `?: string` | — | `shared/types.ts:905` |
-| `content` | `?: string` | — | `shared/types.ts:906` |
-
-### `shared/types.QueryChapter` — interface — `shared/types.ts:910-919`
-
-| field | type | default | at |
-|---|---|---|---|
-| `chapter` | `number` | — | `shared/types.ts:911` |
-| `name` | `string` | — | `shared/types.ts:912` |
-| `displayName` | `string` | — | `shared/types.ts:913` |
-| `title` | `?: string` | — | `shared/types.ts:914` |
-| `timestamp` | `string \| null` | — | `shared/types.ts:915` |
-| `timestampSeconds` | `number \| null` | — | `shared/types.ts:916` |
-| `recordingCount` | `number` | — | `shared/types.ts:917` |
-| `hasTranscript` | `boolean` | — | `shared/types.ts:918` |
-
-### `shared/types.QueryImage` — interface — `shared/types.ts:922-930`
-
-| field | type | default | at |
-|---|---|---|---|
-| `filename` | `string` | — | `shared/types.ts:923` |
-| `chapter` | `string` | — | `shared/types.ts:924` |
-| `sequence` | `string` | — | `shared/types.ts:925` |
-| `imageOrder` | `string` | — | `shared/types.ts:926` |
-| `variant` | `string \| null` | — | `shared/types.ts:927` |
-| `label` | `string` | — | `shared/types.ts:928` |
-| `size` | `number` | — | `shared/types.ts:929` |
-
-### `shared/types.SafeResponse` — interface — `shared/types.ts:937-943`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:938` |
-| `moved` | `?: string[]` | — | `shared/types.ts:939` |
-| `count` | `?: number` | — | `shared/types.ts:940` |
-| `errors` | `?: string[]` | — | `shared/types.ts:941` |
-| `error` | `?: string` | — | `shared/types.ts:942` |
-
-### `shared/types.RestoreResponse` — interface — `shared/types.ts:946-952`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:947` |
-| `restored` | `?: string[]` | — | `shared/types.ts:948` |
-| `count` | `?: number` | — | `shared/types.ts:949` |
-| `errors` | `?: string[]` | — | `shared/types.ts:950` |
-| `error` | `?: string` | — | `shared/types.ts:951` |
-
-### `shared/types.ParkResponse` — interface — `shared/types.ts:955-961`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:956` |
-| `parked` | `?: string[]` | — | `shared/types.ts:957` |
-| `count` | `?: number` | — | `shared/types.ts:958` |
-| `errors` | `?: string[]` | — | `shared/types.ts:959` |
-| `error` | `?: string` | — | `shared/types.ts:960` |
-
-### `shared/types.UnparkResponse` — interface — `shared/types.ts:964-970`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:965` |
-| `unparked` | `?: string[]` | — | `shared/types.ts:966` |
-| `count` | `?: number` | — | `shared/types.ts:967` |
-| `errors` | `?: string[]` | — | `shared/types.ts:968` |
-| `error` | `?: string` | — | `shared/types.ts:969` |
-
-### `shared/types.RenameChapterResponse` — interface — `shared/types.ts:973-977`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:974` |
-| `renamedFiles` | `string[]` | — | `shared/types.ts:975` |
-| `error` | `?: string` | — | `shared/types.ts:976` |
-
-### `shared/types.QueueAllResponse` — interface — `shared/types.ts:980-989`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:981` |
-| `scope` | `'project' \| 'chapter'` | — | `shared/types.ts:982` |
-| `chapter` | `string \| null` | — | `shared/types.ts:983` |
-| `queued` | `string[]` | — | `shared/types.ts:984` |
-| `skipped` | `string[]` | — | `shared/types.ts:985` |
-| `queuedCount` | `number` | — | `shared/types.ts:986` |
-| `skippedCount` | `number` | — | `shared/types.ts:987` |
-| `error` | `?: string` | — | `shared/types.ts:988` |
-
-### `shared/types.RecentRename` — interface — `shared/types.ts:992-998`
-
-| field | type | default | at |
-|---|---|---|---|
-| `id` | `string` | — | `shared/types.ts:993` |
-| `originalName` | `string` | — | `shared/types.ts:994` |
-| `newName` | `string` | — | `shared/types.ts:995` |
-| `timestamp` | `number` | — | `shared/types.ts:996` |
-| `age` | `number` | — | `shared/types.ts:997` |
-
-### `shared/types.InboxFile` — interface — `shared/types.ts:1001-1005`
-
-| field | type | default | at |
-|---|---|---|---|
-| `filename` | `string` | — | `shared/types.ts:1002` |
-| `size` | `number` | — | `shared/types.ts:1003` |
-| `modifiedAt` | `string` | — | `shared/types.ts:1004` |
-
-### `shared/types.InboxSubfolder` — interface — `shared/types.ts:1008-1013`
-
-| field | type | default | at |
-|---|---|---|---|
-| `name` | `string` | — | `shared/types.ts:1009` |
-| `path` | `string` | — | `shared/types.ts:1010` |
-| `fileCount` | `number` | — | `shared/types.ts:1011` |
-| `files` | `InboxFile[] → shared/types.InboxFile` | — | `shared/types.ts:1012` |
-
-### `shared/types.InboxResponse` — interface — `shared/types.ts:1016-1022`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:1017` |
-| `inbox` | `{ totalFiles: number; subfolders: InboxSubfolder[]; } → shared/types.InboxSubfolder` | — | `shared/types.ts:1018` |
-
-### `shared/types.InboxResponse.inbox` — type — `shared/types.ts:1018-1021`
-
-| field | type | default | at |
-|---|---|---|---|
-| `totalFiles` | `number` | — | `shared/types.ts:1019` |
-| `subfolders` | `InboxSubfolder[] → shared/types.InboxSubfolder` | — | `shared/types.ts:1020` |
-
-### `shared/types.ChapterRecordingStatusResponse` — interface — `shared/types.ts:1025-1034`
-
-| field | type | default | at |
-|---|---|---|---|
-| `isGenerating` | `boolean` | — | `shared/types.ts:1026` |
-| `chapters` | `Array<{ chapter: string; label: string; segmentCount: number; totalDuration: number; }>` | — | `shared/types.ts:1027` |
-| `existing` | `string[]` | — | `shared/types.ts:1033` |
-
-### `shared/types.EnvironmentResponse` — interface — `shared/types.ts:1037-1047`
-
-| field | type | default | at |
-|---|---|---|---|
-| `platform` | `'win32' \| 'linux' \| 'darwin'` | — | `shared/types.ts:1038` |
-| `isWSL` | `boolean` | — | `shared/types.ts:1039` |
-| `pathFormat` | `'windows' \| 'linux'` | — | `shared/types.ts:1040` |
-| `guidance` | `{ nativeFiles: string; // e.g., '/home/jan/...' or 'C:\\...' windowsFiles: string; // e.g., '/mnt/c/...' or 'C:\\...' wslFiles: string; // …` | — | `shared/types.ts:1041` |
-| `machineRole` | `MachineRole → shared/types.MachineRole` | — | `shared/types.ts:1046` |
-
-### `shared/types.EnvironmentResponse.guidance` — type — `shared/types.ts:1041-1045`
-
-| field | type | default | at |
-|---|---|---|---|
-| `nativeFiles` | `string` | — | `shared/types.ts:1042` |
-| `windowsFiles` | `string` | — | `shared/types.ts:1043` |
-| `wslFiles` | `string` | — | `shared/types.ts:1044` |
-
-### `shared/types.RecordingState` — interface — `shared/types.ts:1054-1062`
-
-| field | type | default | at |
-|---|---|---|---|
-| `safe` | `?: boolean` | — | `shared/types.ts:1055` |
-| `parked` | `?: boolean` | — | `shared/types.ts:1056` |
-| `annotation` | `?: string` | — | `shared/types.ts:1057` |
-| `stage` | `?: string` | — | `shared/types.ts:1058` |
-| `aspectWarning` | `?: AspectCheck & { dismissedAt?: string } → shared/types.AspectCheck` | — | `shared/types.ts:1059` |
-| `soundHoles` | `?: SoundHoleCheck → shared/types.SoundHoleCheck` | — | `shared/types.ts:1060` |
-| `placeholder` | `?: boolean` | — | `shared/types.ts:1061` |
-
-### `shared/types.ChapterState` — interface — `shared/types.ts:1065-1067`
-
-| field | type | default | at |
-|---|---|---|---|
-| `title` | `?: string` | — | `shared/types.ts:1066` |
-
-### `shared/types.ProjectState` — interface — `shared/types.ts:1091-1099`
-
-| field | type | default | at |
-|---|---|---|---|
-| `version` | `1` | — | `shared/types.ts:1092` |
-| `recordings` | `Record<string, RecordingState> → shared/types.RecordingState` | — | `shared/types.ts:1093` |
-| `title` | `?: string` | — | `shared/types.ts:1094` |
-| `chapters` | `?: Record<string, ChapterState> → shared/types.ChapterState` | — | `shared/types.ts:1095` |
-| `ships` | `?: ProjectShips → shared/types.ProjectShips` | — | `shared/types.ts:1096` |
-| `glingDictionary` | `?: string[]` | — | `shared/types.ts:1097` |
-| `editManifest` | `?: EditManifest → shared/types.EditManifest` | — | `shared/types.ts:1098` |
-
-### `shared/types.ProjectStateResponse` — interface — `shared/types.ts:1102-1106`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:1103` |
-| `state` | `ProjectState → shared/types.ProjectState` | — | `shared/types.ts:1104` |
-| `error` | `?: string` | — | `shared/types.ts:1105` |
-
-### `shared/types.UpdateProjectStateRequest` — interface — `shared/types.ts:1109-1111`
-
-| field | type | default | at |
-|---|---|---|---|
-| `recordings` | `Record<string, RecordingState> → shared/types.RecordingState` | — | `shared/types.ts:1110` |
-
-### `shared/types.EditManifestFile` — interface — `shared/types.ts:1118-1123`
-
-| field | type | default | at |
-|---|---|---|---|
-| `filename` | `string` | — | `shared/types.ts:1119` |
-| `sourceHash` | `string` | — | `shared/types.ts:1120` |
-| `copiedAt` | `string` | — | `shared/types.ts:1121` |
-| `sourceSize` | `number` | — | `shared/types.ts:1122` |
-
-### `shared/types.EditFolderManifest` — interface — `shared/types.ts:1126-1129`
-
-| field | type | default | at |
-|---|---|---|---|
-| `lastCopied` | `string \| null` | — | `shared/types.ts:1127` |
-| `files` | `EditManifestFile[] → shared/types.EditManifestFile` | — | `shared/types.ts:1128` |
-
-### `shared/types.EditManifest` — interface — `shared/types.ts:1132-1136`
-
-| field | type | default | at |
-|---|---|---|---|
-| `edit-1st` | `EditFolderManifest → shared/types.EditFolderManifest` | — | `shared/types.ts:1133` |
-| `edit-2nd` | `EditFolderManifest → shared/types.EditFolderManifest` | — | `shared/types.ts:1134` |
-| `edit-final` | `EditFolderManifest → shared/types.EditFolderManifest` | — | `shared/types.ts:1135` |
-
-### `shared/types.ManifestFileStatus` — interface — `shared/types.ts:1163-1168`
-
-| field | type | default | at |
-|---|---|---|---|
-| `filename` | `string` | — | `shared/types.ts:1164` |
-| `status` | `'present' \| 'missing' \| 'changed'` | — | `shared/types.ts:1165` |
-| `sourceSize` | `?: number` | — | `shared/types.ts:1166` |
-| `currentHash` | `?: string` | — | `shared/types.ts:1167` |
-
-### `shared/types.ManifestStatusDetail` — interface — `shared/types.ts:1173-1181`
-
-| field | type | default | at |
-|---|---|---|---|
-| `status` | `ManifestStatus → shared/types.ManifestStatus` | — | `shared/types.ts:1174` |
-| `manifestedFiles` | `number` | — | `shared/types.ts:1175` |
-| `presentFiles` | `number` | — | `shared/types.ts:1176` |
-| `missingFiles` | `number` | — | `shared/types.ts:1177` |
-| `changedFiles` | `number` | — | `shared/types.ts:1178` |
-| `totalSize` | `number` | — | `shared/types.ts:1179` |
-| `fileDetails` | `?: ManifestFileStatus[] → shared/types.ManifestFileStatus` | — | `shared/types.ts:1180` |
-
-### `shared/types.ManifestStatusResponse` — interface — `shared/types.ts:1184-1189`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:1185` |
-| `folder` | `EditFolderKey → shared/types.EditFolderKey` | — | `shared/types.ts:1186` |
-| `detail` | `ManifestStatusDetail → shared/types.ManifestStatusDetail` | — | `shared/types.ts:1187` |
-| `error` | `?: string` | — | `shared/types.ts:1188` |
-
-### `shared/types.CleanEditFolderResponse` — interface — `shared/types.ts:1192-1200`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:1193` |
-| `folder` | `EditFolderKey → shared/types.EditFolderKey` | — | `shared/types.ts:1194` |
-| `deleted` | `string[]` | — | `shared/types.ts:1195` |
-| `deletedCount` | `number` | — | `shared/types.ts:1196` |
-| `spaceSaved` | `number` | — | `shared/types.ts:1197` |
-| `preserved` | `string[]` | — | `shared/types.ts:1198` |
-| `error` | `?: string` | — | `shared/types.ts:1199` |
-
-### `shared/types.RestoreEditFolderResponse` — interface — `shared/types.ts:1203-1210`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:1204` |
-| `folder` | `EditFolderKey → shared/types.EditFolderKey` | — | `shared/types.ts:1205` |
-| `restored` | `string[]` | — | `shared/types.ts:1206` |
-| `restoredCount` | `number` | — | `shared/types.ts:1207` |
-| `warnings` | `?: string[]` | — | `shared/types.ts:1208` |
-| `error` | `?: string` | — | `shared/types.ts:1209` |
-
-### `shared/types.SplitChapterRequest` — interface — `shared/types.ts:1213-1216`
-
-| field | type | default | at |
-|---|---|---|---|
-| `chapter` | `string` | — | `shared/types.ts:1214` |
-| `splitAtSequence` | `number` | — | `shared/types.ts:1215` |
-
-### `shared/types.SplitChapterResponse` — interface — `shared/types.ts:1218-1226`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:1219` |
-| `sourceChapter` | `string` | — | `shared/types.ts:1220` |
-| `newChapter` | `string` | — | `shared/types.ts:1221` |
-| `filesMoved` | `number` | — | `shared/types.ts:1222` |
-| `cascadedChapters` | `number` | — | `shared/types.ts:1223` |
-| `undoMapping` | `Array<{ oldFilename: string; newFilename: string }>` | — | `shared/types.ts:1224` |
-| `error` | `?: string` | — | `shared/types.ts:1225` |
-
-### `shared/types.UndoRenameResponse` — interface — `shared/types.ts:1229-1233`
-
-| field | type | default | at |
-|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:1230` |
-| `filesReverted` | `number` | — | `shared/types.ts:1231` |
-| `error` | `?: string` | — | `shared/types.ts:1232` |
-
-### `shared/types.MicCheckTick` — interface — `shared/types.ts:1249-1275`
+### `shared/types.TranscriptionJob` — interface — `shared/types.ts:598-616`
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `t` | `number` | — | `shared/types.ts:1251` | Milliseconds since session start. |
-| `mode` | `MicCheckMode → shared/types.MicCheckMode` | — | `shared/types.ts:1256` | DECLARED — which screen the operator pressed. Authoritative, never inferred. |
-| `shortTermLufs` | `number \| null` | — | `shared/types.ts:1257` |  |
-| `samplePeakDbfs` | `number \| null` | — | `shared/types.ts:1258` |  |
-| `clipCount` | `number` | — | `shared/types.ts:1259` |  |
-| `nearClipCount` | `number` | — | `shared/types.ts:1260` |  |
-| `windowFull` | `boolean` | — | `shared/types.ts:1262` | False until a full 3 s short-term window has been observed. |
-| `speechDetected` | `boolean` | — | `shared/types.ts:1274` | MEASURED — does THIS tick contain speech (level vs the floor)? |
+| `jobId` | `string` | — | `shared/types.ts:599` |  |
+| `videoPath` | `string` | — | `shared/types.ts:600` |  |
+| `videoFilename` | `string` | — | `shared/types.ts:601` |  |
+| `status` | `TranscriptionStatus → shared/types.TranscriptionStatus` | — | `shared/types.ts:602` |  |
+| `duration` | `?: number` | — | `shared/types.ts:603` |  |
+| `size` | `?: number` | — | `shared/types.ts:604` |  |
+| `queuedAt` | `?: string` | — | `shared/types.ts:605` |  |
+| `startedAt` | `?: string` | — | `shared/types.ts:606` |  |
+| `completedAt` | `?: string` | — | `shared/types.ts:607` |  |
+| `error` | `?: string` | — | `shared/types.ts:608` |  |
+| `streamedText` | `?: string` | — | `shared/types.ts:609` |  |
+| `force` | `?: boolean` | — | `shared/types.ts:610` |  |
+| `health` | `?: TranscriptHealth → shared/types.TranscriptHealth` | — | `shared/types.ts:611` |  |
+| `flitools` | `?: FlitoolsJobRef → shared/types.FlitoolsJobRef` | — | `shared/types.ts:613` | The FliTools job behind an active FliHub job, as last seen (cancel: only a QUEUED edit-grade one can go). |
+| `cancelled` | `?: boolean` | — | `shared/types.ts:615` | Cancelled by a person (FliHub queue, or queued in FliTools): it ends as status 'error' with this set. |
 
-### `shared/types.MicCheckEvent` — interface — `shared/types.ts:1292-1298`
+### `shared/types.FlitoolsJobRef` — interface — `shared/types.ts:619-623`
+
+A FliTools job as FliHub last saw it.
+
+| field | type | default | at |
+|---|---|---|---|
+| `jobId` | `string` | — | `shared/types.ts:620` |
+| `status` | `'queued' \| 'running' \| 'done' \| 'failed'` | — | `shared/types.ts:621` |
+| `phase` | `?: string` | — | `shared/types.ts:622` |
+
+### `shared/types.Pass2JobView` — interface — `shared/types.ts:626-632`
+
+FliTools' background edit-grade pass 2 for a take FliHub transcribed, as FliHub last saw it.
+
+| field | type | default | at | note |
+|---|---|---|---|---|
+| `jobId` | `string` | — | `shared/types.ts:627` |  |
+| `status` | `'queued' \| 'running' \| 'unknown'` | — | `shared/types.ts:629` | 'unknown' = FliHub has not asked FliTools yet (a watch saved by an older FliHub). |
+| `phase` | `?: string` | — | `shared/types.ts:630` |  |
+| `videoFilename` | `string` | — | `shared/types.ts:631` |  |
+
+### `shared/types.TranscriptionCancelResponse` — interface — `shared/types.ts:635-643`
+
+POST /api/transcriptions/cancel — what happened, never a silent no-op.
+
+| field | type | default | at | note |
+|---|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:636` |  |
+| `cancelled` | `boolean` | — | `shared/types.ts:637` |  |
+| `where` | `?: 'flihub-queue' \| 'flitools'` | — | `shared/types.ts:639` | flihub-queue = removed before FliTools got it; flitools = FliTools cancelled its queued job. |
+| `reason` | `?: string` | — | `shared/types.ts:641` | On a refusal: why (FliTools' own reason when it refused). |
+| `message` | `?: string` | — | `shared/types.ts:642` |  |
+
+### `shared/types.TranscriptHealth` — interface — `shared/types.ts:647-656`
+
+| field | type | default | at |
+|---|---|---|---|
+| `suspect` | `boolean` | — | `shared/types.ts:648` |
+| `reasons` | `string[]` | — | `shared/types.ts:649` |
+| `retried` | `?: boolean` | — | `shared/types.ts:650` |
+| `wordsBackInTime` | `?: Array<{ start: number; end: number; words: number }>` | — | `shared/types.ts:653` |
+| `overlapRepaired` | `?: Array<{ start: number; end: number; words: number; text: string }>` | — | `shared/types.ts:655` |
+
+### `shared/types.TranscriptionsResponse` — interface — `shared/types.ts:659-665`
+
+| field | type | default | at | note |
+|---|---|---|---|---|
+| `active` | `TranscriptionJob \| null → shared/types.TranscriptionJob` | — | `shared/types.ts:660` |  |
+| `queue` | `TranscriptionJob[] → shared/types.TranscriptionJob` | — | `shared/types.ts:661` |  |
+| `recent` | `TranscriptionJob[] → shared/types.TranscriptionJob` | — | `shared/types.ts:662` |  |
+| `pass2` | `?: Pass2JobView[] → shared/types.Pass2JobView` | — | `shared/types.ts:664` | FliTools pass-2 (edit-grade) jobs FliHub is watching, queued or running. |
+
+### `shared/types.TranscriptionStatusResponse` — interface — `shared/types.ts:668-679`
+
+| field | type | default | at |
+|---|---|---|---|
+| `filename` | `string` | — | `shared/types.ts:669` |
+| `status` | `TranscriptionStatus → shared/types.TranscriptionStatus` | — | `shared/types.ts:670` |
+| `transcriptPath` | `?: string` | — | `shared/types.ts:671` |
+| `health` | `?: TranscriptHealth → shared/types.TranscriptHealth` | — | `shared/types.ts:672` |
+| `pass` | `?: 1 \| 2` | — | `shared/types.ts:675` |
+| `engine` | `?: string` | — | `shared/types.ts:676` |
+| `createdAt` | `?: string` | — | `shared/types.ts:677` |
+| `pass2Pending` | `?: boolean` | — | `shared/types.ts:678` |
+
+### `shared/types.TranscriptContentResponse` — interface — `shared/types.ts:682-685`
+
+| field | type | default | at |
+|---|---|---|---|
+| `filename` | `string` | — | `shared/types.ts:683` |
+| `content` | `string` | — | `shared/types.ts:684` |
+
+### `shared/types.FileContentResponse` — interface — `shared/types.ts:688-694`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:689` |
+| `filename` | `string` | — | `shared/types.ts:690` |
+| `content` | `string` | — | `shared/types.ts:691` |
+| `mimeType` | `string` | — | `shared/types.ts:692` |
+| `error` | `?: string` | — | `shared/types.ts:693` |
+
+### `shared/types.FinalVideoInfo` — interface — `shared/types.ts:699-705`
+
+| field | type | default | at |
+|---|---|---|---|
+| `path` | `string` | — | `shared/types.ts:700` |
+| `filename` | `string` | — | `shared/types.ts:701` |
+| `size` | `number` | — | `shared/types.ts:702` |
+| `version` | `?: number` | — | `shared/types.ts:703` |
+| `location` | `FinalMediaLocation → shared/types.FinalMediaLocation` | — | `shared/types.ts:704` |
+
+### `shared/types.FinalSrtInfo` — interface — `shared/types.ts:707-712`
+
+| field | type | default | at |
+|---|---|---|---|
+| `path` | `string` | — | `shared/types.ts:708` |
+| `filename` | `string` | — | `shared/types.ts:709` |
+| `size` | `number` | — | `shared/types.ts:710` |
+| `location` | `FinalMediaLocation → shared/types.FinalMediaLocation` | — | `shared/types.ts:711` |
+
+### `shared/types.AdditionalSegment` — interface — `shared/types.ts:714-718`
+
+| field | type | default | at |
+|---|---|---|---|
+| `filename` | `string` | — | `shared/types.ts:715` |
+| `size` | `number` | — | `shared/types.ts:716` |
+| `hasSrt` | `boolean` | — | `shared/types.ts:717` |
+
+### `shared/types.FinalMediaResponse` — interface — `shared/types.ts:720-725`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:721` |
+| `video` | `?: FinalVideoInfo → shared/types.FinalVideoInfo` | — | `shared/types.ts:722` |
+| `srt` | `?: FinalSrtInfo → shared/types.FinalSrtInfo` | — | `shared/types.ts:723` |
+| `additionalSegments` | `?: AdditionalSegment[] → shared/types.AdditionalSegment` | — | `shared/types.ts:724` |
+
+### `shared/types.ChapterMatchCandidate` — interface — `shared/types.ts:731-737`
+
+| field | type | default | at |
+|---|---|---|---|
+| `timestamp` | `string` | — | `shared/types.ts:732` |
+| `timestampSeconds` | `number` | — | `shared/types.ts:733` |
+| `confidence` | `number` | — | `shared/types.ts:734` |
+| `matchedText` | `string` | — | `shared/types.ts:735` |
+| `matchMethod` | `'phrase' \| 'partial' \| 'keyword'` | — | `shared/types.ts:736` |
+
+### `shared/types.ChapterMatch` — interface — `shared/types.ts:739-752`
+
+| field | type | default | at |
+|---|---|---|---|
+| `chapter` | `number` | — | `shared/types.ts:740` |
+| `name` | `string` | — | `shared/types.ts:741` |
+| `displayName` | `string` | — | `shared/types.ts:742` |
+| `timestamp` | `?: string` | — | `shared/types.ts:743` |
+| `timestampSeconds` | `?: number` | — | `shared/types.ts:744` |
+| `confidence` | `number` | — | `shared/types.ts:745` |
+| `status` | `ChapterMatchStatus → shared/types.ChapterMatchStatus` | — | `shared/types.ts:746` |
+| `matchedText` | `?: string` | — | `shared/types.ts:748` |
+| `transcriptSnippet` | `?: string` | — | `shared/types.ts:749` |
+| `alternatives` | `?: ChapterMatchCandidate[] → shared/types.ChapterMatchCandidate` | — | `shared/types.ts:750` |
+| `matchReason` | `?: string` | — | `shared/types.ts:751` |
+
+### `shared/types.ChaptersResponse` — interface — `shared/types.ts:754-765`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:755` |
+| `chapters` | `ChapterMatch[] → shared/types.ChapterMatch` | — | `shared/types.ts:756` |
+| `formatted` | `string` | — | `shared/types.ts:757` |
+| `error` | `?: string` | — | `shared/types.ts:758` |
+| `stats` | `?: { elapsedMs: number; // Time taken in milliseconds srtSegments: number; // Number of SRT segments parsed chaptersFound: number; // Chapters…` | — | `shared/types.ts:759` |
+
+### `shared/types.ChaptersResponse.stats` — type — `shared/types.ts:759-764`
+
+| field | type | default | at |
+|---|---|---|---|
+| `elapsedMs` | `number` | — | `shared/types.ts:760` |
+| `srtSegments` | `number` | — | `shared/types.ts:761` |
+| `chaptersFound` | `number` | — | `shared/types.ts:762` |
+| `chaptersTotal` | `number` | — | `shared/types.ts:763` |
+
+### `shared/types.ChapterVerifyRequest` — interface — `shared/types.ts:770-782`
+
+| field | type | default | at |
+|---|---|---|---|
+| `chapter` | `number` | — | `shared/types.ts:771` |
+| `name` | `string` | — | `shared/types.ts:772` |
+| `transcriptSnippet` | `string` | — | `shared/types.ts:773` |
+| `currentMatch` | `?: { // Current algorithmic match (if any) timestamp: string; confidence: number; matchedText: string; }` | — | `shared/types.ts:774` |
+| `alternatives` | `?: ChapterMatchCandidate[] → shared/types.ChapterMatchCandidate` | — | `shared/types.ts:780` |
+| `userHint` | `?: string` | — | `shared/types.ts:781` |
+
+### `shared/types.ChapterVerifyRequest.currentMatch` — type — `shared/types.ts:774-779`
+
+| field | type | default | at |
+|---|---|---|---|
+| `timestamp` | `string` | — | `shared/types.ts:776` |
+| `confidence` | `number` | — | `shared/types.ts:777` |
+| `matchedText` | `string` | — | `shared/types.ts:778` |
+
+### `shared/types.ChapterVerifyResponse` — interface — `shared/types.ts:785-797`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:786` |
+| `chapter` | `number` | — | `shared/types.ts:787` |
+| `name` | `string` | — | `shared/types.ts:788` |
+| `recommendation` | `{ action: 'use_current' \| 'use_alternative' \| 'manual_timestamp' \| 'skip'; timestamp?: string; // Recommended timestamp timestampSeconds?: …` | — | `shared/types.ts:789` |
+| `error` | `?: string` | — | `shared/types.ts:796` |
+
+### `shared/types.ChapterVerifyResponse.recommendation` — type — `shared/types.ts:789-795`
+
+| field | type | default | at |
+|---|---|---|---|
+| `action` | `'use_current' \| 'use_alternative' \| 'manual_timestamp' \| 'skip'` | — | `shared/types.ts:790` |
+| `timestamp` | `?: string` | — | `shared/types.ts:791` |
+| `timestampSeconds` | `?: number` | — | `shared/types.ts:792` |
+| `confidence` | `number` | — | `shared/types.ts:793` |
+| `reasoning` | `string` | — | `shared/types.ts:794` |
+
+### `shared/types.ChapterOverride` — interface — `shared/types.ts:800-808`
+
+| field | type | default | at |
+|---|---|---|---|
+| `chapter` | `number` | — | `shared/types.ts:801` |
+| `name` | `string` | — | `shared/types.ts:802` |
+| `action` | `'override' \| 'skip'` | — | `shared/types.ts:803` |
+| `timestamp` | `?: string` | — | `shared/types.ts:804` |
+| `timestampSeconds` | `?: number` | — | `shared/types.ts:805` |
+| `reason` | `?: string` | — | `shared/types.ts:806` |
+| `createdAt` | `string` | — | `shared/types.ts:807` |
+
+### `shared/types.SetChapterOverrideRequest` — interface — `shared/types.ts:811-817`
+
+| field | type | default | at |
+|---|---|---|---|
+| `chapter` | `number` | — | `shared/types.ts:812` |
+| `name` | `string` | — | `shared/types.ts:813` |
+| `action` | `'override' \| 'skip'` | — | `shared/types.ts:814` |
+| `timestamp` | `?: string` | — | `shared/types.ts:815` |
+| `reason` | `?: string` | — | `shared/types.ts:816` |
+
+### `shared/types.SetChapterOverrideResponse` — interface — `shared/types.ts:820-824`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:821` |
+| `override` | `ChapterOverride → shared/types.ChapterOverride` | — | `shared/types.ts:822` |
+| `error` | `?: string` | — | `shared/types.ts:823` |
+
+### `shared/types.ChapterRecordingConfig` — interface — `shared/types.ts:827-832`
+
+| field | type | default | at |
+|---|---|---|---|
+| `slideDuration` | `number` | — | `shared/types.ts:828` |
+| `resolution` | `'720p' \| '1080p'` | — | `shared/types.ts:829` |
+| `autoGenerate` | `boolean` | — | `shared/types.ts:830` |
+| `includeTitleSlides` | `?: boolean` | — | `shared/types.ts:831` |
+
+### `shared/types.ChapterRecordingRequest` — interface — `shared/types.ts:835-839`
+
+| field | type | default | at |
+|---|---|---|---|
+| `chapter` | `?: string` | — | `shared/types.ts:836` |
+| `slideDuration` | `?: number` | — | `shared/types.ts:837` |
+| `resolution` | `?: string` | — | `shared/types.ts:838` |
+
+### `shared/types.ChapterRecordingResponse` — interface — `shared/types.ts:842-847`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:843` |
+| `generated` | `string[]` | — | `shared/types.ts:844` |
+| `errors` | `?: string[]` | — | `shared/types.ts:845` |
+| `error` | `?: string` | — | `shared/types.ts:846` |
+
+### `shared/types.ChapterGenerationProgress` — interface — `shared/types.ts:850-855`
+
+| field | type | default | at |
+|---|---|---|---|
+| `chapter` | `string` | — | `shared/types.ts:851` |
+| `status` | `'pending' \| 'generating' \| 'complete' \| 'error'` | — | `shared/types.ts:852` |
+| `outputFile` | `?: string` | — | `shared/types.ts:853` |
+| `error` | `?: string` | — | `shared/types.ts:854` |
+
+### `shared/types.QueryProjectSummary` — interface — `shared/types.ts:862-883`
+
+| field | type | default | at |
+|---|---|---|---|
+| `code` | `string` | — | `shared/types.ts:863` |
+| `brand` | `string` | — | `shared/types.ts:864` |
+| `path` | `string` | — | `shared/types.ts:865` |
+| `stage` | `ProjectStage → shared/types.ProjectStage` | — | `shared/types.ts:866` |
+| `priority` | `ProjectPriority → shared/types.ProjectPriority` | — | `shared/types.ts:867` |
+| `stats` | `{ recordings: number; chapters: number; transcriptPercent: number; images: number; thumbs: number; }` | — | `shared/types.ts:868` |
+| `lastModified` | `string \| null` | — | `shared/types.ts:875` |
+| `hasInbox` | `boolean` | — | `shared/types.ts:877` |
+| `hasAssets` | `boolean` | — | `shared/types.ts:878` |
+| `hasChapters` | `boolean` | — | `shared/types.ts:879` |
+| `ships` | `ProjectShips → shared/types.ProjectShips` | — | `shared/types.ts:881` |
+| `shipsDeclared` | `boolean` | — | `shared/types.ts:882` |
+
+### `shared/types.QueryProjectSummary.stats` — type — `shared/types.ts:868-874`
+
+| field | type | default | at |
+|---|---|---|---|
+| `recordings` | `number` | — | `shared/types.ts:869` |
+| `chapters` | `number` | — | `shared/types.ts:870` |
+| `transcriptPercent` | `number` | — | `shared/types.ts:871` |
+| `images` | `number` | — | `shared/types.ts:872` |
+| `thumbs` | `number` | — | `shared/types.ts:873` |
+
+### `shared/types.QueryProjectDetail` — interface — `shared/types.ts:886-913`
+
+| field | type | default | at |
+|---|---|---|---|
+| `code` | `string` | — | `shared/types.ts:887` |
+| `path` | `string` | — | `shared/types.ts:888` |
+| `title` | `?: string` | — | `shared/types.ts:889` |
+| `ships` | `?: ProjectShips → shared/types.ProjectShips` | — | `shared/types.ts:890` |
+| `shipsDeclared` | `?: boolean` | — | `shared/types.ts:891` |
+| `stage` | `ProjectStage → shared/types.ProjectStage` | — | `shared/types.ts:892` |
+| `priority` | `ProjectPriority → shared/types.ProjectPriority` | — | `shared/types.ts:893` |
+| `stats` | `{ recordings: number; chapters: number; transcripts: { matched: number; missing: number; orphaned: number; }; images: number; thumbs: numbe…` | — | `shared/types.ts:895` |
+| `finalMedia` | `{ video?: { filename: string; size: number }; srt?: { filename: string }; } \| null` | — | `shared/types.ts:907` |
+| `createdAt` | `string \| null` | — | `shared/types.ts:911` |
+| `lastModified` | `string \| null` | — | `shared/types.ts:912` |
+
+### `shared/types.QueryProjectDetail.stats` — type — `shared/types.ts:895-906`
+
+| field | type | default | at |
+|---|---|---|---|
+| `recordings` | `number` | — | `shared/types.ts:896` |
+| `chapters` | `number` | — | `shared/types.ts:897` |
+| `transcripts` | `{ matched: number; missing: number; orphaned: number; }` | — | `shared/types.ts:898` |
+| `images` | `number` | — | `shared/types.ts:903` |
+| `thumbs` | `number` | — | `shared/types.ts:904` |
+| `totalDuration` | `number \| null` | — | `shared/types.ts:905` |
+
+### `shared/types.QueryProjectDetail.stats.transcripts` — type — `shared/types.ts:898-902`
+
+| field | type | default | at |
+|---|---|---|---|
+| `matched` | `number` | — | `shared/types.ts:899` |
+| `missing` | `number` | — | `shared/types.ts:900` |
+| `orphaned` | `number` | — | `shared/types.ts:901` |
+
+### `shared/types.QueryRecording` — interface — `shared/types.ts:916-929`
+
+| field | type | default | at |
+|---|---|---|---|
+| `filename` | `string` | — | `shared/types.ts:917` |
+| `chapter` | `string` | — | `shared/types.ts:918` |
+| `sequence` | `string` | — | `shared/types.ts:919` |
+| `name` | `string` | — | `shared/types.ts:920` |
+| `tags` | `string[]` | — | `shared/types.ts:921` |
+| `folder` | `'recordings'` | — | `shared/types.ts:922` |
+| `isSafe` | `boolean` | — | `shared/types.ts:923` |
+| `isParked` | `boolean` | — | `shared/types.ts:924` |
+| `annotation` | `?: string` | — | `shared/types.ts:925` |
+| `size` | `number` | — | `shared/types.ts:926` |
+| `duration` | `number \| null` | — | `shared/types.ts:927` |
+| `hasTranscript` | `boolean` | — | `shared/types.ts:928` |
+
+### `shared/types.QueryTranscript` — interface — `shared/types.ts:932-940`
+
+| field | type | default | at |
+|---|---|---|---|
+| `filename` | `string` | — | `shared/types.ts:933` |
+| `chapter` | `string` | — | `shared/types.ts:934` |
+| `sequence` | `string` | — | `shared/types.ts:935` |
+| `name` | `string` | — | `shared/types.ts:936` |
+| `size` | `number` | — | `shared/types.ts:937` |
+| `preview` | `?: string` | — | `shared/types.ts:938` |
+| `content` | `?: string` | — | `shared/types.ts:939` |
+
+### `shared/types.QueryChapter` — interface — `shared/types.ts:943-952`
+
+| field | type | default | at |
+|---|---|---|---|
+| `chapter` | `number` | — | `shared/types.ts:944` |
+| `name` | `string` | — | `shared/types.ts:945` |
+| `displayName` | `string` | — | `shared/types.ts:946` |
+| `title` | `?: string` | — | `shared/types.ts:947` |
+| `timestamp` | `string \| null` | — | `shared/types.ts:948` |
+| `timestampSeconds` | `number \| null` | — | `shared/types.ts:949` |
+| `recordingCount` | `number` | — | `shared/types.ts:950` |
+| `hasTranscript` | `boolean` | — | `shared/types.ts:951` |
+
+### `shared/types.QueryImage` — interface — `shared/types.ts:955-963`
+
+| field | type | default | at |
+|---|---|---|---|
+| `filename` | `string` | — | `shared/types.ts:956` |
+| `chapter` | `string` | — | `shared/types.ts:957` |
+| `sequence` | `string` | — | `shared/types.ts:958` |
+| `imageOrder` | `string` | — | `shared/types.ts:959` |
+| `variant` | `string \| null` | — | `shared/types.ts:960` |
+| `label` | `string` | — | `shared/types.ts:961` |
+| `size` | `number` | — | `shared/types.ts:962` |
+
+### `shared/types.SafeResponse` — interface — `shared/types.ts:970-976`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:971` |
+| `moved` | `?: string[]` | — | `shared/types.ts:972` |
+| `count` | `?: number` | — | `shared/types.ts:973` |
+| `errors` | `?: string[]` | — | `shared/types.ts:974` |
+| `error` | `?: string` | — | `shared/types.ts:975` |
+
+### `shared/types.RestoreResponse` — interface — `shared/types.ts:979-985`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:980` |
+| `restored` | `?: string[]` | — | `shared/types.ts:981` |
+| `count` | `?: number` | — | `shared/types.ts:982` |
+| `errors` | `?: string[]` | — | `shared/types.ts:983` |
+| `error` | `?: string` | — | `shared/types.ts:984` |
+
+### `shared/types.ParkResponse` — interface — `shared/types.ts:988-994`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:989` |
+| `parked` | `?: string[]` | — | `shared/types.ts:990` |
+| `count` | `?: number` | — | `shared/types.ts:991` |
+| `errors` | `?: string[]` | — | `shared/types.ts:992` |
+| `error` | `?: string` | — | `shared/types.ts:993` |
+
+### `shared/types.UnparkResponse` — interface — `shared/types.ts:997-1003`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:998` |
+| `unparked` | `?: string[]` | — | `shared/types.ts:999` |
+| `count` | `?: number` | — | `shared/types.ts:1000` |
+| `errors` | `?: string[]` | — | `shared/types.ts:1001` |
+| `error` | `?: string` | — | `shared/types.ts:1002` |
+
+### `shared/types.RenameChapterResponse` — interface — `shared/types.ts:1006-1010`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:1007` |
+| `renamedFiles` | `string[]` | — | `shared/types.ts:1008` |
+| `error` | `?: string` | — | `shared/types.ts:1009` |
+
+### `shared/types.QueueAllResponse` — interface — `shared/types.ts:1013-1022`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:1014` |
+| `scope` | `'project' \| 'chapter'` | — | `shared/types.ts:1015` |
+| `chapter` | `string \| null` | — | `shared/types.ts:1016` |
+| `queued` | `string[]` | — | `shared/types.ts:1017` |
+| `skipped` | `string[]` | — | `shared/types.ts:1018` |
+| `queuedCount` | `number` | — | `shared/types.ts:1019` |
+| `skippedCount` | `number` | — | `shared/types.ts:1020` |
+| `error` | `?: string` | — | `shared/types.ts:1021` |
+
+### `shared/types.RecentRename` — interface — `shared/types.ts:1025-1031`
+
+| field | type | default | at |
+|---|---|---|---|
+| `id` | `string` | — | `shared/types.ts:1026` |
+| `originalName` | `string` | — | `shared/types.ts:1027` |
+| `newName` | `string` | — | `shared/types.ts:1028` |
+| `timestamp` | `number` | — | `shared/types.ts:1029` |
+| `age` | `number` | — | `shared/types.ts:1030` |
+
+### `shared/types.InboxFile` — interface — `shared/types.ts:1034-1038`
+
+| field | type | default | at |
+|---|---|---|---|
+| `filename` | `string` | — | `shared/types.ts:1035` |
+| `size` | `number` | — | `shared/types.ts:1036` |
+| `modifiedAt` | `string` | — | `shared/types.ts:1037` |
+
+### `shared/types.InboxSubfolder` — interface — `shared/types.ts:1041-1046`
+
+| field | type | default | at |
+|---|---|---|---|
+| `name` | `string` | — | `shared/types.ts:1042` |
+| `path` | `string` | — | `shared/types.ts:1043` |
+| `fileCount` | `number` | — | `shared/types.ts:1044` |
+| `files` | `InboxFile[] → shared/types.InboxFile` | — | `shared/types.ts:1045` |
+
+### `shared/types.InboxResponse` — interface — `shared/types.ts:1049-1055`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:1050` |
+| `inbox` | `{ totalFiles: number; subfolders: InboxSubfolder[]; } → shared/types.InboxSubfolder` | — | `shared/types.ts:1051` |
+
+### `shared/types.InboxResponse.inbox` — type — `shared/types.ts:1051-1054`
+
+| field | type | default | at |
+|---|---|---|---|
+| `totalFiles` | `number` | — | `shared/types.ts:1052` |
+| `subfolders` | `InboxSubfolder[] → shared/types.InboxSubfolder` | — | `shared/types.ts:1053` |
+
+### `shared/types.ChapterRecordingStatusResponse` — interface — `shared/types.ts:1058-1067`
+
+| field | type | default | at |
+|---|---|---|---|
+| `isGenerating` | `boolean` | — | `shared/types.ts:1059` |
+| `chapters` | `Array<{ chapter: string; label: string; segmentCount: number; totalDuration: number; }>` | — | `shared/types.ts:1060` |
+| `existing` | `string[]` | — | `shared/types.ts:1066` |
+
+### `shared/types.EnvironmentResponse` — interface — `shared/types.ts:1070-1080`
+
+| field | type | default | at |
+|---|---|---|---|
+| `platform` | `'win32' \| 'linux' \| 'darwin'` | — | `shared/types.ts:1071` |
+| `isWSL` | `boolean` | — | `shared/types.ts:1072` |
+| `pathFormat` | `'windows' \| 'linux'` | — | `shared/types.ts:1073` |
+| `guidance` | `{ nativeFiles: string; // e.g., '/home/jan/...' or 'C:\\...' windowsFiles: string; // e.g., '/mnt/c/...' or 'C:\\...' wslFiles: string; // …` | — | `shared/types.ts:1074` |
+| `machineRole` | `MachineRole → shared/types.MachineRole` | — | `shared/types.ts:1079` |
+
+### `shared/types.EnvironmentResponse.guidance` — type — `shared/types.ts:1074-1078`
+
+| field | type | default | at |
+|---|---|---|---|
+| `nativeFiles` | `string` | — | `shared/types.ts:1075` |
+| `windowsFiles` | `string` | — | `shared/types.ts:1076` |
+| `wslFiles` | `string` | — | `shared/types.ts:1077` |
+
+### `shared/types.RecordingState` — interface — `shared/types.ts:1087-1095`
+
+| field | type | default | at |
+|---|---|---|---|
+| `safe` | `?: boolean` | — | `shared/types.ts:1088` |
+| `parked` | `?: boolean` | — | `shared/types.ts:1089` |
+| `annotation` | `?: string` | — | `shared/types.ts:1090` |
+| `stage` | `?: string` | — | `shared/types.ts:1091` |
+| `aspectWarning` | `?: AspectCheck & { dismissedAt?: string } → shared/types.AspectCheck` | — | `shared/types.ts:1092` |
+| `soundHoles` | `?: SoundHoleCheck → shared/types.SoundHoleCheck` | — | `shared/types.ts:1093` |
+| `placeholder` | `?: boolean` | — | `shared/types.ts:1094` |
+
+### `shared/types.ChapterState` — interface — `shared/types.ts:1098-1100`
+
+| field | type | default | at |
+|---|---|---|---|
+| `title` | `?: string` | — | `shared/types.ts:1099` |
+
+### `shared/types.ProjectState` — interface — `shared/types.ts:1124-1132`
+
+| field | type | default | at |
+|---|---|---|---|
+| `version` | `1` | — | `shared/types.ts:1125` |
+| `recordings` | `Record<string, RecordingState> → shared/types.RecordingState` | — | `shared/types.ts:1126` |
+| `title` | `?: string` | — | `shared/types.ts:1127` |
+| `chapters` | `?: Record<string, ChapterState> → shared/types.ChapterState` | — | `shared/types.ts:1128` |
+| `ships` | `?: ProjectShips → shared/types.ProjectShips` | — | `shared/types.ts:1129` |
+| `glingDictionary` | `?: string[]` | — | `shared/types.ts:1130` |
+| `editManifest` | `?: EditManifest → shared/types.EditManifest` | — | `shared/types.ts:1131` |
+
+### `shared/types.ProjectStateResponse` — interface — `shared/types.ts:1135-1139`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:1136` |
+| `state` | `ProjectState → shared/types.ProjectState` | — | `shared/types.ts:1137` |
+| `error` | `?: string` | — | `shared/types.ts:1138` |
+
+### `shared/types.UpdateProjectStateRequest` — interface — `shared/types.ts:1142-1144`
+
+| field | type | default | at |
+|---|---|---|---|
+| `recordings` | `Record<string, RecordingState> → shared/types.RecordingState` | — | `shared/types.ts:1143` |
+
+### `shared/types.EditManifestFile` — interface — `shared/types.ts:1151-1156`
+
+| field | type | default | at |
+|---|---|---|---|
+| `filename` | `string` | — | `shared/types.ts:1152` |
+| `sourceHash` | `string` | — | `shared/types.ts:1153` |
+| `copiedAt` | `string` | — | `shared/types.ts:1154` |
+| `sourceSize` | `number` | — | `shared/types.ts:1155` |
+
+### `shared/types.EditFolderManifest` — interface — `shared/types.ts:1159-1162`
+
+| field | type | default | at |
+|---|---|---|---|
+| `lastCopied` | `string \| null` | — | `shared/types.ts:1160` |
+| `files` | `EditManifestFile[] → shared/types.EditManifestFile` | — | `shared/types.ts:1161` |
+
+### `shared/types.EditManifest` — interface — `shared/types.ts:1165-1169`
+
+| field | type | default | at |
+|---|---|---|---|
+| `edit-1st` | `EditFolderManifest → shared/types.EditFolderManifest` | — | `shared/types.ts:1166` |
+| `edit-2nd` | `EditFolderManifest → shared/types.EditFolderManifest` | — | `shared/types.ts:1167` |
+| `edit-final` | `EditFolderManifest → shared/types.EditFolderManifest` | — | `shared/types.ts:1168` |
+
+### `shared/types.ManifestFileStatus` — interface — `shared/types.ts:1196-1201`
+
+| field | type | default | at |
+|---|---|---|---|
+| `filename` | `string` | — | `shared/types.ts:1197` |
+| `status` | `'present' \| 'missing' \| 'changed'` | — | `shared/types.ts:1198` |
+| `sourceSize` | `?: number` | — | `shared/types.ts:1199` |
+| `currentHash` | `?: string` | — | `shared/types.ts:1200` |
+
+### `shared/types.ManifestStatusDetail` — interface — `shared/types.ts:1206-1214`
+
+| field | type | default | at |
+|---|---|---|---|
+| `status` | `ManifestStatus → shared/types.ManifestStatus` | — | `shared/types.ts:1207` |
+| `manifestedFiles` | `number` | — | `shared/types.ts:1208` |
+| `presentFiles` | `number` | — | `shared/types.ts:1209` |
+| `missingFiles` | `number` | — | `shared/types.ts:1210` |
+| `changedFiles` | `number` | — | `shared/types.ts:1211` |
+| `totalSize` | `number` | — | `shared/types.ts:1212` |
+| `fileDetails` | `?: ManifestFileStatus[] → shared/types.ManifestFileStatus` | — | `shared/types.ts:1213` |
+
+### `shared/types.ManifestStatusResponse` — interface — `shared/types.ts:1217-1222`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:1218` |
+| `folder` | `EditFolderKey → shared/types.EditFolderKey` | — | `shared/types.ts:1219` |
+| `detail` | `ManifestStatusDetail → shared/types.ManifestStatusDetail` | — | `shared/types.ts:1220` |
+| `error` | `?: string` | — | `shared/types.ts:1221` |
+
+### `shared/types.CleanEditFolderResponse` — interface — `shared/types.ts:1225-1233`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:1226` |
+| `folder` | `EditFolderKey → shared/types.EditFolderKey` | — | `shared/types.ts:1227` |
+| `deleted` | `string[]` | — | `shared/types.ts:1228` |
+| `deletedCount` | `number` | — | `shared/types.ts:1229` |
+| `spaceSaved` | `number` | — | `shared/types.ts:1230` |
+| `preserved` | `string[]` | — | `shared/types.ts:1231` |
+| `error` | `?: string` | — | `shared/types.ts:1232` |
+
+### `shared/types.RestoreEditFolderResponse` — interface — `shared/types.ts:1236-1243`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:1237` |
+| `folder` | `EditFolderKey → shared/types.EditFolderKey` | — | `shared/types.ts:1238` |
+| `restored` | `string[]` | — | `shared/types.ts:1239` |
+| `restoredCount` | `number` | — | `shared/types.ts:1240` |
+| `warnings` | `?: string[]` | — | `shared/types.ts:1241` |
+| `error` | `?: string` | — | `shared/types.ts:1242` |
+
+### `shared/types.SplitChapterRequest` — interface — `shared/types.ts:1246-1249`
+
+| field | type | default | at |
+|---|---|---|---|
+| `chapter` | `string` | — | `shared/types.ts:1247` |
+| `splitAtSequence` | `number` | — | `shared/types.ts:1248` |
+
+### `shared/types.SplitChapterResponse` — interface — `shared/types.ts:1251-1259`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:1252` |
+| `sourceChapter` | `string` | — | `shared/types.ts:1253` |
+| `newChapter` | `string` | — | `shared/types.ts:1254` |
+| `filesMoved` | `number` | — | `shared/types.ts:1255` |
+| `cascadedChapters` | `number` | — | `shared/types.ts:1256` |
+| `undoMapping` | `Array<{ oldFilename: string; newFilename: string }>` | — | `shared/types.ts:1257` |
+| `error` | `?: string` | — | `shared/types.ts:1258` |
+
+### `shared/types.UndoRenameResponse` — interface — `shared/types.ts:1262-1266`
+
+| field | type | default | at |
+|---|---|---|---|
+| `success` | `boolean` | — | `shared/types.ts:1263` |
+| `filesReverted` | `number` | — | `shared/types.ts:1264` |
+| `error` | `?: string` | — | `shared/types.ts:1265` |
+
+### `shared/types.MicCheckTick` — interface — `shared/types.ts:1282-1308`
+
+| field | type | default | at | note |
+|---|---|---|---|---|
+| `t` | `number` | — | `shared/types.ts:1284` | Milliseconds since session start. |
+| `mode` | `MicCheckMode → shared/types.MicCheckMode` | — | `shared/types.ts:1289` | DECLARED — which screen the operator pressed. Authoritative, never inferred. |
+| `shortTermLufs` | `number \| null` | — | `shared/types.ts:1290` |  |
+| `samplePeakDbfs` | `number \| null` | — | `shared/types.ts:1291` |  |
+| `clipCount` | `number` | — | `shared/types.ts:1292` |  |
+| `nearClipCount` | `number` | — | `shared/types.ts:1293` |  |
+| `windowFull` | `boolean` | — | `shared/types.ts:1295` | False until a full 3 s short-term window has been observed. |
+| `speechDetected` | `boolean` | — | `shared/types.ts:1307` | MEASURED — does THIS tick contain speech (level vs the floor)? |
+
+### `shared/types.MicCheckEvent` — interface — `shared/types.ts:1325-1331`
 
 A timestamped observation. Persisted because it CANNOT be re-derived later: a level
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `t` | `number` | — | `shared/types.ts:1293` |  |
-| `kind` | `MicCheckEventKind → shared/types.MicCheckEventKind` | — | `shared/types.ts:1294` |  |
-| `label` | `string` | — | `shared/types.ts:1296` | Phrased as an observation, never an attributed cause. |
-| `deltaDb` | `?: number` | — | `shared/types.ts:1297` |  |
+| `t` | `number` | — | `shared/types.ts:1326` |  |
+| `kind` | `MicCheckEventKind → shared/types.MicCheckEventKind` | — | `shared/types.ts:1327` |  |
+| `label` | `string` | — | `shared/types.ts:1329` | Phrased as an observation, never an attributed cause. |
+| `deltaDb` | `?: number` | — | `shared/types.ts:1330` |  |
 
-### `shared/types.MicCheckConstraints` — interface — `shared/types.ts:1301-1306`
+### `shared/types.MicCheckConstraints` — interface — `shared/types.ts:1334-1339`
 
 The four-way constraint report: what we asked for vs what we actually got.
 
 | field | type | default | at |
 |---|---|---|---|
-| `asked` | `Record<string, unknown>` | — | `shared/types.ts:1302` |
-| `got` | `Record<string, unknown>` | — | `shared/types.ts:1303` |
-| `capable` | `Record<string, unknown> \| null` | — | `shared/types.ts:1304` |
-| `supported` | `Record<string, unknown>` | — | `shared/types.ts:1305` |
+| `asked` | `Record<string, unknown>` | — | `shared/types.ts:1335` |
+| `got` | `Record<string, unknown>` | — | `shared/types.ts:1336` |
+| `capable` | `Record<string, unknown> \| null` | — | `shared/types.ts:1337` |
+| `supported` | `Record<string, unknown>` | — | `shared/types.ts:1338` |
 
-### `shared/types.MicCheckProbe` — interface — `shared/types.ts:1310-1316`
+### `shared/types.MicCheckProbe` — interface — `shared/types.ts:1343-1349`
 
 | field | type | default | at |
 |---|---|---|---|
-| `verdict` | `MicCheckProbeVerdict → shared/types.MicCheckProbeVerdict` | — | `shared/types.ts:1311` |
-| `findings` | `string[]` | — | `shared/types.ts:1312` |
-| `capturedLevelDbfs` | `number` | — | `shared/types.ts:1313` |
-| `levelDriftDb` | `number` | — | `shared/types.ts:1314` |
-| `deepestNotchDb` | `number` | — | `shared/types.ts:1315` |
+| `verdict` | `MicCheckProbeVerdict → shared/types.MicCheckProbeVerdict` | — | `shared/types.ts:1344` |
+| `findings` | `string[]` | — | `shared/types.ts:1345` |
+| `capturedLevelDbfs` | `number` | — | `shared/types.ts:1346` |
+| `levelDriftDb` | `number` | — | `shared/types.ts:1347` |
+| `deepestNotchDb` | `number` | — | `shared/types.ts:1348` |
 
-### `shared/types.MicCheckNotMeasured` — interface — `shared/types.ts:1323-1326`
+### `shared/types.MicCheckNotMeasured` — interface — `shared/types.ts:1356-1359`
 
 Every metric NOT measured, and why. This is the grey-never-becomes-green rule
 
 | field | type | default | at |
 |---|---|---|---|
-| `metric` | `string` | — | `shared/types.ts:1324` |
-| `reason` | `string` | — | `shared/types.ts:1325` |
+| `metric` | `string` | — | `shared/types.ts:1357` |
+| `reason` | `string` | — | `shared/types.ts:1358` |
 
-### `shared/types.MicCheckDevice` — interface — `shared/types.ts:1328-1333`
+### `shared/types.MicCheckDevice` — interface — `shared/types.ts:1361-1366`
 
 | field | type | default | at |
 |---|---|---|---|
-| `label` | `string` | — | `shared/types.ts:1329` |
-| `sampleRate` | `number \| null` | — | `shared/types.ts:1330` |
-| `channelCount` | `number \| null` | — | `shared/types.ts:1331` |
-| `sampleSize` | `number \| null` | — | `shared/types.ts:1332` |
+| `label` | `string` | — | `shared/types.ts:1362` |
+| `sampleRate` | `number \| null` | — | `shared/types.ts:1363` |
+| `channelCount` | `number \| null` | — | `shared/types.ts:1364` |
+| `sampleSize` | `number \| null` | — | `shared/types.ts:1365` |
 
-### `shared/types.MicCheckSummary` — interface — `shared/types.ts:1335-1347`
-
-| field | type | default | at | note |
-|---|---|---|---|---|
-| `durationMs` | `number` | — | `shared/types.ts:1336` |  |
-| `tickCount` | `number` | — | `shared/types.ts:1337` |  |
-| `measurableTickCount` | `number` | — | `shared/types.ts:1339` | Ticks where the window was full AND speech was present — the only gradeable ones. |
-| `shortTermLufs` | `{ min: number; max: number; mean: number } \| null` | — | `shared/types.ts:1341` | Null when no tick was ever measurable. Never silently 0. |
-| `driftLu` | `number \| null` | — | `shared/types.ts:1343` | Widest observed spread in LUFS. Large => the level drifted rather than held. |
-| `sessionPeakDbfs` | `number \| null` | — | `shared/types.ts:1344` |  |
-| `clipCount` | `number` | — | `shared/types.ts:1345` |  |
-| `nearClipCount` | `number` | — | `shared/types.ts:1346` |  |
-
-### `shared/types.MicCheckSession` — interface — `shared/types.ts:1349-1365`
+### `shared/types.MicCheckSummary` — interface — `shared/types.ts:1368-1380`
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `sessionId` | `string` | — | `shared/types.ts:1350` |  |
-| `startedAt` | `string` | — | `shared/types.ts:1351` |  |
-| `finishedAt` | `string \| null` | — | `shared/types.ts:1352` |  |
-| `projectCode` | `string \| null` | — | `shared/types.ts:1354` | Active project at session start, if any. Lets a report attach to a take later. |
-| `workletVersion` | `string \| null` | — | `shared/types.ts:1355` |  |
-| `device` | `MicCheckDevice → shared/types.MicCheckDevice` | — | `shared/types.ts:1356` |  |
-| `constraints` | `MicCheckConstraints \| null → shared/types.MicCheckConstraints` | — | `shared/types.ts:1357` |  |
-| `probe` | `MicCheckProbe \| null → shared/types.MicCheckProbe` | — | `shared/types.ts:1358` |  |
-| `summary` | `MicCheckSummary \| null → shared/types.MicCheckSummary` | — | `shared/types.ts:1359` |  |
-| `series` | `MicCheckTick[] → shared/types.MicCheckTick` | — | `shared/types.ts:1360` |  |
-| `events` | `MicCheckEvent[] → shared/types.MicCheckEvent` | — | `shared/types.ts:1361` |  |
-| `roomReferenceLufs` | `number \| null` | — | `shared/types.ts:1363` | Noise floor captured during ROOM mode, in LUFS. Null when never captured. |
-| `not_measured` | `MicCheckNotMeasured[] → shared/types.MicCheckNotMeasured` | — | `shared/types.ts:1364` |  |
+| `durationMs` | `number` | — | `shared/types.ts:1369` |  |
+| `tickCount` | `number` | — | `shared/types.ts:1370` |  |
+| `measurableTickCount` | `number` | — | `shared/types.ts:1372` | Ticks where the window was full AND speech was present — the only gradeable ones. |
+| `shortTermLufs` | `{ min: number; max: number; mean: number } \| null` | — | `shared/types.ts:1374` | Null when no tick was ever measurable. Never silently 0. |
+| `driftLu` | `number \| null` | — | `shared/types.ts:1376` | Widest observed spread in LUFS. Large => the level drifted rather than held. |
+| `sessionPeakDbfs` | `number \| null` | — | `shared/types.ts:1377` |  |
+| `clipCount` | `number` | — | `shared/types.ts:1378` |  |
+| `nearClipCount` | `number` | — | `shared/types.ts:1379` |  |
 
-### `shared/types.MicCheckSessionListEntry` — interface — `shared/types.ts:1368-1376`
+### `shared/types.MicCheckSession` — interface — `shared/types.ts:1382-1398`
+
+| field | type | default | at | note |
+|---|---|---|---|---|
+| `sessionId` | `string` | — | `shared/types.ts:1383` |  |
+| `startedAt` | `string` | — | `shared/types.ts:1384` |  |
+| `finishedAt` | `string \| null` | — | `shared/types.ts:1385` |  |
+| `projectCode` | `string \| null` | — | `shared/types.ts:1387` | Active project at session start, if any. Lets a report attach to a take later. |
+| `workletVersion` | `string \| null` | — | `shared/types.ts:1388` |  |
+| `device` | `MicCheckDevice → shared/types.MicCheckDevice` | — | `shared/types.ts:1389` |  |
+| `constraints` | `MicCheckConstraints \| null → shared/types.MicCheckConstraints` | — | `shared/types.ts:1390` |  |
+| `probe` | `MicCheckProbe \| null → shared/types.MicCheckProbe` | — | `shared/types.ts:1391` |  |
+| `summary` | `MicCheckSummary \| null → shared/types.MicCheckSummary` | — | `shared/types.ts:1392` |  |
+| `series` | `MicCheckTick[] → shared/types.MicCheckTick` | — | `shared/types.ts:1393` |  |
+| `events` | `MicCheckEvent[] → shared/types.MicCheckEvent` | — | `shared/types.ts:1394` |  |
+| `roomReferenceLufs` | `number \| null` | — | `shared/types.ts:1396` | Noise floor captured during ROOM mode, in LUFS. Null when never captured. |
+| `not_measured` | `MicCheckNotMeasured[] → shared/types.MicCheckNotMeasured` | — | `shared/types.ts:1397` |  |
+
+### `shared/types.MicCheckSessionListEntry` — interface — `shared/types.ts:1401-1409`
 
 Listing entry — the summary fields, without the series.
 
 | field | type | default | at |
 |---|---|---|---|
-| `sessionId` | `string` | — | `shared/types.ts:1369` |
-| `startedAt` | `string` | — | `shared/types.ts:1370` |
-| `finishedAt` | `string \| null` | — | `shared/types.ts:1371` |
-| `projectCode` | `string \| null` | — | `shared/types.ts:1372` |
-| `deviceLabel` | `string` | — | `shared/types.ts:1373` |
-| `summary` | `MicCheckSummary \| null → shared/types.MicCheckSummary` | — | `shared/types.ts:1374` |
-| `probeVerdict` | `MicCheckProbeVerdict \| null → shared/types.MicCheckProbeVerdict` | — | `shared/types.ts:1375` |
+| `sessionId` | `string` | — | `shared/types.ts:1402` |
+| `startedAt` | `string` | — | `shared/types.ts:1403` |
+| `finishedAt` | `string \| null` | — | `shared/types.ts:1404` |
+| `projectCode` | `string \| null` | — | `shared/types.ts:1405` |
+| `deviceLabel` | `string` | — | `shared/types.ts:1406` |
+| `summary` | `MicCheckSummary \| null → shared/types.MicCheckSummary` | — | `shared/types.ts:1407` |
+| `probeVerdict` | `MicCheckProbeVerdict \| null → shared/types.MicCheckProbeVerdict` | — | `shared/types.ts:1408` |
 
-### `shared/types.MicCheckLiveResponse` — interface — `shared/types.ts:1389-1397`
+### `shared/types.MicCheckLiveResponse` — interface — `shared/types.ts:1422-1430`
 
 GET /api/query/miccheck/live
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:1390` |  |
-| `active` | `boolean` | — | `shared/types.ts:1391` |  |
-| `measurable` | `boolean` | — | `shared/types.ts:1392` |  |
-| `reason` | `string \| null` | — | `shared/types.ts:1394` | Always populated when active=false or measurable=false. |
-| `session` | `MicCheckSession \| null → shared/types.MicCheckSession` | — | `shared/types.ts:1395` |  |
-| `latest` | `MicCheckTick \| null → shared/types.MicCheckTick` | — | `shared/types.ts:1396` |  |
+| `success` | `boolean` | — | `shared/types.ts:1423` |  |
+| `active` | `boolean` | — | `shared/types.ts:1424` |  |
+| `measurable` | `boolean` | — | `shared/types.ts:1425` |  |
+| `reason` | `string \| null` | — | `shared/types.ts:1427` | Always populated when active=false or measurable=false. |
+| `session` | `MicCheckSession \| null → shared/types.MicCheckSession` | — | `shared/types.ts:1428` |  |
+| `latest` | `MicCheckTick \| null → shared/types.MicCheckTick` | — | `shared/types.ts:1429` |  |
 
-### `shared/types.RecordingSetSummary` — interface — `shared/types.ts:1406-1420`
+### `shared/types.RecordingSetSummary` — interface — `shared/types.ts:1439-1453`
 
 One row of the "All sets" overview.
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `id` | `string` | — | `shared/types.ts:1407` |  |
-| `title` | `string` | — | `shared/types.ts:1408` |  |
-| `role` | `RecordingSetRole → shared/types.RecordingSetRole` | — | `shared/types.ts:1409` |  |
-| `listed` | `boolean` | — | `shared/types.ts:1411` | False when the folder is on disk but hub/sets.json does not name it. |
-| `takes` | `number` | — | `shared/types.ts:1413` | Takes in the set's recordings/ (.mov + .mp4). |
-| `chapters` | `number` | — | `shared/types.ts:1415` | Distinct chapters (they restart at 01 in every set). |
-| `durationSec` | `number` | — | `shared/types.ts:1417` | Sum of take durations, seconds; takes whose length can't be read add nothing. |
-| `transcribed` | `number` | — | `shared/types.ts:1419` | Takes with a .txt transcript. |
+| `id` | `string` | — | `shared/types.ts:1440` |  |
+| `title` | `string` | — | `shared/types.ts:1441` |  |
+| `role` | `RecordingSetRole → shared/types.RecordingSetRole` | — | `shared/types.ts:1442` |  |
+| `listed` | `boolean` | — | `shared/types.ts:1444` | False when the folder is on disk but hub/sets.json does not name it. |
+| `takes` | `number` | — | `shared/types.ts:1446` | Takes in the set's recordings/ (.mov + .mp4). |
+| `chapters` | `number` | — | `shared/types.ts:1448` | Distinct chapters (they restart at 01 in every set). |
+| `durationSec` | `number` | — | `shared/types.ts:1450` | Sum of take durations, seconds; takes whose length can't be read add nothing. |
+| `transcribed` | `number` | — | `shared/types.ts:1452` | Takes with a .txt transcript. |
 
-### `shared/types.RecordingSetsResponse` — interface — `shared/types.ts:1423-1431`
+### `shared/types.RecordingSetsResponse` — interface — `shared/types.ts:1456-1464`
 
 GET /api/sets
 
 | field | type | default | at | note |
 |---|---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:1424` |  |
-| `hasSets` | `boolean` | — | `shared/types.ts:1426` | False for a project without hub/sets/: it is one implicit set and no strip is shown. |
-| `active` | `string \| null` | — | `shared/types.ts:1428` | The set new takes are named into; null without sets. |
-| `sets` | `RecordingSetSummary[] → shared/types.RecordingSetSummary` | — | `shared/types.ts:1429` |  |
-| `error` | `?: string` | — | `shared/types.ts:1430` |  |
+| `success` | `boolean` | — | `shared/types.ts:1457` |  |
+| `hasSets` | `boolean` | — | `shared/types.ts:1459` | False for a project without hub/sets/: it is one implicit set and no strip is shown. |
+| `active` | `string \| null` | — | `shared/types.ts:1461` | The set new takes are named into; null without sets. |
+| `sets` | `RecordingSetSummary[] → shared/types.RecordingSetSummary` | — | `shared/types.ts:1462` |  |
+| `error` | `?: string` | — | `shared/types.ts:1463` |  |
 
-### `shared/types.RecordingSetChangeResponse` — interface — `shared/types.ts:1434-1440`
+### `shared/types.RecordingSetChangeResponse` — interface — `shared/types.ts:1467-1473`
 
 POST /api/sets and POST /api/sets/active. `reason` says why nothing changed.
 
 | field | type | default | at |
 |---|---|---|---|
-| `success` | `boolean` | — | `shared/types.ts:1435` |
-| `active` | `?: string \| null` | — | `shared/types.ts:1436` |
-| `sets` | `?: RecordingSetSummary[] → shared/types.RecordingSetSummary` | — | `shared/types.ts:1437` |
-| `error` | `?: string` | — | `shared/types.ts:1438` |
-| `reason` | `?: 'no-project' \| 'not-a-set-project' \| 'bad-id' \| 'set-exists' \| 'no-such-set'` | — | `shared/types.ts:1439` |
+| `success` | `boolean` | — | `shared/types.ts:1468` |
+| `active` | `?: string \| null` | — | `shared/types.ts:1469` |
+| `sets` | `?: RecordingSetSummary[] → shared/types.RecordingSetSummary` | — | `shared/types.ts:1470` |
+| `error` | `?: string` | — | `shared/types.ts:1471` |
+| `reason` | `?: 'no-project' \| 'not-a-set-project' \| 'bad-id' \| 'set-exists' \| 'no-such-set'` | — | `shared/types.ts:1472` |
 
 ## Cannot be mirrored
 
@@ -5661,15 +5818,15 @@ The census found these top-level declarations and the extractor did not mirror t
 
 | family | count | declarations |
 |---|---|---|
-| object constant | 14 | `client/src/components/shared/ShipsSelector.SHIPS_LABEL` `client/src/components/shared/ShipsSelector.tsx:17`<br>`client/src/constants/queryKeys.QUERY_KEYS` `client/src/constants/queryKeys.ts:5`<br>`client/src/constants/stages.STAGE_DISPLAY` `client/src/constants/stages.ts:4`<br>`client/src/utils/screenPrincipal.POLL_HEADERS` `client/src/utils/screenPrincipal.ts:14`<br>`server/src/config/configManager.DEFAULT_DISK_THRESHOLDS` `server/src/config/configManager.ts:7`<br>`server/src/config/env.env` `server/src/config/env.ts:25`<br>`server/src/config/logger.log` `server/src/config/logger.ts:20`<br>`server/src/door/describe.CAPABILITIES` `server/src/door/describe.ts:35`<br>`server/src/utils/formatters.STATUS` `server/src/utils/formatters.ts:151`<br>`shared/constants.FILE_SIZE` `shared/constants.ts:6`<br>`shared/constants.WATCHER` `shared/constants.ts:14`<br>`shared/naming.NAMING_RULES` `shared/naming.ts:48`<br>`shared/naming.PATTERNS` `shared/naming.ts:87`<br>`shared/types.STAGE_LABELS` `shared/types.ts:346` |
-| array constant | 13 | `client/src/constants/stages.STAGE_ORDER` `client/src/constants/stages.ts:73`<br>`client/src/hooks/useBrollApi.BROLL_QUERY_KEY` `client/src/hooks/useBrollApi.ts:12`<br>`client/src/hooks/useOpenContextApi.OPEN_CONTEXT_KEY` `client/src/hooks/useOpenContextApi.ts:8`<br>`client/src/hooks/useSetsApi.SETS_QUERY_KEY` `client/src/hooks/useSetsApi.ts:12`<br>`client/src/utils/micGrading.SHORT_TERM_GREEN` `client/src/utils/micGrading.ts:38`<br>`server/src/config/configManager.DEFAULT_FILE_EXTENSIONS` `server/src/config/configManager.ts:18`<br>`server/src/events/routeTable.ROUTES` `server/src/events/routeTable.ts:85`<br>`server/src/utils/holdUtils.HOLD_EXCLUDES` `server/src/utils/holdUtils.ts:10`<br>`shared/apiRegistry.API_ENDPOINTS` `shared/apiRegistry.ts:38`<br>`shared/contextSchemas.REFUSAL_CODES` `shared/contextSchemas.ts:36`<br>`shared/naming.RECORDING_EXTENSIONS` `shared/naming.ts:21`<br>`shared/types.DEFAULT_PROJECT_STAGES` `shared/types.ts:333`<br>`shared/types.DEFAULT_TAGS` `shared/types.ts:294` |
+| object constant | 16 | `client/src/components/shared/ShipsSelector.SHIPS_LABEL` `client/src/components/shared/ShipsSelector.tsx:17`<br>`client/src/constants/queryKeys.QUERY_KEYS` `client/src/constants/queryKeys.ts:5`<br>`client/src/constants/stages.STAGE_DISPLAY` `client/src/constants/stages.ts:4`<br>`client/src/utils/screenPrincipal.POLL_HEADERS` `client/src/utils/screenPrincipal.ts:14`<br>`client/src/utils/transcriptionCancel.FLIHUB_QUEUE_CANCEL` `client/src/utils/transcriptionCancel.ts:13`<br>`server/src/config/configManager.DEFAULT_DISK_THRESHOLDS` `server/src/config/configManager.ts:7`<br>`server/src/config/env.env` `server/src/config/env.ts:21`<br>`server/src/config/logger.log` `server/src/config/logger.ts:20`<br>`server/src/door/busy.LONG_VERBS` `server/src/door/busy.ts:25`<br>`server/src/door/describe.CAPABILITIES` `server/src/door/describe.ts:35`<br>`server/src/utils/formatters.STATUS` `server/src/utils/formatters.ts:151`<br>`shared/constants.FILE_SIZE` `shared/constants.ts:6`<br>`shared/constants.WATCHER` `shared/constants.ts:14`<br>`shared/naming.NAMING_RULES` `shared/naming.ts:48`<br>`shared/naming.PATTERNS` `shared/naming.ts:87`<br>`shared/types.STAGE_LABELS` `shared/types.ts:346` |
+| array constant | 13 | `client/src/constants/stages.STAGE_ORDER` `client/src/constants/stages.ts:73`<br>`client/src/hooks/useBrollApi.BROLL_QUERY_KEY` `client/src/hooks/useBrollApi.ts:12`<br>`client/src/hooks/useOpenContextApi.OPEN_CONTEXT_KEY` `client/src/hooks/useOpenContextApi.ts:8`<br>`client/src/hooks/useSetsApi.SETS_QUERY_KEY` `client/src/hooks/useSetsApi.ts:12`<br>`client/src/utils/micGrading.SHORT_TERM_GREEN` `client/src/utils/micGrading.ts:38`<br>`server/src/config/configManager.DEFAULT_FILE_EXTENSIONS` `server/src/config/configManager.ts:18`<br>`server/src/events/routeTable.ROUTES` `server/src/events/routeTable.ts:163`<br>`server/src/utils/holdUtils.HOLD_EXCLUDES` `server/src/utils/holdUtils.ts:10`<br>`shared/apiRegistry.API_ENDPOINTS` `shared/apiRegistry.ts:38`<br>`shared/contextSchemas.REFUSAL_CODES` `shared/contextSchemas.ts:36`<br>`shared/naming.RECORDING_EXTENSIONS` `shared/naming.ts:21`<br>`shared/types.DEFAULT_PROJECT_STAGES` `shared/types.ts:333`<br>`shared/types.DEFAULT_TAGS` `shared/types.ts:294` |
 | const built by a call (helper or non-zod call) | 11 | `client/src/config.API_URL` `client/src/config.ts:14`<br>`client/src/hooks/useStorageApi.useArchiveProject` `client/src/hooks/useStorageApi.ts:84`<br>`client/src/hooks/useStorageApi.useHeldArchiveProject` `client/src/hooks/useStorageApi.ts:88`<br>`client/src/hooks/useStorageApi.useHoldProject` `client/src/hooks/useStorageApi.ts:82`<br>`client/src/hooks/useStorageApi.useRestoreHeld` `client/src/hooks/useStorageApi.ts:83`<br>`client/src/hooks/useStorageApi.useUnarchiveProject` `client/src/hooks/useStorageApi.ts:85`<br>`client/src/hooks/useVideoPlayback.SPEED_STORAGE_KEY` `client/src/hooks/useVideoPlayback.ts:15`<br>`client/src/hooks/useVideoPlayback.speedMemory` `client/src/hooks/useVideoPlayback.ts:19`<br>`server/src/config/logger.logger` `server/src/config/logger.ts:5`<br>`server/src/utils/brollRegister.DEFAULT_CONTROL_JSON` `server/src/utils/brollRegister.ts:52`<br>`server/src/utils/poemWuiUtils.BUNDLED_BRAND_CONFIG` `server/src/utils/poemWuiUtils.ts:11` |
-| class | 9 | `client/src/hooks/useConfigApi.BrandConfigSaveError` `client/src/hooks/useConfigApi.ts:92`<br>`client/src/utils/micTrajectory.TrajectoryTracker` `client/src/utils/micTrajectory.ts:69`<br>`server/src/WatcherManager.WatcherManager` `server/src/WatcherManager.ts:29`<br>`server/src/middleware/errorHandler.AppError` `server/src/middleware/errorHandler.ts:15`<br>`server/src/utils/flitoolsClient.FlitoolsError` `server/src/utils/flitoolsClient.ts:55`<br>`server/src/utils/managedBrandConfig.BrandWriteRefusedError` `server/src/utils/managedBrandConfig.ts:66`<br>`server/src/utils/managedBrandConfig.ChangedElsewhereError` `server/src/utils/managedBrandConfig.ts:54`<br>`server/src/utils/segmentOps.SegmentOpFailed` `server/src/utils/segmentOps.ts:522`<br>`server/src/utils/segmentOps.SegmentOpRefused` `server/src/utils/segmentOps.ts:79` |
-| utility-type alias (`Pick` / `Omit` / `Record` / generic instance) | 6 | `client/src/components/MicCheckSnapshot.Analyser` `client/src/components/MicCheckSnapshot.tsx:34`<br>`server/src/door/dispatch.Params` `server/src/door/dispatch.ts:13`<br>`server/src/events/routeTable.Extra` `server/src/events/routeTable.ts:56`<br>`server/src/events/seam.Input` `server/src/events/seam.ts:88`<br>`server/src/routes/miccheck.IO` `server/src/routes/miccheck.ts:32`<br>`server/src/utils/openContext.ContextController` `server/src/utils/openContext.ts:281` |
+| class | 10 | `client/src/hooks/useConfigApi.BrandConfigSaveError` `client/src/hooks/useConfigApi.ts:92`<br>`client/src/utils/micTrajectory.TrajectoryTracker` `client/src/utils/micTrajectory.ts:69`<br>`server/src/WatcherManager.WatcherManager` `server/src/WatcherManager.ts:29`<br>`server/src/middleware/errorHandler.AppError` `server/src/middleware/errorHandler.ts:15`<br>`server/src/utils/flitoolsClient.FlitoolsError` `server/src/utils/flitoolsClient.ts:59`<br>`server/src/utils/managedBrandConfig.BrandWriteRefusedError` `server/src/utils/managedBrandConfig.ts:66`<br>`server/src/utils/managedBrandConfig.ChangedElsewhereError` `server/src/utils/managedBrandConfig.ts:54`<br>`server/src/utils/managedBrandConfig.MissingBlocksError` `server/src/utils/managedBrandConfig.ts:88`<br>`server/src/utils/segmentOps.SegmentOpFailed` `server/src/utils/segmentOps.ts:522`<br>`server/src/utils/segmentOps.SegmentOpRefused` `server/src/utils/segmentOps.ts:79` |
+| utility-type alias (`Pick` / `Omit` / `Record` / generic instance) | 7 | `client/src/components/MicCheckSnapshot.Analyser` `client/src/components/MicCheckSnapshot.tsx:34`<br>`server/src/door/dispatch.Params` `server/src/door/dispatch.ts:13`<br>`server/src/events/routeTable.Extra` `server/src/events/routeTable.ts:76`<br>`server/src/events/routeTable.InputSchema` `server/src/events/routeTable.ts:31`<br>`server/src/events/seam.Input` `server/src/events/seam.ts:88`<br>`server/src/routes/miccheck.IO` `server/src/routes/miccheck.ts:32`<br>`server/src/utils/openContext.ContextController` `server/src/utils/openContext.ts:287` |
 | union of named or mixed types | 4 | `client/src/App.ConfigFocusSection` `client/src/App.tsx:88`<br>`client/src/hooks/useShiftHover.LegacyImageData` `client/src/hooks/useShiftHover.ts:25`<br>`server/src/utils/openContext.LaunchResult` `server/src/utils/openContext.ts:62`<br>`shared/types.ProjectStageOverride` `shared/types.ts:329` |
 | alias of another value (`X = Y`) | 2 | `client/src/hooks/useVideoPlayback.SPEED_PRESETS` `client/src/hooks/useVideoPlayback.ts:13`<br>`server/src/events/seam.UNNAMED` `server/src/events/seam.ts:40` |
 | constant (other form) | 1 | `client/src/hooks/useVideoAspect.DEFAULT_ASPECT` `client/src/hooks/useVideoAspect.ts:12` |
-| derived type (`keyof typeof`, indexed access, `typeof`) | 1 | `server/src/config/env.Env` `server/src/config/env.ts:33` |
+| derived type (`keyof typeof`, indexed access, `typeof`) | 1 | `server/src/config/env.Env` `server/src/config/env.ts:29` |
 | generic type alias | 1 | `server/src/utils/aspectCheck.Same` `server/src/utils/aspectCheck.ts:14` |
 | instance constant (`new ...`) | 1 | `server/src/events/manifest.STARRED_VERBS` `server/src/events/manifest.ts:35` |
 | template-literal type or union | 1 | `server/src/events/routeTable.IdSource` `server/src/events/routeTable.ts:28` |
@@ -5679,22 +5836,23 @@ The census found these top-level declarations and the extractor did not mirror t
 These are refactors of the **application**, not of this mirror. Each one converts a derived section into a declared one.
 
 1. `client/src/components/ApiExplorer.tsx:156` — REFACTOR: the set for `selectedEndpoint.method` is inlined at client/src/components/ApiExplorer.tsx:156. Name it once (z.enum / literal union) so it has one authority.
-2. `client/src/components/AssetsPage.tsx:206` — REFACTOR: the set for `stored` is inlined at client/src/components/AssetsPage.tsx:206. Name it once (z.enum / literal union) so it has one authority.
-3. `client/src/components/AssetsPage.tsx:214` — REFACTOR: the set for `stored` is inlined at client/src/components/AssetsPage.tsx:214. Name it once (z.enum / literal union) so it has one authority.
+2. `client/src/components/AssetsPage.tsx:209` — REFACTOR: the set for `stored` is inlined at client/src/components/AssetsPage.tsx:209. Name it once (z.enum / literal union) so it has one authority.
+3. `client/src/components/AssetsPage.tsx:217` — REFACTOR: the set for `stored` is inlined at client/src/components/AssetsPage.tsx:217. Name it once (z.enum / literal union) so it has one authority.
 4. `client/src/components/ConfigPanel.tsx:844` — REFACTOR: `preset` is a closed set enforced only by control flow at client/src/components/ConfigPanel.tsx:844. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.
 5. `client/src/components/InboxPage.tsx:19-30` — REFACTOR (minor): `VIEWABLE_EXTENSIONS` at client/src/components/InboxPage.tsx:19 names the set but does not type it. A z.enum or `as const` + `typeof VIEWABLE_EXTENSIONS[number]` would make a wrong value a static error rather than a runtime miss.
-6. `client/src/components/TranscriptionsPage.tsx:258` — REFACTOR: `status` is a closed set enforced only by control flow at client/src/components/TranscriptionsPage.tsx:258. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.
+6. `client/src/components/TranscriptionsPage.tsx:333` — REFACTOR: `status` is a closed set enforced only by control flow at client/src/components/TranscriptionsPage.tsx:333. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.
 7. `client/src/utils/projectFilters.ts:39` — REFACTOR: `activePreset` is a closed set enforced only by control flow at client/src/utils/projectFilters.ts:39. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.
 8. `server/src/routes/assets.ts:30` — REFACTOR (minor): `IMAGE_EXTENSIONS` at server/src/routes/assets.ts:30 names the set but does not type it. A z.enum or `as const` + `typeof IMAGE_EXTENSIONS[number]` would make a wrong value a static error rather than a runtime miss.
 9. `server/src/routes/projects.ts:148` — REFACTOR: the set for `priority` is inlined at server/src/routes/projects.ts:148. Name it once (z.enum / literal union) so it has one authority.
-10. `server/src/routes/thumbs.ts:11` — REFACTOR (minor): `IMAGE_EXTENSIONS` at server/src/routes/thumbs.ts:11 names the set but does not type it. A z.enum or `as const` + `typeof IMAGE_EXTENSIONS[number]` would make a wrong value a static error rather than a runtime miss.
-11. `server/src/routes/transcriptions.ts:781` — REFACTOR: the set for `scope` is inlined at server/src/routes/transcriptions.ts:781. Name it once (z.enum / literal union) so it has one authority.
-12. `server/src/routes/video.ts:98` — REFACTOR: `folder` is a closed set enforced only by control flow at server/src/routes/video.ts:98. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.
-13. `server/src/routes/video.ts:178` — REFACTOR: the set for `ext` is inlined at server/src/routes/video.ts:178. Name it once (z.enum / literal union) so it has one authority.
-14. `server/src/routes/video.ts:264` — REFACTOR: the set for `ext` is inlined at server/src/routes/video.ts:264. Name it once (z.enum / literal union) so it has one authority.
-15. `server/src/utils/chapterExtraction.ts:208` — REFACTOR: the set for `word.toLowerCase()` is inlined at server/src/utils/chapterExtraction.ts:208. Name it once (z.enum / literal union) so it has one authority.
-16. `server/src/utils/loopback.ts:13` — REFACTOR (minor): `LOOPBACK_HOSTS` at server/src/utils/loopback.ts:13 names the set but does not type it. A z.enum or `as const` + `typeof LOOPBACK_HOSTS[number]` would make a wrong value a static error rather than a runtime miss.
-17. `server/src/utils/segmentOps.ts:456` — REFACTOR: the set for `op.mode` is inlined at server/src/utils/segmentOps.ts:456. Name it once (z.enum / literal union) so it has one authority.
+10. `server/src/routes/system.ts:58` — REFACTOR: `platform` is a closed set enforced only by control flow at server/src/routes/system.ts:58. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.
+11. `server/src/routes/thumbs.ts:11` — REFACTOR (minor): `IMAGE_EXTENSIONS` at server/src/routes/thumbs.ts:11 names the set but does not type it. A z.enum or `as const` + `typeof IMAGE_EXTENSIONS[number]` would make a wrong value a static error rather than a runtime miss.
+12. `server/src/routes/transcriptions.ts:890` — REFACTOR: the set for `scope` is inlined at server/src/routes/transcriptions.ts:890. Name it once (z.enum / literal union) so it has one authority.
+13. `server/src/routes/video.ts:98` — REFACTOR: `folder` is a closed set enforced only by control flow at server/src/routes/video.ts:98. Declare it once (a z.enum or a literal union type) and type the subject with it; until then this section is DERIVED and will drift silently.
+14. `server/src/routes/video.ts:178` — REFACTOR: the set for `ext` is inlined at server/src/routes/video.ts:178. Name it once (z.enum / literal union) so it has one authority.
+15. `server/src/routes/video.ts:264` — REFACTOR: the set for `ext` is inlined at server/src/routes/video.ts:264. Name it once (z.enum / literal union) so it has one authority.
+16. `server/src/utils/chapterExtraction.ts:208` — REFACTOR: the set for `word.toLowerCase()` is inlined at server/src/utils/chapterExtraction.ts:208. Name it once (z.enum / literal union) so it has one authority.
+17. `server/src/utils/loopback.ts:13` — REFACTOR (minor): `LOOPBACK_HOSTS` at server/src/utils/loopback.ts:13 names the set but does not type it. A z.enum or `as const` + `typeof LOOPBACK_HOSTS[number]` would make a wrong value a static error rather than a runtime miss.
+18. `server/src/utils/segmentOps.ts:456` — REFACTOR: the set for `op.mode` is inlined at server/src/utils/segmentOps.ts:456. Name it once (z.enum / literal union) so it has one authority.
 
 ---
 

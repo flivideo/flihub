@@ -1990,23 +1990,6 @@
       ]
     },
     {
-      "name": "poem.ylo.send",
-      "summary": "Send the transcript to YouTube Launch Optimizer.",
-      "paramStructure": "by-name",
-      "params": [],
-      "result": {
-        "name": "result",
-        "schema": {},
-        "x-shape": "value"
-      },
-      "x-side-effects": "external-side-effect",
-      "x-human-only": true,
-      "x-permission": "human",
-      "x-routes": [
-        "POST /api/poem-wui/send-ylo"
-      ]
-    },
-    {
       "name": "project.create",
       "summary": "Create a project.",
       "paramStructure": "by-name",
