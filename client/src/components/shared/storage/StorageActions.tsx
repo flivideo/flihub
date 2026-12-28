@@ -189,7 +189,7 @@ export function StorageActions(props: StorageActionsProps) {
             {popover === 'held-archive' && (
               <ConfirmPopover
                 title="Archive from held?"
-                body={`This will restore ${formatBytes(heldBytes)} of heavy files from T7, then archive the whole project (${formatBytes(localBytes + heldBytes)}) to T7 PUBLISHED and delete local.`}
+                body={`This will bring back everything held on T7 (${formatBytes(heldBytes)}), then archive the whole project (${formatBytes(localBytes + heldBytes)}) to T7 PUBLISHED and check every file. Then both the local folder and the held copy are removed.`}
                 confirmLabel="Restore, then Archive"
                 confirmTestId="confirm-held-archive"
                 cancelTestId="cancel-held-archive"
