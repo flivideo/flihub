@@ -19,6 +19,7 @@ const mockGetDirStats = vi.fn();
 const mockProveCopy = vi.fn();
 
 vi.mock('../utils/provenCopy.js', () => ({
+  HELD_OLDER: '-held-older',
   proveCopy: (...args: unknown[]) => mockProveCopy(...args),
   whyNot: () => '1 file on the T7 differs from this Mac (clip.mov)',
 }));

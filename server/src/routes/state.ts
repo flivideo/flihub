@@ -46,6 +46,7 @@ import type {
   ServerToClientEvents,
   ClientToServerEvents,
 } from '../../../shared/types.js';
+import { answeredBusy } from '../utils/storageBusy.js';
 
 export function createStateRoutes(
   getConfig: () => Config,
@@ -95,6 +96,7 @@ export function createStateRoutes(
         state,
       } as ProjectStateResponse);
     } catch (error) {
+      if (answeredBusy(res, error)) return;
       console.error(`[FR-111] Error reading state for ${code}:`, error);
       res.status(500).json({
         success: false,
@@ -169,6 +171,7 @@ export function createStateRoutes(
 
       res.json({ success: true });
     } catch (error) {
+      if (answeredBusy(res, error)) return;
       console.error(`[FR-111] Error writing state for ${code}:`, error);
       res.status(500).json({
         success: false,
@@ -234,6 +237,7 @@ export function createStateRoutes(
         words: newState.glingDictionary || [],
       });
     } catch (error) {
+      if (answeredBusy(res, error)) return;
       console.error(`[FR-118] Error updating dictionary for ${code}:`, error);
       res.status(500).json({
         success: false,
@@ -282,6 +286,7 @@ export function createStateRoutes(
         issue: read?.kind === 'invalid' ? `${read.reason}: ${read.message}` : null,
       });
     } catch (error) {
+      if (answeredBusy(res, error)) return;
       res.status(500).json({ success: false, error: errorText(error) });
     }
   });
@@ -363,6 +368,7 @@ export function createStateRoutes(
       io.emit('recordings:changed');
       res.json({ success: true, file: out.path, words: out.words });
     } catch (error) {
+      if (answeredBusy(res, error)) return;
       res.status(500).json({ success: false, error: errorText(error) });
     }
   }
@@ -387,6 +393,7 @@ export function createStateRoutes(
       io.emit('projects:changed');
       res.json({ success: true, title: state.title ?? null });
     } catch (error) {
+      if (answeredBusy(res, error)) return;
       console.error(`[FR-157] Error setting title for ${code}:`, error);
       res.status(500).json({
         success: false,
@@ -421,6 +428,7 @@ export function createStateRoutes(
       const { ships: resolved, declared } = resolveShips(state);
       res.json({ success: true, ships: resolved, shipsDeclared: declared });
     } catch (error) {
+      if (answeredBusy(res, error)) return;
       console.error(`[FR-168] Error setting ships for ${code}:`, error);
       res.status(500).json({
         success: false,
@@ -457,6 +465,7 @@ export function createStateRoutes(
         title: state.chapters?.[chapterKey]?.title ?? null,
       });
     } catch (error) {
+      if (answeredBusy(res, error)) return;
       console.error(`[FR-157] Error setting chapter title for ${code}/${chapterKey}:`, error);
       res.status(500).json({
         success: false,

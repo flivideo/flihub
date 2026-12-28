@@ -281,23 +281,22 @@ export function ManagePanel({
     setActiveTool(activeTool === tool ? 'regen' : tool);
   };
 
-  if (isLoading) {
-    return <LoadingSpinner message="Loading recordings..." />;
-  }
+  // A held or archived project has no recordings on this Mac, and Storage is how it gets them back, so
+  // only the file list (Regen) waits on recordings. With no project there is nothing for any tool.
+  if (config && !config.activeProject) return <NoRecordingsState />;
 
-  if (error) {
-    return <ErrorMessage message="Error loading recordings" />;
-  }
-
-  if (!data?.recordings || data.recordings.length === 0) {
-    return (
-      <NoRecordingsState />
-    );
-  }
+  const recordings = data?.recordings ?? [];
+  const noFileList = isLoading ? (
+    <LoadingSpinner message="Loading recordings..." />
+  ) : error ? (
+    <ErrorMessage message="Error loading recordings" />
+  ) : recordings.length === 0 ? (
+    <NoRecordingsState />
+  ) : null;
 
   // Count files by parked status
-  const totalFiles = data.recordings.length;
-  const parkedFiles = data.recordings.filter((r) => r.isParked).length;
+  const totalFiles = recordings.length;
+  const parkedFiles = recordings.filter((r) => r.isParked).length;
   const activeFiles = totalFiles - parkedFiles;
 
   // B041: Determine if the active tool needs the file list
@@ -313,6 +312,7 @@ export function ManagePanel({
         </h2>
 
         {needsFileList ? (
+          (noFileList ?? (
           <>
             {/* B041: Regen inline toolbar — only when regen is active */}
             {activeTool === 'regen' && (
@@ -473,6 +473,7 @@ export function ManagePanel({
               })}
             </div>
           </>
+          ))
         ) : (
           <>
             {/* B041: Standalone tools — full-width, no file list */}

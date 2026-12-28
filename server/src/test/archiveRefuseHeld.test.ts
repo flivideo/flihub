@@ -115,18 +115,18 @@ describe('held-archive keeps what is only on the drive', () => {
     expect(fs.existsSync(path.join(holding, CODE))).toBe(false);
   });
 
-  it('refuses when a held file differs from the one here, and keeps both', async () => {
+  it('keeps both when a held file differs from the one here', async () => {
     put(projects, 'notes.md', 'newer notes');
     put(holding, 'notes.md', 'older notes');
     put(holding, 'recordings/01-1-intro.mov', 'footage');
+    const before = contents();
     const res = await post('held-archive');
-    expect(res.status).toBe(500);
-    expect(res.body.error).toBe(
-      `Not archived: 1 file on the archive differs from the held copy (notes.md). Nothing was deleted. A partial copy is left at ${path.join(published, CODE)}.`
-    );
-    expect(fs.readFileSync(path.join(projects, CODE, 'notes.md'), 'utf8')).toBe('newer notes');
-    expect(fs.readFileSync(path.join(holding, CODE, 'notes.md'), 'utf8')).toBe('older notes');
-    expect(fs.existsSync(path.join(holding, CODE, 'recordings', '01-1-intro.mov'))).toBe(true);
+    expect(res.status).toBe(200);
+    nothingLost(before);
+    expect(fs.readFileSync(path.join(published, CODE, 'notes.md'), 'utf8')).toBe('newer notes');
+    const [stamp] = fs.readdirSync(path.join(published, CODE, '-held-older'));
+    const older = path.join(published, CODE, '-held-older', stamp, 'notes.md');
+    expect(fs.readFileSync(older, 'utf8')).toBe('older notes');
   });
 });
 
@@ -136,28 +136,28 @@ describe('archive with files of the project on the holding drive', () => {
     put(projects, 'notes.md', 'notes');
   });
 
-  /** Archive goes ahead on the proof of its own copy, and does not touch the holding drive. */
-  async function archivedLeavingHolding() {
+  /** Every held file ends up in the archive, and only then is the held copy removed. */
+  async function archivedTakingHolding(file: string) {
     const before = contents();
-    const held = everything(path.join(holding, CODE));
     const res = await post('archive');
     expect(res.status).toBe(200);
-    expect(everything(path.join(holding, CODE))).toEqual(held);
     nothingLost(before);
+    expect(fs.readFileSync(path.join(published, CODE, file), 'utf8')).toBeTruthy();
     expect(fs.existsSync(path.join(published, CODE, 'recordings', '01-1-intro.mov'))).toBe(true);
     expect(fs.existsSync(path.join(projects, CODE))).toBe(false);
+    expect(fs.existsSync(path.join(holding, CODE))).toBe(false);
   }
 
   it('files in holding', async () => {
     put(holding, 'transcripts/01-1-intro.txt', 'words');
-    await archivedLeavingHolding();
+    await archivedTakingHolding('transcripts/01-1-intro.txt');
   });
 
   it.each(['-trash/old.mov', 's3-staging/cut.mov', 'recordings/-trash/old.mov'])(
     'only %s in holding',
     async (file) => {
       put(holding, file, 'only here');
-      await archivedLeavingHolding();
+      await archivedTakingHolding(file);
     }
   );
 

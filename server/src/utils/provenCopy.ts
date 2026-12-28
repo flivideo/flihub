@@ -11,6 +11,8 @@ export const isMacFile = (name: string) => name === '.DS_Store' || name.startsWi
 
 const FILES_AT_A_TIME = 4;
 export const NO_FILES = 'there are no files in it';
+/** Where a file that a copy would have written over is kept, in the project or in its held copy. */
+export const HELD_OLDER = '-held-older';
 
 // ---------------------------------------------------------------------------
 // Is the drive there?
@@ -131,6 +133,15 @@ export interface CopyProof {
   problem?: string;
   /** Both sides as they were when fingerprinted. */
   snapshot: { from: Listing; to: Listing };
+  /** Files of `from` that are in `to` under another path: that path, by the file's own. */
+  stands: Map<string, string>;
+}
+
+export interface ProofOptions {
+  /** Files that only `to` has are fine under this folder. */
+  extraUnder?: string;
+  /** A file not the same at its own path in `to` may be the same under this folder. */
+  elsewhere?: string;
 }
 
 async function fingerprint(file: string): Promise<string> {
@@ -174,7 +185,12 @@ async function folderProblem(from: string, to: string): Promise<string | undefin
   return undefined;
 }
 
-async function prove(from: string, to: string, extraIsFine: boolean): Promise<CopyProof> {
+async function prove(
+  from: string,
+  to: string,
+  extraIsFine: boolean,
+  { extraUnder, elsewhere }: ProofOptions = {}
+): Promise<CopyProof> {
   const empty = (): Listing => ({ entries: new Map(), unreadable: [] });
   const proof: CopyProof = {
     ok: false,
@@ -187,6 +203,7 @@ async function prove(from: string, to: string, extraIsFine: boolean): Promise<Co
     different: [],
     unreadable: [],
     snapshot: { from: empty(), to: empty() },
+    stands: new Map(),
   };
   try {
     proof.problem = await folderProblem(from, to);
@@ -196,36 +213,54 @@ async function prove(from: string, to: string, extraIsFine: boolean): Promise<Co
     proof.snapshot = { from: source, to: copy };
     const unreadable = new Set([...source.unreadable, ...copy.unreadable]);
 
-    const pairs: [string, string][] = [];
+    /** Each file to fingerprint, with the places in `to` that could stand for it. */
+    const pairs: { rel: string; path: string; places: [string, string][] }[] = [];
     for (const [rel, entry] of source.entries) {
       if (entry.link === null) {
         proof.files++;
         proof.bytes += entry.size;
       }
-      const other = copy.entries.get(rel);
-      if (!other) {
+      const found = [rel, ...(elsewhere ? [path.join(elsewhere, rel)] : [])].flatMap((key) => {
+        const other = copy.entries.get(key);
+        return other ? [{ key, other }] : [];
+      });
+      const alike = found.filter(({ other }) => other.link === entry.link);
+      if (!found.length) {
         // A file that didn't arrive may be one that can't be read: say which.
         if (entry.link === null && !(await canRead(path.join(from, entry.path))))
           unreadable.add(rel);
         else proof.missing.push(rel);
-      } else if (entry.link !== null || other.link !== null) {
-        if (entry.link !== other.link) proof.different.push(rel);
-      } else pairs.push([entry.path, other.path]);
+      } else if (!alike.length) {
+        proof.different.push(rel);
+      } else if (entry.link !== null) {
+        if (alike[0].key !== rel) proof.stands.set(rel, alike[0].key);
+      } else {
+        const places = alike.map(({ key, other }): [string, string] => [key, other.path]);
+        pairs.push({ rel, path: entry.path, places });
+      }
     }
     if (!extraIsFine) {
-      proof.extra = [...copy.entries.keys()].filter((rel) => !source.entries.has(rel));
+      proof.extra = [...copy.entries.keys()].filter(
+        (rel) => !source.entries.has(rel) && !(extraUnder && rel.startsWith(extraUnder + path.sep))
+      );
     }
 
     const next = pairs.values();
     await Promise.all(
       Array.from({ length: FILES_AT_A_TIME }, async () => {
-        for (const [rel, there] of next) {
+        for (const file of next) {
           try {
-            const a = await fingerprint(path.join(from, rel));
-            const b = await fingerprint(path.join(to, there));
-            if (a !== b) proof.different.push(rel);
+            const wanted = await fingerprint(path.join(from, file.path));
+            let same = false;
+            for (const [key, there] of file.places) {
+              same = (await fingerprint(path.join(to, there))) === wanted;
+              if (!same) continue;
+              if (key !== file.rel) proof.stands.set(file.rel, key);
+              break;
+            }
+            if (!same) proof.different.push(file.path);
           } catch {
-            unreadable.add(rel);
+            unreadable.add(file.rel);
           }
         }
       })
@@ -245,10 +280,12 @@ async function prove(from: string, to: string, extraIsFine: boolean): Promise<Co
 }
 
 /** `from` and `to` hold the same files, each with the same contents. */
-export const proveCopy = (from: string, to: string) => prove(from, to, false);
+export const proveCopy = (from: string, to: string, options?: ProofOptions) =>
+  prove(from, to, false, options);
 
 /** Every file in `from` is in `to` with the same contents; `to` may have more. */
-export const proveContained = (from: string, to: string) => prove(from, to, true);
+export const proveContained = (from: string, to: string, options?: ProofOptions) =>
+  prove(from, to, true, options);
 
 // ---------------------------------------------------------------------------
 // Deleting
@@ -308,7 +345,8 @@ async function changedSince(proof: CopyProof): Promise<string[]> {
     if (from.entries.get(rel)?.stamp !== proof.snapshot.from.entries.get(rel)?.stamp) {
       changed.add(rel);
     }
-    if (to.entries.get(rel)?.stamp !== proof.snapshot.to.entries.get(rel)?.stamp) {
+    const twin = proof.stands.get(rel) ?? rel;
+    if (to.entries.get(twin)?.stamp !== proof.snapshot.to.entries.get(twin)?.stamp) {
       changed.add(rel);
     }
   }
@@ -318,11 +356,11 @@ async function changedSince(proof: CopyProof): Promise<string[]> {
 /** The last look, just before one file goes: it and its twin are still the ones that were fingerprinted. */
 async function stillProved(proof: CopyProof, rel: string): Promise<void> {
   const key = rel.normalize('NFC');
-  for (const [root, side] of [
-    [proof.from, proof.snapshot.from],
-    [proof.to, proof.snapshot.to],
+  for (const [root, side, at] of [
+    [proof.from, proof.snapshot.from, key],
+    [proof.to, proof.snapshot.to, proof.stands.get(key) ?? key],
   ] as const) {
-    const entry = side.entries.get(key);
+    const entry = side.entries.get(at);
     const now = entry && (await lookAt(path.join(root, entry.path)).catch(() => null));
     if (!now || now.file !== entry.file) throw new Error(`${rel} changed after being checked`);
   }
@@ -336,7 +374,7 @@ async function flush(proof: CopyProof): Promise<void> {
   const files: string[] = [];
   const folders = new Set([path.dirname(proof.to), proof.to]);
   for (const key of proof.snapshot.from.entries.keys()) {
-    const entry = proof.snapshot.to.entries.get(key);
+    const entry = proof.snapshot.to.entries.get(proof.stands.get(key) ?? key);
     if (!entry) continue;
     if (entry.link === null) files.push(path.join(proof.to, entry.path));
     for (let dir = path.dirname(entry.path); dir !== '.'; dir = path.dirname(dir)) {

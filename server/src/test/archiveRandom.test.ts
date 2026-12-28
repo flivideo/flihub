@@ -1,6 +1,8 @@
 // The random check: 200 small made-up projects, each with one random harm or none, each put through one
 // button that deletes. After every run, each file the project had must still exist somewhere with its own
 // contents. Real temp folders, real rsync, the real routes. Seeded, so a failure repeats.
+// The last four harms are the held-project ones: a held copy that differs or was restored, and FliHub's
+// own state writes and list route running while the button works.
 import { once } from 'node:events';
 import * as fs from 'node:fs';
 import os from 'node:os';
@@ -9,10 +11,12 @@ import express from 'express';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createHoldRoutes } from '../routes/hold.js';
+import { createRoutes } from '../routes/index.js';
 import { createStorageRoutes } from '../routes/storage.js';
+import { setRecordingParked, writeProjectState, createEmptyState } from '../utils/projectState.js';
 import type { Config } from '../../../shared/types.js';
 
-const RUNS = 200;
+const RUNS = 300;
 const SEED = 20261228;
 
 const VERBS = [
@@ -23,7 +27,18 @@ const VERBS = [
   'delete-holding',
   'batch-delete-local',
 ] as const;
-const HARMS = ['none', 'drop', 'change', 'add', 'unreadable', 'extra'] as const;
+const HARMS = [
+  'none',
+  'drop',
+  'change',
+  'add',
+  'unreadable',
+  'extra',
+  'held differs',
+  'restored',
+  'state write',
+  'list polled',
+] as const;
 type Verb = (typeof VERBS)[number];
 type Harm = (typeof HARMS)[number];
 
@@ -112,6 +127,20 @@ async function run(i: number) {
     }
   }
   fs.mkdirSync(local, { recursive: true });
+  // A held copy beside an active project: restored, or older work that differs.
+  if (harm === 'restored') for (const f of files) put(held, f, body(f));
+  if (harm === 'held differs') {
+    for (const f of files) {
+      if (random() < 0.5) continue;
+      const other = verb === 'held-archive' ? local : held;
+      put(
+        other,
+        f,
+        body(f).replace('newest', random() < 0.5 ? 'oldest' : 'a longer, other version')
+      );
+    }
+  }
+  const archiving = verb === 'archive' || verb === 'held-archive';
 
   // One harm.
   const drive = verb === 'archive' || verb === 'hold' ? null : held;
@@ -135,17 +164,37 @@ async function run(i: number) {
   // What must survive: this Mac's version of a file, or the drive's where only the drive has it.
   const modes = takeModes(base);
   openUp(base);
-  const originals = new Map([...read(held), ...read(local)]);
+  // Every file there is now, wherever it is: each must still be somewhere after, at its path or kept.
+  const originals = [...read(held), ...read(local)].filter(
+    ([file]) => !file.endsWith('.flihub-state.json')
+  );
   const before = names(local, held);
   putModes(modes);
 
   const config = {
     projectsRootDirectory: projects,
+    projectDirectory: local,
+    activeProject: code,
     holdingPath: holding,
     publishedPath: published,
-  } as Config;
+    fileExtensions: ['.mov', '.mp4'],
+    availableTags: [],
+    commonNames: [],
+  } as unknown as Config;
   const app = express();
   app.use(express.json());
+  const list = createRoutes(
+    new Map(),
+    config,
+    () => config,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    async () => ({ status: 'ok', checkedAt: new Date().toISOString(), holes: [] }) as never
+  );
+  app.use('/api', list);
   app.use(
     '/p',
     createHoldRoutes(() => config)
@@ -173,15 +222,40 @@ async function run(i: number) {
         .post('/p/batch-delete-local')
         .send({ projects: [code] }),
   };
-  await calls[verb]();
+  // Something else of FliHub's keeps happening to the project until the button answers.
+  let done = false;
+  const pressed = calls[verb]().then((res) => ((done = true), res));
+  let parked = false;
+  while (!done && (harm === 'state write' || harm === 'list polled')) {
+    if (harm === 'list polled') await request(server).get('/api/recordings');
+    else if (fs.existsSync(local)) {
+      parked = !parked;
+      const state = setRecordingParked(createEmptyState(), '01-1-intro.mov', parked);
+      await writeProjectState(local, state).catch(() => {});
+      await new Promise((resolve) => setImmediate(resolve));
+    } else await new Promise((resolve) => setImmediate(resolve));
+  }
+  const res = await pressed;
+  // With no other harm, a press that FliHub itself spoils is a failure of its own.
+  const spoiled =
+    archiving && (harm === 'state write' || harm === 'list polled') && res.status !== 200;
   server.close();
   openUp(base);
   const left = new Set(names(local, held));
   const deleted = before.some((name) => !left.has(name));
 
   const after = [read(local), read(held), read(path.join(published, code))];
-  const lost = [...originals].filter(([f, text]) => !after.some((place) => place.get(f) === text));
-  return { code, verb, harm, deleted, lost: lost.map(([f]) => f) };
+  const kept = (file: string, text: string) =>
+    after.some((place) =>
+      [...place].some(
+        ([at, body]) =>
+          body === text && (at === file || at.replace(/^-held-older\/\d{8}-\d{6}\//, '') === file)
+      )
+    );
+  const lost = originals.filter(([file, text]) => !kept(file, text));
+  // An archive that worked leaves one copy.
+  const twoCopies = archiving && res.status === 200 && fs.existsSync(held);
+  return { code, verb, harm, deleted, spoiled, twoCopies, lost: lost.map(([f]) => f) };
 }
 
 /** Every name in the places a button may delete from. */
@@ -226,8 +300,12 @@ describe('the random check', () => {
         lost
           .slice(0, 8)
           .map((r) => `  ${r.code} ${r.verb}/${r.harm}: ${r.lost.join(', ')}`)
-          .join('\n')
+          .join('\n') +
+        `\nspoiled by FliHub's own writes: ${results.filter((r) => r.spoiled).length}; ` +
+        `archives that left two copies: ${results.filter((r) => r.twoCopies).length}`
     );
+    expect(results.filter((r) => r.spoiled).map((r) => r.code)).toEqual([]);
+    expect(results.filter((r) => r.twoCopies).map((r) => r.code)).toEqual([]);
     expect(lost).toEqual([]);
     // Not vacuous: with no harm, the buttons really do delete.
     for (const verb of VERBS) {

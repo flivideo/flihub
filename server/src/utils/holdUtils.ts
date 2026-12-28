@@ -3,7 +3,14 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { spawn } from 'child_process';
 import type { HoldVerification, HoldStatus, HoldOperationResult } from '../../../shared/types.js';
-import { deleteProven, driveIsThere, listFiles, type CopyProof } from './provenCopy.js';
+import {
+  HELD_OLDER,
+  deleteProven,
+  driveIsThere,
+  hasNoFiles,
+  listFiles,
+  type CopyProof,
+} from './provenCopy.js';
 
 // ---------------------------------------------------------------------------
 // WU3: Rsync exclude patterns. Only the files macOS makes by itself are left behind: everything
@@ -17,6 +24,28 @@ export function holdExcludeArgs(): string[] {
     ...HOLD_EXCLUDES.flatMap(pattern => ['--include', `${pattern}/`]),
     ...HOLD_EXCLUDES.flatMap(pattern => ['--exclude', pattern]),
   ];
+}
+
+// ---------------------------------------------------------------------------
+// A copy never writes over a file that differs: the older one is moved to `-held-older/<stamp>/`.
+// ---------------------------------------------------------------------------
+
+/** `-held-older/YYYYMMDD-HHMMSS`, in local time. */
+export function heldOlderFolder(now = new Date()): string {
+  const two = (n: number) => String(n).padStart(2, '0');
+  const day = `${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}`;
+  const time = `${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
+  return path.join(HELD_OLDER, `${day}-${time}`);
+}
+
+/**
+ * What rsync needs to keep, under `keep`, whatever in `dest` it would replace. Differences are found by
+ * contents, not by size and date. Nothing extra for a destination with nothing in it.
+ */
+export async function keepOlderArgs(dest: string, keep: string): Promise<string[]> {
+  const there = await fs.access(dest).then(() => true, () => false);
+  if (!there || (await hasNoFiles(dest))) return [];
+  return ['--checksum', '--backup', `--backup-dir=${keep}`];
 }
 
 // ---------------------------------------------------------------------------
@@ -100,6 +129,10 @@ export async function holdingHas(
 // ---------------------------------------------------------------------------
 export async function verifyHoldingMatch(localDir: string, holdingDir: string): Promise<HoldVerification> {
   const [local, holding] = await Promise.all([listFiles(localDir), listFiles(holdingDir)]);
+  // The older files kept on the drive have no twin here, and are not a mismatch.
+  for (const rel of holding.entries.keys()) {
+    if (rel.startsWith(HELD_OLDER + path.sep) && !local.entries.has(rel)) holding.entries.delete(rel);
+  }
   const bytes = (side: typeof local) =>
     [...side.entries.values()].reduce((sum, e) => sum + e.size, 0);
   const match =
@@ -181,9 +214,16 @@ export async function holdProject(
     // B064: Create brand subfolder on T7 if it doesn't exist yet
     await fs.mkdir(holdingRoot, { recursive: true });
 
+    const older = path.join(destDir, heldOlderFolder());
+    const keep = await keepOlderArgs(destDir, older);
+    if (keep.length && (await fs.access(older).then(() => true, () => false))) {
+      const already = `${older} is already there; try again in a moment. Nothing was changed.`;
+      return { success: false, message: 'Hold failed', holdingPath: destDir, error: already };
+    }
+
     // B064: rsync with array args — no shell string interpolation
     // Trailing slash on source means "copy contents into dest"
-    await spawnAsync('rsync', ['-a', ...holdExcludeArgs(), projectDir + '/', destDir + '/']);
+    await spawnAsync('rsync', ['-a', ...holdExcludeArgs(), ...keep, projectDir + '/', destDir + '/']);
 
     return {
       success: true,
