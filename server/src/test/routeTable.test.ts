@@ -103,7 +103,6 @@ describe('the route table', () => {
   it('marks the person-only verbs: c3 §4.3, the Hold that deletes, and every route that deletes local or held copies', () => {
     const star = flihubManifest().methods.filter((m) => m['x-human-only']);
     expect(star.map((m) => m.name)).toEqual([
-      'poem.ylo.send',
       'project.delete',
       'project.subfolder.delete',
       'storage.archive',

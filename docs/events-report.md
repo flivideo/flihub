@@ -23,7 +23,7 @@
 - Most routes act on the open project and carry no id, so their events name none.
 - Not recorded: unknown paths, `/api/rpc` bad JSON or unknown method, a foreign page's door call over 16 kB. An undecodable URL records its verb with no ids. Events are lost past the 1,000 queue.
 - `ids.trace` is kept as sent (up to 200 safe characters); tightening it is fli-core's call. Video names over 6 words or 48 characters are not recorded (the call is).
-- Background FliTools pass-2 checks send no trace; POEM and YLO get no trace headers.
+- Background FliTools pass-2 checks send no trace; POEM gets no trace headers.
 - **Behaviour change:** a word added by an unnamed caller is now stamped `agent:anonymous`, not `human:ui`.
 - Old Hold route unchanged; the table calls it `storage.hold`. Seen in passing (code reading): the screen's delete-subfolder uses a relative URL (port 5100, no proxy), and `useEditApi` calls `/api/export/*`, which has no server route.
 ## See events live
