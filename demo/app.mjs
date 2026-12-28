@@ -2,7 +2,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { demoPath } from './run.mjs';
-import { playwrightFrom, seedCommands, seedFiles } from './seed.mjs';
+import { addFourth, playwrightFrom, seedFiles } from './seed.mjs';
+import { SETS } from './story.mjs';
 
 export const REPO = path.resolve(import.meta.dirname, '..');
 const NOWHERE = 'http://127.0.0.1:1';
@@ -67,6 +68,9 @@ function brandPaths(l) {
 
 export const spec = {
   app: 'flihub',
+  sets: SETS,
+  proveSet: 'flihub',
+  extras: { fourth: { set: 'flihub', run: addFourth } },
   ports,
   url: `http://localhost:${ports.client}`,
   healthPath: '/api/config',
@@ -140,11 +144,11 @@ export const spec = {
       body: '{}',
     });
     const said = await reply.text();
+    // 404: the route is gone (PR 10), so there is nothing to send with.
     check(
-      said.includes('YLO_BEARER_TOKEN is not set'),
+      reply.status === 404 || said.includes('YLO_BEARER_TOKEN is not set'),
       `send to YouTube Launch refuses: ${reply.status} ${said.slice(0, 160)}`
     );
   },
   seedFiles: (l) => seedFiles(l, REPO),
-  seedCommands: (l) => seedCommands(l, `http://127.0.0.1:${ports.server}`),
 };
