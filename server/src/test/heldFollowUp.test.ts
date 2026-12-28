@@ -169,7 +169,10 @@ describe('F4: Hold and batch offload never write over a held file', () => {
 
   it.each([
     ['Hold', () => ok(post('hold'))],
-    ['the copy batch offload makes', async () => expect((await offloadDirect()).success).toBe(true)],
+    [
+      'the copy batch offload makes',
+      async () => expect((await offloadDirect()).success).toBe(true),
+    ],
   ])('%s keeps the newer held file under -held-older', async (_name, press) => {
     put(local, TAKE, 'older here');
     put(held, TAKE, 'NEWER on the drive');
@@ -233,6 +236,25 @@ describe('F4: Hold and batch offload never write over a held file', () => {
     expect(res.body.error).toContain('-held-older');
     expect(there(held, TAKE)).toBe(true);
   });
+});
+
+describe('a file arriving on the drive mid-archive', () => {
+  it('is not in the archive, so nothing is deleted and it is named', async () => {
+    // Large enough that the copy to PUBLISHED is still running when the file lands.
+    put(local, TAKE, 'x'.repeat(200 * 1024 * 1024));
+    put(held, 'notes.md', 'held notes');
+    let done = false;
+    const pressed = post('archive').then((res) => ((done = true), res));
+    while (!done && !there(archived)) await new Promise((r) => setImmediate(r));
+    put(held, 'recordings/late.mov', 'arrived late');
+    const res = await pressed;
+    expect(res.status).toBe(500);
+    expect(res.body.error).toContain('recordings/late.mov');
+    expect(res.body.error).toContain('Nothing was deleted');
+    expect(text(held, 'recordings/late.mov')).toBe('arrived late');
+    expect(text(held, 'notes.md')).toBe('held notes');
+    expect(there(local, TAKE)).toBe(true);
+  }, 60_000);
 });
 
 describe('two buttons at once', () => {
