@@ -107,7 +107,7 @@ today compute the next code from `d02` — correct by luck, not by design.**
 `/Users/davidcruwys/dev/video-projects/v-kybernesis`, which contains `phase-1` and
 `README.md` — **zero conforming project codes**. The empty-root case is not hypothetical;
 it is the live configuration as of writing. Roots are per-brand (`v-aitldr`, `v-voz`,
-`v-supportsignal`, …), so the series is **per-root**, not global.
+`v-northharbour`, …), so the series is **per-root**, not global.
 
 ### 1.8 Refusal visibility — today's create path is already honest
 

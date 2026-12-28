@@ -51,7 +51,7 @@ machine-readable said which kind of project it was.
   ⚠️ **The original line here said "whether d02 gets hand-set to per-chapter" — that is BACKWARDS.**
   d02-cutty-audio-cleanup is the ONE-video exemplar (many chapters, one output) and needs no write
   at all under sparse storage. The project that needs the explicit write is
-  `v-kybernesis/a01-kybernesis-12-videos`, and `v-beauty-and-joy/a01-nail-art-…` when it is next
+  `v-kybernesis/a01-kybernesis-12-videos`, and `v-rose-and-fern/a01-example-project…` when it is next
   touched.
 
 ## Cross-references
@@ -81,8 +81,8 @@ is marked **[measured]** (read from disk or source, cited) or **[inferred]** (re
 
 ## 0 · ⭐ The grain confusion fooled the orchestrator who commissioned this ticket [measured, 2026-09-08]
 
-Four hours after specifying FR-168, `agent-a-day-orch` filed a bug report stating *"Beauty & Joy
-genuinely has 3 projects on disk"*. It has **ONE** — `a01-nail-art-learning-three-customer-groups`,
+Four hours after specifying FR-168, `agent-a-day-orch` filed a bug report stating *"Rose & Fern
+genuinely has 3 projects on disk"*. It has **ONE** — `a01-example-project`,
 containing **three recordings** (`01-1-hobby-learners`, `02-1-working-nail-technician`,
 `03-1-salon-investor`) that are three separate videos. Verified with `find -maxdepth 2`. Its own
 words on discovering this: *"I read 'three videos' and wrote 'three projects'."*
@@ -95,7 +95,7 @@ full stop, and no amount of documentation substitutes for a machine-readable fie
 
 ## 1 · A second per-chapter project exists, in a different brand [measured]
 
-`v-beauty-and-joy/a01-nail-art-learning-three-customer-groups` — three recordings
+`v-rose-and-fern/a01-example-project` — three recordings
 (`01-1-hobby-learners`, `02-1-working-nail-technician`, `03-1-salon-investor`) that are **three
 separate videos**, not three chapters of one. d01 is no longer the only case, and the second one
 arrived **in a brand-new brand within four days of the ruling**.

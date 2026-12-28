@@ -2,7 +2,7 @@
 
 **Status:** ✓ Implemented (2026-09-03). Direction from David: select a brand from a dropdown,
 whole UI refreshes to that brand's projects (tested tonight with AppyDave / Kybernesis /
-Beauty & Joy).
+Rose & Fern).
 
 ## What shipped
 

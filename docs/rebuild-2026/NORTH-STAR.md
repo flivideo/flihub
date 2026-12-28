@@ -162,7 +162,7 @@ generality, multi-tenancy, or "other people could use this" contradicts it.
 
 Distinguish carefully — these are not the same thing:
 - **Multi-tenant** (other users, other orgs) — *explicitly rejected.* Do not build for it.
-- **Multi-brand** (David's own AppyDave / Kybernesis / AITLDR / Beauty & Joy) — *required.* From Apr 2026:
+- **Multi-brand** (David's own AppyDave / Kybernesis / AITLDR / Rose & Fern) — *required.* From Apr 2026:
   AppyDave is one of the brands FliHub serves, and the others were not set up yet. And it is already breaking: a Kybernesis project
   currently sits inside the `v-appydave` folder (§9.4).
 
