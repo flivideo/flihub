@@ -16,7 +16,7 @@ const project = (languages?: string[]) => {
   fs.mkdirSync(path.join(dir, 'hub', 'recordings'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'hub', 'recordings', '01-1-intro.mov'), 'x');
   const identity: Record<string, unknown> = {
-    schema: 1, id: '956b85b5-79d2-4035-bf2c-8182a131718b', brand: 'beauty-and-joy', code: 'a01',
+    schema: 1, id: '956b85b5-79d2-4035-bf2c-8182a131718b', brand: 'rose-and-fern', code: 'a01',
     name: 'Test', createdAt: '2026-09-27T00:00:00.000Z',
   };
   if (languages) identity.languages = languages;
@@ -25,7 +25,7 @@ const project = (languages?: string[]) => {
 };
 
 describe('transcriptionLanguageFor', () => {
-  it('exactly one declared language → that code (Thai B&J project → th)', async () => {
+  it('exactly one declared language → that code (Thai R&F project → th)', async () => {
     expect(await transcriptionLanguageFor(project(['th']))).toBe('th');
   });
   it('several declared → auto', async () => {

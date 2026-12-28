@@ -50,7 +50,7 @@ re-transcribed clean. Nothing is half-built, and no branch or worktree is open. 
       the M4 (David restarts it himself); orch pulls onto Roamy
 
 ### Blocked on David
-- [ ] Nothing. B&J a01 now has `aspect` 9:16 (v-beauty-and-joy `ccb25b8`), and the stale files are deleted
+- [ ] Nothing. R&F a01 now has `aspect` 9:16 (v-rose-and-fern `ccb25b8`), and the stale files are deleted
 
 ### Pending (low priority, when the code is next touched)
 - [ ] Remove the legacy `recording-shadows` entry from `HEAVY_SUBFOLDERS`

@@ -267,9 +267,9 @@ This section documents DAM capabilities that could be integrated in future versi
 | `appydave` | v-appydave       | FliVideo (sequential recording) |
 | `voz`      | v-voz            | Storyline (script-first)        |
 | `aitldr`   | v-aitldr         | Storyline                       |
-| `joy`      | v-beauty-and-joy | Storyline                       |
+| `joy`      | v-rose-and-fern  | Storyline                       |
 | `kiros`    | v-kiros          | Storyline                       |
-| `ss`       | v-supportsignal  | Storyline                       |
+| `ss`       | v-northharbour   | Storyline                       |
 
 ### Project Naming
 

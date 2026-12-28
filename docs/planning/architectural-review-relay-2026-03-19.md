@@ -93,7 +93,7 @@ Note: `awaitWriteFinish: { stabilityThreshold: 300 }` should be added for large 
 
 ### 4. No Git Operations Exist Anywhere — SIGNIFICANT
 
-**Where**: `server/src/routes/s3-staging.ts` has the `execAsync` pattern to copy from. No git code exists in any SupportSignal project either — confirmed by research. Needs to be built fresh, but all building blocks are in FliHub already.
+**Where**: `server/src/routes/s3-staging.ts` has the `execAsync` pattern to copy from. No git code exists in any NorthHarbour project either — confirmed by research. Needs to be built fresh, but all building blocks are in FliHub already.
 
 **The pattern is fully proven** (from `s3-staging.ts`):
 ```typescript

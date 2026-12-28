@@ -1,4 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { QUERY_KEYS } from './constants/queryKeys';
 import { Toaster, toast } from 'sonner';
 import { useSocket, useRecordingsSocket, useDeveloperSocket } from './hooks/useSocket';
 import { ActiveSetLine, AllSetsOverview, IncomingSetLine, NewSetDisabled, SetStrip } from './components/RecordingSets';
@@ -49,7 +51,7 @@ import ApiExplorer from './components/ApiExplorer';
 import DeveloperDrawer from './components/DeveloperDrawer';
 import { ContextRefusedBanner } from './components/ContextRefusedBanner';
 import { useOpenContext, useContextSocket } from './hooks/useOpenContextApi';
-import type { FileInfo } from '../../shared/types';
+import type { Config, FileInfo } from '../../shared/types';
 
 type ViewTab =
   | 'incoming'
@@ -147,54 +149,41 @@ function App() {
   const [isDevDrawerOpen, setIsDevDrawerOpen] = useState(false);
   // B044: Manage tool navigation (for header indicator click-through)
   const [manageTool, setManageTool] = useState<string | null>(null);
-  // P2 (review): guard against interleaved deep-link switches. If a switch is
-  // already in flight, a second caller awaits the same promise rather than
-  // kicking off a second mutation.
-  const pendingSwitchRef = useRef<Promise<void> | null>(null);
+  // Deep-link switches run one after another, and only the last click opens its tool.
+  const switchQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const navTurnRef = useRef(0);
   // Helper: set tool + deep-link params together so callers can navigate in one go.
   // WU3: extended with `projectCode` — when provided alongside tool='storage',
   // the active project is switched first so StoragePanel renders for the right
-  // project.
-  //
-  // P2 (review): made async so the config mutation is awaited before the tab
-  // flips. Previously this was fire-and-forget which could race — StoragePanel
-  // would render against the stale activeProject until the mutation settled.
+  // project. Storage has Archive on it: if that project is not the open one when
+  // the switch is done, the tool does not open.
   const navigateToManage = async (
     tool: string,
     opts?: {
       projectCode?: string;
     }
   ) => {
-    // WU3: Deep-link target wants a specific project active. Look up the path
-    // from the loaded projects list and switch before opening the tool.
-    // If the requested code IS already active, skip the round-trip.
+    const turn = ++navTurnRef.current;
+
     if (tool === 'storage' && opts?.projectCode) {
       const targetCode = opts.projectCode;
-      const currentActive = config?.activeProject;
-      if (targetCode !== currentActive) {
-        const match = projectsData?.projects?.find((p) => p.code === targetCode);
-        if (match) {
-          try {
-            // P2: if a switch is already in flight, dedupe onto it.
-            if (pendingSwitchRef.current) {
-              await pendingSwitchRef.current;
-            } else {
-              const p = (async () => {
-                await updateConfig.mutateAsync({ projectDirectory: match.path });
-              })();
-              pendingSwitchRef.current = p;
-              try {
-                await p;
-              } finally {
-                pendingSwitchRef.current = null;
-              }
-            }
-          } catch {
-            toast.error('Could not switch project');
-            return; // Do NOT flip the tool on switch failure.
-          }
-        }
+      const switching = switchQueueRef.current.then(async () => {
+        const known = queryClient.getQueryData<Config>(QUERY_KEYS.config);
+        if (known?.activeProject === targetCode) return;
+        const now = await updateConfig.mutateAsync({ activeProject: targetCode });
+        if (now.activeProject !== targetCode) throw new Error('Project did not change');
+        // Before the tool shows, or it would show the old project until the refetch.
+        queryClient.setQueryData(QUERY_KEYS.config, now);
+        refetchSuggestedNaming();
+      });
+      switchQueueRef.current = switching.catch(() => {});
+      try {
+        await switching;
+      } catch {
+        toast.error('Could not switch project');
+        return; // Do NOT flip the tool on switch failure.
       }
+      if (turn !== navTurnRef.current) return;
     }
 
     setManageTool(tool);
@@ -208,6 +197,7 @@ function App() {
   // FR-43: Project switching hooks
   const { data: projectsData } = useProjects();
   const updateConfig = useUpdateConfig();
+  const queryClient = useQueryClient();
   const refetchSuggestedNaming = useRefetchSuggestedNaming();
 
   // FR-50: Recent renames for undo functionality
@@ -360,14 +350,14 @@ function App() {
     config?.activeProject || config?.projectDirectory?.split(/[/\\]/).pop() || '';
 
   // FR-43: Switch to a different project
-  // FR-93: Use regex split for cross-platform path support
+  // The server changes project on activeProject only
   const handleSwitchProject = useCallback(
-    async (projectPath: string) => {
+    async (projectCode: string) => {
       try {
-        await updateConfig.mutateAsync({ projectDirectory: projectPath });
+        await updateConfig.mutateAsync({ activeProject: projectCode });
         refetchSuggestedNaming();
         setShowProjectDropdown(false);
-        toast.success(`Switched to ${projectPath.split(/[/\\]/).pop()}`);
+        toast.success(`Switched to ${projectCode}`);
       } catch (_err) {
         toast.error('Failed to switch project');
       }
@@ -551,7 +541,7 @@ function App() {
                               {pinnedProjects.map((project) => (
                                 <button
                                   key={project.code}
-                                  onClick={() => handleSwitchProject(project.path)}
+                                  onClick={() => handleSwitchProject(project.code)}
                                   className={`w-full px-4 py-2 text-left text-sm flex items-center gap-2 hover:bg-surface-hover transition-colors ${
                                     project.code === currentProjectCode ? 'bg-blue-50' : ''
                                   }`}

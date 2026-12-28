@@ -1,6 +1,6 @@
 // Aspect check (David, 2026-09-23): "FliHub, knowing that it was meant to be receiving 9:16 videos,
 // [should give] a big warning … on anything that doesn't match the way the project was set up."
-// Real case: Beauty & Joy a01 — Ecamm put a portrait feed into a 1920×1080 canvas (a 608×1080
+// Real case: Rose & Fern a01 — Ecamm put a portrait feed into a 1920×1080 canvas (a 608×1080
 // picture, 68% black). So two checks: the file's frame against the project aspect, AND the real
 // picture inside any black bars (ffmpeg cropdetect). Report only — never blocks or moves a file.
 import { execFile } from 'child_process';
@@ -37,7 +37,7 @@ const RATIO_TOLERANCE = 0.03;
 const BOXED_BELOW = 0.9;
 /**
  * Inside a right-shaped canvas, a boxed picture is "the wrong shape" only when it is clearly a
- * different shape (B&J's portrait feed in a landscape canvas is 68% off). An Ecamm screen-share
+ * different shape (R&F's portrait feed in a landscape canvas is 68% off). An Ecamm screen-share
  * inset with a margin stays ~16:9 and is a layout, not a fault (d06, 2026-09-27). cropdetect boxes
  * the inset screen PLUS the webcam PIP, which can poke past the screen's edge, so the box's ratio
  * drifts around 1.8 (1814×998 = 1.82, 1852×1006 = 1.84) — a 3% band split identical takes at random.

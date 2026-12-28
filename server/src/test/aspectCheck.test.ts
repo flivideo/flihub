@@ -25,7 +25,7 @@ import type { AspectCheck, Config, FileInfo } from '../../../shared/types.js';
 const identity = (extra: Record<string, unknown> = {}) => ({
   schema: 1,
   id: '956b85b5-79d2-4035-bf2c-8182a131718b',
-  brand: 'beauty-and-joy',
+  brand: 'rose-and-fern',
   code: 'a01',
   name: 'Test project',
   createdAt: '2026-09-23T03:08:49.122Z',
@@ -242,7 +242,7 @@ try {
   hasFfmpeg = false;
 }
 
-describe.skipIf(!hasFfmpeg)('real ffmpeg: synthetic Beauty & Joy take', () => {
+describe.skipIf(!hasFfmpeg)('real ffmpeg: synthetic Rose & Fern take', () => {
   let dir: string;
   let file: string;
   beforeAll(() => {

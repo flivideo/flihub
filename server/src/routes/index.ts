@@ -17,6 +17,7 @@ import { getProjectPaths, pathsForRecording } from '../../../shared/paths.js';
 import { getVideoDuration } from '../utils/videoDuration.js';
 import { checkTakeAspect, enqueueAspectCheck } from '../utils/aspectCheck.js';
 import { checkTakeSoundHoles, enqueueSoundCheck } from '../utils/soundHoles.js';
+import { ProjectBusyError, isBusy } from '../utils/storageBusy.js';
 import { computeNextCode, parseSeriesCode, compareSeriesCodes, codeToString } from '../utils/nextProjectCode.js';
 import {
   readProjectState,
@@ -110,6 +111,8 @@ export function createRoutes(
       const state = await readProjectState(projectDir, set);
       await writeProjectState(projectDir, setSoundHoleCheck(state, filename, check), set);
     } catch (err) {
+      // The project is being copied: the take is checked again the next time the list loads.
+      if (err instanceof ProjectBusyError) return;
       console.error(`[sound-holes] could not record check for ${filename}:`, err);
     }
   };
@@ -119,6 +122,7 @@ export function createRoutes(
   // shows "checking" meanwhile — never blank, so unchecked can't pass for clean. One refresh at the end.
   const soundInFlight = new Set<string>();
   const backfillSoundHoles = (projectDir: string, recordings: { filename: string; path: string }[]) => {
+    if (isBusy(expandPath(projectDir))) return; // nothing is started for a project being copied
     for (const rec of recordings) {
       if (soundInFlight.has(rec.path)) continue;
       soundInFlight.add(rec.path);

@@ -34,6 +34,9 @@ export interface StorageActionsProps {
 
 type PopoverName = 'archive' | 'held-archive' | null;
 
+const OLDER_KEPT =
+  'Any file on HOLDING that differs from this Mac is kept in the archive under -held-older.';
+
 function disabledReason(opts: {
   ssdMounted: boolean;
   degraded: boolean;
@@ -116,6 +119,9 @@ export function StorageActions(props: StorageActionsProps) {
             {!holdReason && heavyBytes === 0 && (
               <span className="text-[11px] text-warm-muted mt-1">No heavy content</span>
             )}
+            <span className="text-[11px] text-warm-muted mt-1 max-w-64">
+              A file on the T7 that differs is kept under -held-older, never written over.
+            </span>
           </div>
 
           <div className="relative flex flex-col">
@@ -138,7 +144,11 @@ export function StorageActions(props: StorageActionsProps) {
             {popover === 'archive' && (
               <ConfirmPopover
                 title="Archive project?"
-                body={`${formatBytes(localBytes)} will be copied to T7 PUBLISHED and every file checked. Then the local folder is deleted.`}
+                body={`${formatBytes(localBytes)} will be copied to T7 PUBLISHED and every file checked. Then ${
+                  heldBytes > 0
+                    ? `the local folder and the copy on T7 HOLDING are deleted. ${OLDER_KEPT}`
+                    : 'the local folder is deleted.'
+                }`}
                 confirmLabel="Archive"
                 confirmTestId="confirm-archive"
                 cancelTestId="cancel-archive"
@@ -189,7 +199,7 @@ export function StorageActions(props: StorageActionsProps) {
             {popover === 'held-archive' && (
               <ConfirmPopover
                 title="Archive from held?"
-                body={`This will bring back everything held on T7 (${formatBytes(heldBytes)}), then archive the whole project (${formatBytes(localBytes + heldBytes)}) to T7 PUBLISHED and check every file. Then both the local folder and the held copy are removed.`}
+                body={`This will bring back everything held on T7 (${formatBytes(heldBytes)}), then archive the whole project (${formatBytes(localBytes + heldBytes)}) to T7 PUBLISHED and check every file. Then both the local folder and the held copy are removed. ${OLDER_KEPT}`}
                 confirmLabel="Restore, then Archive"
                 confirmTestId="confirm-held-archive"
                 cancelTestId="cancel-held-archive"
