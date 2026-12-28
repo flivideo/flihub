@@ -370,7 +370,12 @@ describe('between the fingerprint and the delete', () => {
     await new Promise((r) => setTimeout(r, 20));
     harm();
     const result = await deleteProven(proof, projects);
-    expect(result).toMatchObject({ ok: false, reason: expect.stringContaining('changed') });
+    // Seen before the removal starts, so not one file goes: the last look alone would stop partway.
+    expect(result).toMatchObject({
+      ok: false,
+      reason: expect.stringContaining('changed'),
+      after: 'Nothing was deleted.',
+    });
     expect(there(local, 'recordings/01.mov')).toBe(true);
   });
 
