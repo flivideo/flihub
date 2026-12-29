@@ -388,6 +388,15 @@ export function EditableFileRow({
         <span>{fmtTimestamp(recording.timestamp)}</span>
 
         {/* Transcription badge — rendered as a slot from parent */}
+        {/* Every take can move, safe and parked ones included */}
+        {onMove && (
+          <button
+            onClick={() => onMove(recording.filename)}
+            className="text-xs text-warm-muted hover:text-blue-600 px-2 py-0.5 hover:bg-blue-100 rounded transition-colors"
+          >
+            Move to project…
+          </button>
+        )}
         {transcriptionBadge}
 
         {/* Action buttons */}
@@ -419,14 +428,6 @@ export function EditableFileRow({
             >
               &#8594; Park
             </button>
-            {onMove && (
-              <button
-                onClick={() => onMove(recording.filename)}
-                className="text-xs text-warm-muted hover:text-blue-600 px-2 py-0.5 hover:bg-blue-100 rounded transition-colors"
-              >
-                Move to project…
-              </button>
-            )}
             {/* FR-156: Trash — confirms first, moves to -trash/ (recoverable) */}
             <button
               onClick={() => onDelete(recording.filename)}
