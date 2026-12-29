@@ -720,8 +720,9 @@ describe('small ones', () => {
 describe('undo never calls a take put back while another file holds its name', () => {
   it('a companion gone from the target, its source name since taken', async () => {
     await moveTakes(move(sitting()), deps(w));
-    fs.removeSync(path.join(trs(w.p2), '01-1-intro-b.srt'));
+    // written before the other goes, so it cannot be given the freed inode number (Linux does that)
     put(path.join(trs(w.p1), '03-1-intro-b.srt'), 'somebody else');
+    fs.removeSync(path.join(trs(w.p2), '01-1-intro-b.srt'));
     const before = snapshot(w);
     const r = await undoMove(undefined, deps(w));
     expect(r.refused?.code).toBe('in-the-way');
