@@ -63,8 +63,21 @@ export function layout(app) {
     tmp: path.join(dir, 'run', 'tmp'),
     pids: path.join(dir, 'run', 'pids.json'),
     seeded: path.join(dir, '.seeded'),
+    // Which made-up start state is loaded. Kept through a reset.
+    set: path.join(dir, '.set'),
   };
 }
+
+/** The names a start state can have; the first is what a first start loads. */
+const setsOf = (spec) => spec.sets ?? ['default'];
+export const readSet = (spec, l) => {
+  try {
+    const name = readFileSync(l.set, 'utf8').trim();
+    return setsOf(spec).includes(name) ? name : null;
+  } catch {
+    return null;
+  }
+};
 
 const readPids = (l) => {
   try {
@@ -169,14 +182,18 @@ export async function start(spec) {
   }
   prepare(spec);
   spec.preflight?.(l);
-  const fresh = !existsSync(l.seeded);
+  const loaded = readSet(spec, l);
+  const set = loaded ?? setsOf(spec)[0];
+  // No set name beside it: seeded by an older copy of this folder, so made again.
+  const fresh = !loaded || !existsSync(l.seeded);
   if (fresh) {
     // A seed that stopped half way is thrown away, never built on.
     for (const name of readdirSync(l.dir)) {
       if (name !== MARKER && name !== 'run')
         rmSync(path.join(l.dir, name), { recursive: true, force: true });
     }
-    await spec.seedFiles(l);
+    writeFileSync(l.set, `${set}\n`);
+    await spec.seedFiles(l, set);
   }
 
   const faults = fence(spec, l);
@@ -223,14 +240,14 @@ export async function start(spec) {
   }
   if (fresh) {
     try {
-      await spec.seedCommands?.(l);
+      await spec.seedCommands?.(l, set);
     } catch (e) {
       await stop(spec);
       throw e;
     }
     writeFileSync(l.seeded, `${new Date().toISOString()}\n`);
   }
-  console.log(`up: ${spec.url}  (data: ${l.dir})`);
+  console.log(`up: ${spec.url}  (set: ${set}, data: ${l.dir})`);
 }
 
 export async function stop(spec) {
@@ -266,6 +283,7 @@ export async function status(spec) {
   const mine = readPids(l).filter(ours);
   const h = await health(spec);
   console.log(`${spec.app}-demo: ${mine.length ? 'running' : 'stopped'}  ${spec.url}`);
+  console.log(`set: ${readSet(spec, l) ?? 'none loaded yet'}`);
   console.log(
     `server :${spec.ports.server} ${h.server ? 'UP' : 'down'}   client :${spec.ports.client} ${h.client ? 'UP' : 'down'}`
   );
@@ -273,10 +291,11 @@ export async function status(spec) {
   return mine.length && h.server && h.client;
 }
 
-/** Back to the made-up start state. Empties only the demo's own folder, and only when its marker is in it. */
-export async function reset(spec) {
+/** Back to a made-up start state (`name`, else the loaded one). Empties only the demo's own marked folder. */
+export async function reset(spec, name) {
   const l = layout(spec.app);
   assertDemoFolder({ dir: l.dir, root: l.root, app: spec.app });
+  const set = name ?? readSet(spec, l) ?? setsOf(spec)[0];
   const wasRunning = readPids(l).some(ours);
   await stop(spec);
   if (existsSync(l.dir)) {
@@ -284,16 +303,34 @@ export async function reset(spec) {
       if (name !== MARKER) rmSync(path.join(l.dir, name), { recursive: true, force: true });
     }
   }
+  prepare(spec);
+  writeFileSync(l.set, `${set}\n`);
   await start(spec);
   if (!wasRunning) await stop(spec);
-  console.log('reset: the made-up start state is back');
+  console.log(`reset: the made-up start state of ${set} is back`);
+}
+
+/** An off-camera step: only on its own set, and only once that set is loaded. */
+async function extra(spec, name) {
+  const { set, run } = spec.extras[name];
+  const l = layout(spec.app);
+  if (readSet(spec, l) !== set || !existsSync(l.seeded)) {
+    throw new Error(`refused: "${name}" belongs to ${set}. Run: node demo/demo.mjs reset ${set}`);
+  }
+  await run(l);
 }
 
 export async function main(spec, argv = process.argv.slice(2)) {
   const verbs = {
     start: () => alone(spec, () => start(spec)),
     stop: () => alone(spec, () => stop(spec)),
-    reset: () => alone(spec, () => reset(spec)),
+    reset: async () => {
+      // Checked before anything is touched.
+      if (argv[1] !== undefined && !setsOf(spec).includes(argv[1])) {
+        throw new Error(`no set called "${argv[1]}". The sets: ${setsOf(spec).join(', ')}`);
+      }
+      await alone(spec, () => reset(spec, argv[1]));
+    },
     status: async () => void (await status(spec)),
     health: async () => {
       const h = await health(spec);
@@ -305,6 +342,9 @@ export async function main(spec, argv = process.argv.slice(2)) {
       await alone(spec, () => prove(spec));
     },
   };
+  for (const name of Object.keys(spec.extras ?? {})) {
+    verbs[name] = () => alone(spec, () => extra(spec, name));
+  }
   const verb = verbs[argv[0]];
   if (!verb) {
     console.log(`usage: node demo/demo.mjs ${Object.keys(verbs).join('|')}`);

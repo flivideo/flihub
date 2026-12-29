@@ -8,7 +8,7 @@ import { lstatSync, mkdirSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
-import { health, layout, listeners, reset, start, status, stop } from './run.mjs';
+import { health, layout, listeners, readSet, reset, start, status, stop } from './run.mjs';
 
 const HOME = os.userInfo().homedir;
 const REAL = [
@@ -89,7 +89,9 @@ export async function prove(spec) {
   );
 
   console.log('\n== start, stop, start again, reset');
+  const was = readSet(spec, l);
   await stop(spec);
+  if (spec.proveSet && was !== spec.proveSet) await reset(spec, spec.proveSet);
   await start(spec);
   check((await health(spec)).server, 'start: healthy');
   await stop(spec);
@@ -237,6 +239,8 @@ export async function prove(spec) {
   );
   console.log(`demo size: ${sh('du', ['-sh', l.dir]).split('\t')[0]}`);
   await stop(spec);
+  // The set that was loaded when this began is the one left loaded.
+  if (spec.proveSet && was && was !== spec.proveSet) await reset(spec, was);
   console.log(fails.length ? `\n${fails.length} FAILED` : '\nALL PASSED');
   if (fails.length) process.exitCode = 1;
 }
