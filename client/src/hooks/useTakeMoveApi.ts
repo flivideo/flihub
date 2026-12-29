@@ -36,6 +36,7 @@ export interface Move {
 }
 
 export const MOVES_KEY = ['take-moves'] as const;
+const PREVIEW_KEY = 'take-move-preview';
 
 /** `b12` for `b12-sourdough`: how a project is named in a sentence. */
 export const shortCode = (project: string) => project.split('-')[0] || project;
@@ -54,7 +55,7 @@ async function post(endpoint: string, body: unknown): Promise<MoveAnswer> {
 /** What a move would do, or why not. Changes nothing. */
 export function useMovePreview(request: MoveRequest | null) {
   return useQuery({
-    queryKey: ['take-move-preview', request],
+    queryKey: [PREVIEW_KEY, request],
     queryFn: () => post('/api/takes/move', { ...request, dryRun: true }),
     enabled: request !== null,
     gcTime: 0,
@@ -67,8 +68,11 @@ function useMoveMutation<T>(endpoint: string) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (body: T) => post(endpoint, body),
-    // Takes, their transcripts and both projects' counts may all have changed.
-    onSettled: () => queryClient.invalidateQueries(),
+    // Takes, their transcripts and both projects' counts may all have changed. Not waited for, so the dialog
+    // closes on the answer; and the preview is never asked again, its takes having just left.
+    onSettled: () => {
+      void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== PREVIEW_KEY });
+    },
   });
 }
 
