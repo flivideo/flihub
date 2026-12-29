@@ -6,6 +6,20 @@ Track what was implemented, fixed, or changed and when.
 
 ---
 
+## A project may be on this Mac and on PUBLISHED at once, and every stopped job can be finished (2026-12-29)
+
+After Unarchive a project no longer shows as Degraded: Storage says the archive copy is kept, and Archive again
+updates it (older and removed files move to `-archive-older/`) and frees the Mac.
+
+An Archive, Unarchive or delete that stops part way is now named and finished by pressing the button again. Hidden
+markers in the project folders (`.flihub-archiving`, `.flihub-unarchiving`, `.flihub-removing`) say what was under
+way. Hold and batch offload refuse a project that is not on this Mac or that already has an archive copy.
+Opening a project from the list always asks the server, so a switch made in another window is not missed.
+
+Archive copies with `rsync --delete-after`: with `--delete` and `--backup`, rsync 3.4 could fail part way.
+
+---
+
 ## A project copy is deleted only when every file is proved to be in the other copy (2026-12-28)
 
 Archive, Archive from held, Hold, Delete local, Delete holding and batch delete local fingerprint (SHA-256)

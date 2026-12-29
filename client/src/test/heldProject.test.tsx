@@ -88,29 +88,21 @@ describe('Manage on a project with no recordings on the Mac', () => {
 });
 
 describe('what the Storage buttons say will happen', () => {
-  const KEPT =
-    'Any file on HOLDING that differs from this Mac is kept in the archive under -held-older.';
   const confirm = (button: string) => {
     show('storage');
     fireEvent.click(screen.getByTestId(button));
     return screen.getByTestId('confirm-popover').textContent;
   };
 
-  it('Archive, with a held copy: both are deleted and differing files are kept', () => {
+  it('Archive names the project and says its Mac folder is deleted', () => {
     tree.mockReturnValue(storage('active', 30));
-    expect(confirm('action-archive')).toContain(
-      `every file checked. Then the local folder and the copy on T7 HOLDING are deleted. ${KEPT}`
+    expect(confirm('action-archive')).toMatch(
+      /^Archive (\S+)\?\1: .* every file checked\. Then \1's folder on this Mac is deleted\./
     );
   });
 
-  it('Archive, with no held copy, says what it said', () => {
-    tree.mockReturnValue(storage('active', 0));
-    expect(confirm('action-archive')).toContain('Then the local folder is deleted.');
-    expect(screen.getByTestId('confirm-popover').textContent).not.toContain('HOLDING');
-  });
-
-  it('Archive from held says differing files are kept', () => {
-    expect(confirm('action-held-archive')).toContain(KEPT);
+  it('Archive from held says the held copy goes too', () => {
+    expect(confirm('action-held-archive')).toContain('folder on this Mac and its held copy are removed.');
   });
 
   it('Hold says a differing file is never written over', () => {

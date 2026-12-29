@@ -17,7 +17,7 @@ import { setRecordingParked, writeProjectState, createEmptyState } from '../util
 import type { Config } from '../../../shared/types.js';
 
 const RUNS = 300;
-const SEED = 20261228;
+const SEED = Number(process.env.ARCHIVE_SEED ?? 20261228);
 
 const VERBS = [
   'archive',
@@ -38,7 +38,18 @@ const HARMS = [
   'restored',
   'state write',
   'list polled',
+  // What a killed or repeated job leaves. These four are always put through Archive.
+  'unarchive then edit',
+  'kill during archive',
+  'kill during unarchive',
+  'offload queued behind archive',
 ] as const;
+const AFTER_ARCHIVE: readonly Harm[] = [
+  'unarchive then edit',
+  'kill during archive',
+  'kill during unarchive',
+  'offload queued behind archive',
+];
 type Verb = (typeof VERBS)[number];
 type Harm = (typeof HARMS)[number];
 
@@ -110,8 +121,10 @@ async function run(i: number) {
   const local = path.join(projects, code);
   const held = path.join(holding, code);
 
-  const verb: Verb = pick(VERBS);
+  const chosen: Verb = pick(VERBS);
   const harm: Harm = pick(HARMS);
+  const verb: Verb = AFTER_ARCHIVE.includes(harm) ? 'archive' : chosen;
+  const archive = path.join(published, code);
   const files = NAMES.filter(() => random() < 0.45);
   if (!files.some((f) => HEAVY.test(f))) files.push('recordings/01-1-intro.mov');
   const body = (f: string) => `${code} ${f} newest`;
@@ -169,6 +182,19 @@ async function run(i: number) {
     ([file]) => !file.endsWith('.flihub-state.json')
   );
   const before = names(local, held);
+  if (harm === 'kill during archive') {
+    // Part of the files got across before the kill, and the mark is still on.
+    for (const f of files) if (random() < 0.5) put(archive, f, body(f));
+    put(archive, '.flihub-archiving', 'killed');
+  }
+  if (harm === 'kill during unarchive') {
+    // The whole copy is on the drive; only part of it got back.
+    for (const [f, text] of read(local)) {
+      put(archive, f, text);
+      if (random() < 0.5) fs.rmSync(path.join(local, f));
+    }
+    put(local, '.flihub-unarchiving', 'killed');
+  }
   putModes(modes);
 
   const config = {
@@ -222,6 +248,31 @@ async function run(i: number) {
         .post('/p/batch-delete-local')
         .send({ projects: [code] }),
   };
+  if (harm === 'unarchive then edit') {
+    expect((await calls.archive()).status).toBe(200);
+    expect((await request(server).post(`/p/${code}/unarchive`).send({})).status).toBe(200);
+    for (const [file] of read(local)) {
+      const roll = random();
+      if (roll < 0.25) fs.rmSync(path.join(local, file));
+      else if (roll < 0.5) {
+        const text = body(file).replace('newest', 'edited since');
+        put(local, file, text);
+        originals.push([file, text]);
+      }
+    }
+    put(local, 'recordings/09-1-added.mov', body('added'));
+    originals.push(['recordings/09-1-added.mov', body('added')]);
+  }
+  if (harm === 'kill during unarchive') {
+    expect((await request(server).post(`/p/${code}/unarchive`).send({})).status).toBe(200);
+  }
+  const behind =
+    harm === 'offload queued behind archive'
+      ? request(server)
+          .post('/p/batch-offload')
+          .send({ projects: [code] })
+          .then((r) => r)
+      : null;
   // Something else of FliHub's keeps happening to the project until the button answers.
   let done = false;
   const pressed = calls[verb]().then((res) => ((done = true), res));
@@ -236,6 +287,7 @@ async function run(i: number) {
     } else await new Promise((resolve) => setImmediate(resolve));
   }
   const res = await pressed;
+  await behind;
   // With no other harm, a press that FliHub itself spoils is a failure of its own.
   const spoiled =
     archiving && (harm === 'state write' || harm === 'list polled') && res.status !== 200;
@@ -244,15 +296,19 @@ async function run(i: number) {
   const left = new Set(names(local, held));
   const deleted = before.some((name) => !left.has(name));
 
-  const after = [read(local), read(held), read(path.join(published, code))];
+  const after = [read(local), read(held), read(archive)];
   const kept = (file: string, text: string) =>
     after.some((place) =>
       [...place].some(
         ([at, body]) =>
-          body === text && (at === file || at.replace(/^-held-older\/\d{8}-\d{6}\//, '') === file)
+          body === text && (at === file || at.replace(/^-(held|archive)-older\/\d{8}-\d{6}\//, '') === file)
       )
     );
   const lost = originals.filter(([file, text]) => !kept(file, text));
+  // The killed and repeated ones must be finished by the press.
+  if (AFTER_ARCHIVE.includes(harm) && harm !== 'offload queued behind archive') {
+    expect(`${code} ${harm} ${res.status} ${res.body.error}`).toBe(`${code} ${harm} 200 undefined`);
+  }
   // An archive that worked leaves one copy.
   const twoCopies = archiving && res.status === 200 && fs.existsSync(held);
   return { code, verb, harm, deleted, spoiled, twoCopies, lost: lost.map(([f]) => f) };

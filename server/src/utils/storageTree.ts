@@ -5,6 +5,8 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { getDirStats, checkSsdMounted } from './holdUtils.js';
+import { hasMarker } from './copyMarkers.js';
+import { ARCHIVING, HELD_OLDER, MARKERS, REMOVING, UNARCHIVING, hasNoFiles, listFiles } from './provenCopy.js';
 import type {
   StorageTreeResponse,
   StorageTreeNode,
@@ -239,7 +241,7 @@ async function buildLocationTree(
     return out;
   }
   for (const e of entries) {
-    if (e.name === '.DS_Store' || e.name.startsWith('._')) continue;
+    if (e.name === '.DS_Store' || e.name.startsWith('._') || MARKERS.includes(e.name)) continue;
     if (e.isDirectory() && HEAVY_CONTAINERS.has(e.name)) {
       // Split a container (hub/) into one node per child, so hub/recordings counts as heavy
       // and hub/transcripts as light. Node names are relative paths ('hub/recordings').
@@ -287,17 +289,34 @@ export interface GetStorageTreeOpts {
 }
 
 /**
+ * Whether every held file looks to be in the archive, at its own path or under a `-held-older` folder
+ * there: same name and size. For what the screen says only; Archive fingerprints them before any delete.
+ */
+async function heldLooksArchived(holdingDir: string, publishedDir: string): Promise<boolean> {
+  const [held, archive] = await Promise.all([listFiles(holdingDir), listFiles(publishedDir)]);
+  if (held.unreadable.length || archive.unreadable.length) return false;
+  const older = new RegExp(`^${HELD_OLDER}/[^/]+/`);
+  const there = new Set(
+    [...archive.entries].flatMap(([rel, e]) => [
+      `${e.size} ${rel}`,
+      `${e.size} ${rel.replace(older, '')}`,
+    ])
+  );
+  return [...held.entries].every(([rel, e]) => there.has(`${e.size} ${rel}`));
+}
+
+/**
  * Build a StorageTreeResponse for a project. Re-derives state from disk.
  *
  * State rules:
- *   - archived: PUBLISHED exists AND local does not exist
+ *   - archived: PUBLISHED exists AND local does not exist; also while an Unarchive is unfinished
  *   - held:     HOLDING exists with content AND heavy subfolders absent from local
- *   - else:     active
+ *   - else:     active (with `archiveCopy` when PUBLISHED has a copy too)
  *
- * Degraded detection:
- *   - If PUBLISHED has content AND HOLDING has content → degraded (corruption).
- *     The state is still derived (archived takes precedence), but the response
- *     flags degraded=true with an error message.
+ * Degraded, the states FliHub never makes itself:
+ *   - HOLDING and PUBLISHED both have the project, unless the Archive under way says why, or there is
+ *     no local folder and the held copy is all in the archive (`heldLeftover`)
+ *   - an unfinished copy with nothing to finish it from
  */
 export async function getStorageTree(
   projectCode: string,
@@ -328,26 +347,48 @@ export async function getStorageTree(
 
 
   // Derive state
+  const [archiving, unarchiving, removing] = await Promise.all([
+    publishedDir ? hasMarker(publishedDir, ARCHIVING) : Promise.resolve(false),
+    hasMarker(localDir, UNARCHIVING),
+    hasMarker(localDir, REMOVING),
+  ]);
   let state: StorageState;
-  let degraded = false;
+  let archiveCopy: 'kept' | 'incomplete' | undefined;
+  let heldLeftover = false;
+  let emptyShell = false;
   let error: string | undefined;
 
-  if (publishedHas && !localExists) {
+  if (unarchiving) {
     state = 'archived';
+    // An unplugged drive is not a missing copy.
+    if (!publishedHas && publishedRoot && (await checkSsdMounted(publishedRoot))) {
+      error = "This Mac's copy is incomplete and there is no archive copy. Resolve via Finder.";
+    }
+  } else if (removing) {
+    state = 'active';
+    if (!publishedHas && publishedRoot && (await checkSsdMounted(publishedRoot))) {
+      error = "This Mac's copy is partly removed and there is no archive copy. Resolve via Finder.";
+    }
+  } else if (publishedHas && !localExists) {
+    state = 'archived';
+    if (archiving) {
+      error = 'The archive copy is incomplete and this Mac has no copy. Resolve via Finder.';
+    } else if (holdingHas) {
+      heldLeftover = await heldLooksArchived(holdingDir!, publishedDir!);
+    }
+  } else if (publishedHas) {
+    state = 'active';
+    archiveCopy = archiving ? 'incomplete' : 'kept';
+    // Folders with no files in them: Archive finishes by removing them.
+    emptyShell = !archiving && (await hasNoFiles(localDir));
   } else if (holdingHas && (await heavySubfoldersAbsent(localDir))) {
     state = 'held';
-  } else if (publishedHas && localExists) {
-    // Ambiguous — both published and local present. Treat as active but flag.
-    state = 'active';
-    degraded = true;
-    error = `Published copy exists at ${publishedDir} while local folder still present — resolve manually.`;
   } else {
     state = 'active';
   }
 
-  // Additional degraded detection: both HOLDING and PUBLISHED present
-  if (holdingHas && publishedHas) {
-    degraded = true;
+  const underWay = removing || archiveCopy === 'incomplete' || emptyShell;
+  if (holdingHas && publishedHas && !heldLeftover && !underWay) {
     error =
       (error ? error + ' ' : '') +
       `Both HOLDING and PUBLISHED contain copies of ${projectCode} — data is in two places. Resolve via Finder.`;
@@ -409,7 +450,11 @@ export async function getStorageTree(
       published: publishedDir,
     },
     ssdMounted,
-    ...(degraded ? { degraded: true, error } : {}),
+    ...(error ? { degraded: true, error } : {}),
+    ...(archiveCopy ? { archiveCopy } : {}),
+    ...(unarchiving ? { unarchiveIncomplete: true } : {}),
+    ...(heldLeftover ? { heldLeftover: true } : {}),
+    ...(removing ? { macCopy: 'partial' as const } : {}),
   };
 }
 

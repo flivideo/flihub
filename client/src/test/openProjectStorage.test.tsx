@@ -154,6 +154,14 @@ describe('the T7 badge in the project list, with another project open', () => {
     }
   );
 
+  it('opens the project clicked when another window has switched the server since', async () => {
+    await start();
+    server.active = THIRD; // the other window; this one has not looked again
+    fireEvent.click(await badge(OPEN));
+    expect(await panelTitle()).toBe(`Storage — ${OPEN}`);
+    expect(server.active).toBe(OPEN);
+  });
+
   it('goes to the last badge clicked when the first switch is still going', async () => {
     await start();
     server.hold = [];

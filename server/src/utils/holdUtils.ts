@@ -5,10 +5,12 @@ import { spawn } from 'child_process';
 import type { HoldVerification, HoldStatus, HoldOperationResult } from '../../../shared/types.js';
 import {
   HELD_OLDER,
+  MARKERS,
   deleteProven,
   driveIsThere,
   hasNoFiles,
   listFiles,
+  nothingIn,
   type CopyProof,
 } from './provenCopy.js';
 
@@ -23,6 +25,8 @@ export function holdExcludeArgs(): string[] {
   return [
     ...HOLD_EXCLUDES.flatMap(pattern => ['--include', `${pattern}/`]),
     ...HOLD_EXCLUDES.flatMap(pattern => ['--exclude', pattern]),
+    // FliHub's own notes, at the top of a copy only (provenCopy.ts).
+    ...MARKERS.flatMap(name => ['--exclude', `/${name}`]),
   ];
 }
 
@@ -30,12 +34,12 @@ export function holdExcludeArgs(): string[] {
 // A copy never writes over a file that differs: the older one is moved to `-held-older/<stamp>/`.
 // ---------------------------------------------------------------------------
 
-/** `-held-older/YYYYMMDD-HHMMSS`, in local time. */
-export function heldOlderFolder(now = new Date()): string {
+/** `<name>/YYYYMMDD-HHMMSS`, in local time. */
+export function olderFolder(name = HELD_OLDER, now = new Date()): string {
   const two = (n: number) => String(n).padStart(2, '0');
   const day = `${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}`;
   const time = `${two(now.getHours())}${two(now.getMinutes())}${two(now.getSeconds())}`;
-  return path.join(HELD_OLDER, `${day}-${time}`);
+  return path.join(name, `${day}-${time}`);
 }
 
 /**
@@ -199,6 +203,12 @@ export async function getHoldStatus(
   return status;
 }
 
+export const archivedAlready = (code: string) =>
+  `${code} has an archive copy on T7 PUBLISHED; Archive it again instead.`;
+
+export const notOnThisMac = (code: string) =>
+  `${code} is not on this Mac any more (archived or moved). Nothing was copied.`;
+
 // ---------------------------------------------------------------------------
 // B064: 4. holdProject
 // rsync local project → T7 holding area (flat, no range folder).
@@ -208,13 +218,20 @@ export async function holdProject(
   projectDir: string,
   holdingRoot: string,
 ): Promise<HoldOperationResult> {
-  const destDir = path.join(holdingRoot, path.basename(path.normalize(projectDir)));
+  const code = path.basename(path.normalize(projectDir));
+  const destDir = path.join(holdingRoot, code);
 
   try {
+    // Nothing is made on the drive for a project that has gone while this waited its turn.
+    if (await nothingIn(projectDir)) {
+      const gone = notOnThisMac(code);
+      return { success: false, message: gone, holdingPath: destDir, error: gone };
+    }
+
     // B064: Create brand subfolder on T7 if it doesn't exist yet
     await fs.mkdir(holdingRoot, { recursive: true });
 
-    const older = path.join(destDir, heldOlderFolder());
+    const older = path.join(destDir, olderFolder());
     const keep = await keepOlderArgs(destDir, older);
     if (keep.length && (await fs.access(older).then(() => true, () => false))) {
       const already = `${older} is already there; try again in a moment. Nothing was changed.`;

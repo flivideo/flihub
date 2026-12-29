@@ -257,3 +257,74 @@ describe('StoragePanel — disabled states', () => {
     expect(screen.getByTestId('action-archive')).toBeDisabled();
   });
 });
+
+describe('StoragePanel — what is left to finish, in words', () => {
+  it.each<[string, StorageState, Partial<StorageTreeResponse>, string]>([
+    [
+      'kept',
+      'active',
+      { archiveCopy: 'kept' },
+      'Archive copy on T7 kept. Archive again to update it and free this Mac.',
+    ],
+    [
+      'incomplete',
+      'active',
+      { archiveCopy: 'incomplete' },
+      'The archive copy on T7 is incomplete. Archive again to finish it.',
+    ],
+    [
+      'unarchive',
+      'archived',
+      { unarchiveIncomplete: true },
+      "This Mac's copy is incomplete. Unarchive again to finish it.",
+    ],
+    [
+      'held leftover',
+      'archived',
+      { heldLeftover: true },
+      'A held copy is still on T7 HOLDING. Archive again to finish.',
+    ],
+    [
+      'half removed',
+      'active',
+      { macCopy: 'partial' },
+      "This Mac's copy of proj is only partly there: an Archive stopped while removing it. The archive copy on T7 is whole. Press Archive to finish.",
+    ],
+  ])('%s', (_name, state, extra, words) => {
+    mockTreeReturn(buildTree(state, extra));
+    renderPanel();
+    expect(screen.getByTestId('storage-copy-line').textContent).toBe(words);
+  });
+
+  it('a held copy left over offers Archive and not Unarchive', () => {
+    mockTreeReturn(buildTree('archived', { heldLeftover: true }));
+    renderPanel();
+    expect(screen.getByTestId('action-unarchive')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('action-archive'));
+    fireEvent.click(screen.getByTestId('confirm-archive'));
+    expect(mockArchiveMutate.mock.calls[0][0]).toBe('proj');
+  });
+
+  it('nothing to Hold once there is an archive copy', () => {
+    mockTreeReturn(buildTree('active', { archiveCopy: 'kept' }));
+    renderPanel();
+    expect(screen.getByTestId('action-hold')).toBeDisabled();
+  });
+
+  it.each([
+    ['active', 'action-archive', 'Archive proj?', "Then proj's folder on this Mac is deleted."],
+    [
+      'held',
+      'action-held-archive',
+      'Archive proj from held?',
+      "Then proj's folder on this Mac and its held copy are removed.",
+    ],
+  ] as const)('the %s Archive question names the project', (state, button, title, last) => {
+    mockTreeReturn(buildTree(state));
+    renderPanel();
+    fireEvent.click(screen.getByTestId(button));
+    const question = screen.getByRole('dialog', { name: title });
+    expect(question.textContent).toContain('proj: ');
+    expect(question.textContent).toContain(last);
+  });
+});
