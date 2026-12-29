@@ -16,7 +16,8 @@ import {
 } from '../utils/holdUtils.js';
 import { HELD_OLDER, UNARCHIVING, hasNoFiles, nothingIn, proveCopy, whyNot } from '../utils/provenCopy.js';
 import { hasMarker } from '../utils/copyMarkers.js';
-import { whileBusy } from '../utils/storageBusy.js';
+import { MOVING_MESSAGE, whileBusy } from '../utils/storageBusy.js';
+import { isMoving } from '../utils/projectLock.js';
 import { updateDiskCacheHoldData, invalidateDiskCacheEntry } from './projects.js';
 import {
   buildArchiveRow,
@@ -461,6 +462,10 @@ export function createHoldRoutes(getConfig: () => Config): Router {
         results.push({ projectCode: code, ok: false, error: 'Invalid project code' });
         continue;
       }
+      if (isMoving(resolveProjectDir(config, code))) {
+        results.push({ projectCode: code, ok: false, error: MOVING_MESSAGE });
+        continue;
+      }
       await whileBusy(resolveProjectDir(config, code), async () => {
       try {
         const no = await cannotTouch(code, config);
@@ -538,6 +543,10 @@ export function createHoldRoutes(getConfig: () => Config): Router {
     for (const code of parsed.projects) {
       if (!code || /[/\\]/.test(code) || code.includes('..')) {
         results.push({ projectCode: code, ok: false, error: 'Invalid project code' });
+        continue;
+      }
+      if (isMoving(resolveProjectDir(config, code))) {
+        results.push({ projectCode: code, ok: false, error: MOVING_MESSAGE });
         continue;
       }
       await whileBusy(resolveProjectDir(config, code), async () => {

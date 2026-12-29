@@ -211,13 +211,22 @@ describe('refusals leave both projects byte for byte', () => {
     expect(snapshot(w)).toEqual(before);
   });
 
-  it('not-on-mac: held, held copy, archived, in two places', async () => {
+  it.each([
+    ['a held copy of the target', 'drive/holding/p02-target/hub/recordings/x.mov'],
+    ['an unfinished unarchive of the source', 'v-made-up/p01-source/.flihub-unarchiving'],
+    ['a half-removed Mac copy', 'v-made-up/p01-source/.flihub-removing'],
+    ['an unfinished archive copy', 'drive/published/p02-target/.flihub-archiving'],
+  ])('not-on-mac: %s', async (_what, file) => {
     const takes = sitting();
-    put(path.join(w.dir, 'drive', 'holding', 'p02-target', 'hub', 'recordings', 'x.mov'), 'held');
+    put(path.join(w.dir, file), 'x');
     expect((await refusal(move(takes))).code).toBe('not-on-mac');
-    fs.removeSync(path.join(w.dir, 'drive'));
-    put(path.join(w.dir, 'drive', 'published', 'p01-source', 'x.mov'), 'archived');
-    expect((await refusal(move(takes))).code).toBe('not-on-mac');
+  });
+
+  it('a complete project that kept its archive copy (after Unarchive) still moves', async () => {
+    const takes = sitting();
+    put(path.join(w.dir, 'drive', 'published', 'p01-source', 'hub', 'recordings', 'x.mov'), 'kept');
+    const r = await moveTakes(move(takes), deps(w));
+    expect(r.refused).toBeUndefined();
   });
 
   it('busy: a storage job on either project', async () => {
@@ -226,6 +235,28 @@ describe('refusals leave both projects byte for byte', () => {
       expect((await refusal(move(takes))).code).toBe('busy');
     });
     expect(isBusy(w.p2)).toBe(false);
+  });
+
+  it('a storage job cannot start on a project whose takes are moving', async () => {
+    const takes = sitting();
+    let ran = false;
+    const attempts: Promise<unknown>[] = [];
+    await moveTakes(
+      move(takes),
+      deps(w, {
+        hook: (point, i) => {
+          if (point !== 'start' || i !== 0) return;
+          for (const project of [w.p1, w.p2]) {
+            const attempt = whileBusy(project, async () => void (ran = true));
+            attempts.push(attempt.then(() => 'ran', (e: Error) => e.message));
+          }
+        },
+      })
+    );
+    expect(await Promise.all(attempts)).toEqual([expect.stringContaining('moving'), expect.stringContaining('moving')]);
+    expect(ran).toBe(false);
+    await whileBusy(w.p1, async () => void (ran = true));
+    expect(ran).toBe(true);
   });
 
   it('still-recording: the take grows between the two reads', async () => {

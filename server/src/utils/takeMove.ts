@@ -23,6 +23,7 @@ import { holdForMove, isMoving } from './projectLock.js';
 import { readProjectState, writeProjectState } from './projectState.js';
 import { artifactsOf, type Take } from './segmentOps.js';
 import { isBusy } from './storageBusy.js';
+import { getStorageTree } from './storageTree.js';
 import { ENGINE_COPIES_DIR, engineCopiesFor } from './transcriptFiles.js';
 import { recordTakeRename, takeKey } from './transcriptFollow.js';
 
@@ -290,19 +291,28 @@ const hasContent = (dir: string) =>
     .then((names) => names.some((n) => n !== '.DS_Store' && !n.startsWith('._')))
     .catch(() => false);
 
+/** Refusals 2 and 3: the storage panel's own reading of the project, so there is one rule. */
 async function guardProject(code: string, dir: string, deps: MoveDeps): Promise<void> {
   if (isBusy(dir))
     throw new Refused('busy', `${code} is being copied to or from the drive; try again when it has finished.`);
-  if (deps.holdingRoot && (await hasContent(path.join(deps.holdingRoot, code))))
-    throw new Refused(
-      'not-on-mac',
-      `${code} has a held copy on the drive; restore it and clear the held copy first.`
-    );
-  if (deps.publishedRoot && (await hasContent(path.join(deps.publishedRoot, code))))
-    throw new Refused(
-      'not-on-mac',
-      `${code} has an archived copy on the drive; unarchive it and clear the archive copy first.`
-    );
+  const tree = await getStorageTree(code, {
+    projectsRoot: deps.root,
+    holdingRoot: deps.holdingRoot,
+    publishedRoot: deps.publishedRoot,
+  });
+  const why =
+    tree.state !== 'active'
+      ? `${code} is ${tree.state}; bring it back to this Mac first.`
+      : tree.degraded
+        ? `${code}: ${tree.error}`
+        : tree.macCopy === 'partial'
+          ? `${code} is only partly on this Mac; finish that on its storage panel first.`
+          : tree.archiveCopy === 'incomplete'
+            ? `${code} has an unfinished archive copy; finish archiving it first.`
+            : deps.holdingRoot && (await hasContent(path.join(deps.holdingRoot, code)))
+              ? `${code} has a held copy on the drive; restore it and clear the held copy first.`
+              : null;
+  if (why) throw new Refused('not-on-mac', why);
 }
 
 /** A state file that can't be read would be written back empty, losing every flag in the project. */
