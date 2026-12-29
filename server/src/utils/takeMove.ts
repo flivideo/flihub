@@ -15,8 +15,18 @@ import { open, rename, rmdir } from 'fs/promises';
 import os from 'os';
 import path from 'path';
 import { allSetPaths, getProjectPaths, type ProjectPaths } from '../../../shared/paths.js';
-import { isRecordingFile, nextSequenceOnDisk, stripRecordingExtension } from '../../../shared/naming.js';
-import type { ChapterOverride, ProjectState, RecordingState, TranscriptionJob } from '../../../shared/types.js';
+import {
+  isRecordingFile,
+  nextSequenceOnDisk,
+  stripRecordingExtension,
+} from '../../../shared/naming.js';
+import type {
+  ChapterOverride,
+  ProjectState,
+  ChapterState,
+  RecordingState,
+  TranscriptionJob,
+} from '../../../shared/types.js';
 import { combineChapterTranscript } from './chapterCombine.js';
 import { cutReferences, inEditManifest, referencedBy } from './cutGuard.js';
 import { holdForMove, isMoving } from './projectLock.js';
@@ -95,6 +105,8 @@ export interface MoveResult {
   staysHere: string[];
   /** The chapters the target has now, for the choice of where the takes go. */
   targetChapters: string[];
+  /** Titles of chapters takes are leaving that stay in the source: part of a chapter, or the target has its own. */
+  titlesStay: Array<{ chapter: string; title: string }>;
   refused?: Refusal;
 }
 
@@ -130,6 +142,21 @@ interface StateEntry {
   targetBefore?: RecordingState;
 }
 
+/** What a move does to one chapter's saved fields (its title): the rule is the chapter override's. */
+interface ChapterMove {
+  from: string;
+  to: string;
+  /** The source's, which moves. Absent: only a title left over at the new number is cleared. */
+  entry?: ChapterState;
+  /** What the target had under the new number. */
+  targetBefore?: ChapterState;
+  /** The whole chapter left for a number no take had, so a title found there on undo belongs to it. */
+  whole: boolean;
+  /** Their places in the two state files, so undo writes them back as they were. */
+  index: number;
+  targetIndex: number;
+}
+
 interface OverrideMove {
   entry: ChapterOverride;
   toChapter: number;
@@ -154,6 +181,7 @@ export interface Journal {
   steps: FileStep[];
   stateEntries: StateEntry[];
   stateApplied: boolean;
+  chapters?: ChapterMove[];
   overrides: OverrideMove[];
   overridesApplied: boolean;
   createdDirs: string[];
@@ -250,7 +278,15 @@ export async function listMoves(
 ): Promise<MoveListing[]> {
   return (await journals(movesDir))
     .filter((j) => (!code || j.from === code || j.to === code) && (!root || inRoot(j, root)))
-    .map(({ moveId, at, by, from, to, state, takes }) => ({ moveId, at, by, from, to, state, takes }));
+    .map(({ moveId, at, by, from, to, state, takes }) => ({
+      moveId,
+      at,
+      by,
+      from,
+      to,
+      state,
+      takes,
+    }));
 }
 
 // ── Guards ───────────────────────────────────────────────────────────────────────────────────────
@@ -267,22 +303,31 @@ const isDir = (dir: string) => {
 };
 
 /** The two project folders, or a refusal. Synchronous, so nothing can slip in before the lock is taken. */
-function folders(from: unknown, to: unknown, deps: MoveDeps): { fromDir: string; toDir: string } {
+function folders(from: unknown, to: unknown, deps: MoveDeps) {
   if (!plainName(from) || !isDir(path.join(deps.root, from)))
     throw new Refused('not-a-take', `There is no project "${String(from)}" to move takes from.`);
   if (!plainName(to) || !isDir(path.join(deps.root, to))) {
     if (plainName(to) && deps.otherRoots.some((r) => isDir(path.join(r, to))))
-      throw new Refused('other-brand', `${to} belongs to another brand; pick a project of this brand.`);
+      throw new Refused(
+        'other-brand',
+        `${to} belongs to another brand; pick a project of this brand.`
+      );
     throw new Refused(
       'no-target',
       `There is no project "${String(to)}" in this brand; create it first with project.create.`
     );
   }
-  const fromDir = path.join(deps.root, from);
-  const toDir = path.join(deps.root, to);
-  if (real(fromDir) === real(toDir))
+  const [fromCode, toCode] = [from, to].map((name) =>
+    path.basename(real(path.join(deps.root, name)))
+  );
+  if (fromCode === toCode)
     throw new Refused('same-project', 'The takes are already in that project; pick another one.');
-  return { fromDir, toDir };
+  return {
+    from: fromCode!,
+    to: toCode!,
+    fromDir: path.join(deps.root, fromCode!),
+    toDir: path.join(deps.root, toCode!),
+  };
 }
 
 const hasContent = (dir: string) =>
@@ -294,7 +339,10 @@ const hasContent = (dir: string) =>
 /** Refusals 2 and 3: the storage panel's own reading of the project, so there is one rule. */
 async function guardProject(code: string, dir: string, deps: MoveDeps): Promise<void> {
   if (isBusy(dir))
-    throw new Refused('busy', `${code} is being copied to or from the drive; try again when it has finished.`);
+    throw new Refused(
+      'busy',
+      `${code} is being copied to or from the drive; try again when it has finished.`
+    );
   const tree = await getStorageTree(code, {
     projectsRoot: deps.root,
     holdingRoot: deps.holdingRoot,
@@ -337,9 +385,15 @@ async function guardState(paths: ProjectPaths): Promise<void> {
 function guardTranscribing(files: string[], deps: MoveDeps): void {
   const jobs = [...(deps.activeJob ? [deps.activeJob] : []), ...deps.queue];
   const wanted = new Set(files.map(takeKey));
-  const hit = jobs.filter((j) => wanted.has(takeKey(j.videoPath))).map((j) => path.basename(j.videoPath));
+  const hit = jobs
+    .filter((j) => wanted.has(takeKey(j.videoPath)))
+    .map((j) => path.basename(j.videoPath));
   if (hit.length)
-    throw new Refused('transcribing', `${hit.join(', ')} is being transcribed; wait for it to finish.`, hit);
+    throw new Refused(
+      'transcribing',
+      `${hit.join(', ')} is being transcribed; wait for it to finish.`,
+      hit
+    );
 }
 
 async function guardCuts(paths: ProjectPaths, takes: string[]): Promise<void> {
@@ -349,7 +403,11 @@ async function guardCuts(paths: ProjectPaths, takes: string[]): Promise<void> {
   for (const take of takes) {
     const cut = referencedBy(cuts, paths.project, paths.recordings, take);
     if (cut)
-      throw new Refused('in-a-cut', `${take} is used by ${cut} in ${code}; take it out of that cut first.`, [take]);
+      throw new Refused(
+        'in-a-cut',
+        `${take} is used by ${cut} in ${code}; take it out of that cut first.`,
+        [take]
+      );
     if (inEditManifest(state, take))
       throw new Refused(
         'in-a-cut',
@@ -405,7 +463,9 @@ const asTake = (filename: string): Named | null => {
 const pad = (n: number) => String(n).padStart(2, '0');
 const numberOf = (t: Named) => `${t.chapter}-${t.segment}`;
 const recordingsIn = async (dir: string) =>
-  (await fs.readdir(dir).catch(() => [] as string[])).filter((f) => isRecordingFile(f) && !f.startsWith('.'));
+  (await fs.readdir(dir).catch(() => [] as string[])).filter(
+    (f) => isRecordingFile(f) && !f.startsWith('.')
+  );
 
 interface Plan {
   from: ProjectPaths;
@@ -415,6 +475,8 @@ interface Plan {
   staysHere: string[];
   targetChapters: string[];
   stateEntries: StateEntry[];
+  chapters: ChapterMove[];
+  titlesStay: MoveResult['titlesStay'];
   overrides: OverrideMove[];
 }
 
@@ -424,8 +486,12 @@ function checkInput(input: MoveInput): void {
     throw new Refused('invalid', 'takes must be one or more different recording file names.');
   if (place === undefined) return;
   if (place?.kind === 'after') return;
-  if (place?.kind === 'into' && typeof place.chapter === 'string' && /^\d{2}$/.test(place.chapter)) return;
-  throw new Refused('invalid', "place must be { kind: 'after' } or { kind: 'into', chapter: '01' }.");
+  if (place?.kind === 'into' && typeof place.chapter === 'string' && /^\d{2}$/.test(place.chapter))
+    return;
+  throw new Refused(
+    'invalid',
+    "place must be { kind: 'after' } or { kind: 'into', chapter: '01' }."
+  );
 }
 
 /** Where each take goes: its new chapter and sequence. */
@@ -451,7 +517,10 @@ function numbering(
   }
   const last = Math.max(0, ...there.map((f) => Number(/^(\d{1,2})-/.exec(f)?.[1] ?? 0)));
   if (last + chapters.length > 99)
-    throw new Refused('invalid', 'The target has no free chapter numbers left (99 is the highest).');
+    throw new Refused(
+      'invalid',
+      'The target has no free chapter numbers left (99 is the highest).'
+    );
   return takes.map((t) => named(t, pad(last + 1 + chapters.indexOf(t.chapter)), t.sequence));
 }
 
@@ -483,11 +552,18 @@ async function readOverrides(file: string): Promise<ChapterOverride[]> {
   );
 }
 
-async function plan(input: MoveInput, fromDir: string, toDir: string, deps: MoveDeps): Promise<Plan> {
+async function plan(
+  input: MoveInput,
+  fromDir: string,
+  toDir: string,
+  deps: MoveDeps
+): Promise<Plan> {
   const from = getProjectPaths(fromDir);
   const to = getProjectPaths(toDir);
   const stopped = (await journals(deps.movesDir)).find(
-    (j) => j.state === 'stopped' && [j.fromDir, j.toDir].some((d) => [fromDir, toDir].some((x) => real(x) === real(d)))
+    (j) =>
+      j.state === 'stopped' &&
+      [j.fromDir, j.toDir].some((d) => [fromDir, toDir].some((x) => real(x) === real(d)))
   );
   if (stopped)
     throw new Refused(
@@ -503,16 +579,28 @@ async function plan(input: MoveInput, fromDir: string, toDir: string, deps: Move
   const takes: Named[] = [];
   for (const name of input.takes) {
     const take = plainName(name) ? asTake(name) : null;
-    const stat = take ? await fs.lstat(path.join(from.recordings, take.filename)).catch(() => null) : null;
+    const stat = take
+      ? await fs.lstat(path.join(from.recordings, take.filename)).catch(() => null)
+      : null;
     if (!take || !stat?.isFile())
-      throw new Refused('not-a-take', `${String(name)} is not a take in ${input.from}'s recordings.`, [String(name)]);
+      throw new Refused(
+        'not-a-take',
+        `${String(name)} is not a take in ${input.from}'s recordings.`,
+        [String(name)]
+      );
     takes.push(take);
   }
   takes.sort(
-    (a, b) => Number(a.chapter) - Number(b.chapter) || a.segment - b.segment || a.filename.localeCompare(b.filename)
+    (a, b) =>
+      Number(a.chapter) - Number(b.chapter) ||
+      a.segment - b.segment ||
+      a.filename.localeCompare(b.filename)
   );
   const videos = takes.map((t) => path.join(from.recordings, t.filename));
-  await guardCuts(from, takes.map((t) => t.filename));
+  await guardCuts(
+    from,
+    takes.map((t) => t.filename)
+  );
   guardTranscribing(videos, deps);
 
   const there = await recordingsIn(to.recordings);
@@ -557,12 +645,20 @@ async function plan(input: MoveInput, fromDir: string, toDir: string, deps: Move
         ? path.join(to.recordings, newName)
         : image
           ? path.join(to.images, `${newNumber}-${name.slice(`${numberOf(take)}-`.length)}`)
-          : path.join(to.transcripts, path.relative(from.transcripts, dir), newBase + name.slice(oldBase.length));
+          : path.join(
+              to.transcripts,
+              path.relative(from.transcripts, dir),
+              newBase + name.slice(oldBase.length)
+            );
       if (files.has(src)) continue;
       if (await fs.pathExists(dst)) taken.push(dst);
       const stat = await fs.lstat(src);
       if (!stat.isFile())
-        throw new Refused('not-a-take', `${rel(src)} is a link, not a file; FliHub moves only files.`, [rel(src)]);
+        throw new Refused(
+          'not-a-take',
+          `${rel(src)} is a link, not a file; FliHub moves only files.`,
+          [rel(src)]
+        );
       files.set(src, { src, dst, ino: stat.ino, size: stat.size, mtimeMs: stat.mtimeMs, video });
       if (!video) companions.push(rel(src));
     }
@@ -588,7 +684,10 @@ async function plan(input: MoveInput, fromDir: string, toDir: string, deps: Move
   }
 
   const drive = driveOf(fromDir, deps);
-  const dirs = [toDir, ...[...files.values()].flatMap((f) => [path.dirname(f.src), path.dirname(f.dst)])];
+  const dirs = [
+    toDir,
+    ...[...files.values()].flatMap((f) => [path.dirname(f.src), path.dirname(f.dst)]),
+  ];
   if (dirs.some((d) => driveOf(d, deps) !== drive))
     throw new Refused(
       'other-drive',
@@ -605,6 +704,29 @@ async function plan(input: MoveInput, fromDir: string, toDir: string, deps: Move
     ...(state.recordings[take] ? { entry: state.recordings[take] } : {}),
     ...(targetState.recordings[newName] ? { targetBefore: targetState.recordings[newName] } : {}),
   }));
+
+  const chapterMoves: ChapterMove[] = [];
+  const titlesStay: MoveResult['titlesStay'] = [];
+  for (const chapter of new Set(numbered.map((n) => n.take.chapter))) {
+    const toChapter = numbered.find((n) => n.take.chapter === chapter)!.chapter;
+    const whole = !staying.some((f) => f.startsWith(`${chapter}-`));
+    const fresh = !there.some((f) => f.startsWith(`${toChapter}-`));
+    const mine = state.chapters?.[chapter];
+    const theirs = targetState.chapters?.[toChapter];
+    const entry = whole && mine && (fresh || !theirs?.title) ? mine : undefined;
+    if (mine?.title && !entry) titlesStay.push({ chapter, title: mine.title });
+    const targetBefore = fresh || entry ? theirs : undefined;
+    if (entry || targetBefore)
+      chapterMoves.push({
+        from: chapter,
+        to: toChapter,
+        whole: whole && fresh,
+        index: Object.keys(state.chapters ?? {}).indexOf(chapter),
+        targetIndex: Object.keys(targetState.chapters ?? {}).indexOf(toChapter),
+        ...(entry ? { entry } : {}),
+        ...(targetBefore ? { targetBefore } : {}),
+      });
+  }
 
   const sourceOverrides = await readOverrides(from.chapterOverrides);
   const targetOverrides = await readOverrides(to.chapterOverrides);
@@ -628,6 +750,8 @@ async function plan(input: MoveInput, fromDir: string, toDir: string, deps: Move
     staysHere: [...stays].sort(),
     targetChapters: [...new Set(there.flatMap((f) => asTake(f)?.chapter ?? []))].sort(),
     stateEntries,
+    chapters: chapterMoves,
+    titlesStay: titlesStay.sort((a, b) => a.chapter.localeCompare(b.chapter)),
     overrides,
   };
 }
@@ -665,7 +789,9 @@ async function howBack(step: FileStep): Promise<Back> {
   const dst = await lstat(step.dst);
   if (src && dst) {
     if (src.ino === dst.ino && src.dev === dst.dev) return 'drop-target';
-    return step.done ? { code: 'in-the-way' } : 'none';
+    // Not marked done, but the target name is our file and something else holds the source name: both are
+    // on disk and neither may go, so it cannot be called put back.
+    return step.done || dst.ino === step.ino ? { code: 'in-the-way' } : 'none';
   }
   if (dst) {
     if (step.video && (dst.ino !== step.ino || dst.size !== step.size)) return { code: 'changed' };
@@ -695,8 +821,17 @@ async function putBack(journal: Journal, deps: MoveDeps): Promise<void> {
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-async function writeIfChanged(dir: string, set: string | null, before: ProjectState, after: ProjectState) {
-  if (!same(before.recordings, after.recordings)) await writeProjectState(dir, after, set);
+async function writeIfChanged(
+  dir: string,
+  set: string | null,
+  before: ProjectState,
+  after: ProjectState
+) {
+  if (
+    !same(before.recordings, after.recordings) ||
+    !same(before.chapters ?? {}, after.chapters ?? {})
+  )
+    await writeProjectState(dir, after, set);
 }
 
 async function moveState(journal: Journal, deps: MoveDeps): Promise<void> {
@@ -710,10 +845,39 @@ async function moveState(journal: Journal, deps: MoveDeps): Promise<void> {
     if (entry) into.recordings[e.to] = entry;
     delete out.recordings[e.from];
   }
+  const outChapters = { ...source.chapters };
+  const intoChapters = { ...target.chapters };
+  for (const c of journal.chapters ?? []) {
+    delete intoChapters[c.to];
+    const entry = c.entry && outChapters[c.from];
+    if (entry) intoChapters[c.to] = entry;
+    if (c.entry) delete outChapters[c.from];
+  }
+  out.chapters = outChapters;
+  into.chapters = intoChapters;
   await writeIfChanged(journal.toDir, journal.toSet, target, into);
   deps.hook?.('state', 0);
   await writeIfChanged(journal.fromDir, journal.fromSet, source, out);
   journal.stateApplied = true;
+}
+
+/**
+ * `record` without the keys in `drop`, then each row with a value set at its old place. Chapter keys such as
+ * "01" keep the order they were added in, so a plain assignment would leave the file differently ordered.
+ */
+function putRows<T>(
+  record: Record<string, T> | undefined,
+  rows: Array<{ key: string; at: number; value: T | undefined }>,
+  drop: string[] = []
+): Record<string, T> {
+  const out = Object.entries(record ?? {}).filter(([key]) => !drop.includes(key));
+  for (const { key, at, value } of [...rows].sort((a, b) => a.at - b.at)) {
+    if (value === undefined) continue;
+    const found = out.findIndex(([k]) => k === key);
+    if (found >= 0) out[found] = [key, value];
+    else out.splice(at < 0 ? out.length : Math.min(at, out.length), 0, [key, value]);
+  }
+  return Object.fromEntries(out);
 }
 
 /** The entries go back as they are now; before the move's state writes finished, as they were. */
@@ -733,9 +897,26 @@ async function restoreState(journal: Journal): Promise<void> {
       rows.splice(e.index < 0 ? rows.length : Math.min(e.index, rows.length), 0, [e.from, entry]);
     }
   }
+  const chapterMoves = journal.chapters ?? [];
+  const now = (c: ChapterMove) => (journal.stateApplied ? target.chapters?.[c.to] : undefined);
+  const outChapters = putRows(
+    source.chapters,
+    chapterMoves.map((c) => ({
+      key: c.from,
+      at: c.index,
+      value: journal.stateApplied ? (c.entry || c.whole ? now(c) : undefined) : c.entry,
+    }))
+  );
+  const intoChapters = putRows(
+    target.chapters,
+    chapterMoves.map((c) => ({ key: c.to, at: c.targetIndex, value: c.targetBefore })),
+    chapterMoves.map((c) => c.to)
+  );
+  into.chapters = intoChapters;
   await writeIfChanged(journal.fromDir, journal.fromSet, source, {
     ...source,
     recordings: Object.fromEntries(rows),
+    chapters: outChapters,
   });
   await writeIfChanged(journal.toDir, journal.toSet, target, into);
 }
@@ -751,7 +932,8 @@ async function writeOverrides(file: string, list: ChapterOverride[]): Promise<vo
   await rename(tmp, file);
 }
 
-const is = (chapter: number, name: string) => (o: ChapterOverride) => o.chapter === chapter && o.name === name;
+const is = (chapter: number, name: string) => (o: ChapterOverride) =>
+  o.chapter === chapter && o.name === name;
 
 async function moveOverrides(journal: Journal): Promise<void> {
   if (!journal.overrides.length) return;
@@ -761,7 +943,10 @@ async function moveOverrides(journal: Journal): Promise<void> {
   for (const { entry, toChapter } of journal.overrides) {
     if (!target.some(is(toChapter, entry.name))) target.push({ ...entry, chapter: toChapter });
   }
-  await writeOverrides(files.to, target.sort((a, b) => a.chapter - b.chapter));
+  await writeOverrides(
+    files.to,
+    target.sort((a, b) => a.chapter - b.chapter)
+  );
   await writeOverrides(
     files.from,
     source.filter((o) => !journal.overrides.some((m) => is(m.entry.chapter, m.entry.name)(o)))
@@ -775,7 +960,9 @@ async function restoreOverrides(journal: Journal): Promise<void> {
   const source = await readOverrides(files.from);
   let target = await readOverrides(files.to);
   const inTarget = target.length;
-  for (const { entry, toChapter, index } of [...journal.overrides].sort((a, b) => a.index - b.index)) {
+  for (const { entry, toChapter, index } of [...journal.overrides].sort(
+    (a, b) => a.index - b.index
+  )) {
     const now = target.find(is(toChapter, entry.name));
     const back = journal.overridesApplied ? now && { ...now, chapter: entry.chapter } : entry;
     target = target.filter((o) => o !== now);
@@ -806,8 +993,14 @@ async function settleAfter(journal: Journal, back: boolean): Promise<void> {
     if (back) recordTakeRename(b, a);
     else recordTakeRename(a, b);
   }
-  await refreshCombined(from.transcripts, journal.takes.map((t) => t.take.slice(0, 2)));
-  await refreshCombined(to.transcripts, journal.takes.map((t) => t.newName.slice(0, 2)));
+  await refreshCombined(
+    from.transcripts,
+    journal.takes.map((t) => t.take.slice(0, 2))
+  );
+  await refreshCombined(
+    to.transcripts,
+    journal.takes.map((t) => t.newName.slice(0, 2))
+  );
 }
 
 // ── The move ─────────────────────────────────────────────────────────────────────────────────────
@@ -815,7 +1008,9 @@ async function settleAfter(journal: Journal, back: boolean): Promise<void> {
 async function run(input: MoveInput, planned: Plan, deps: MoveDeps): Promise<string> {
   const at = new Date().toISOString();
   const moveId = `${at.replace(/[:.]/g, '-')}-${randomBytes(3).toString('hex')}-${input.from}-${input.to}`;
-  const createdDirs = [...new Set(planned.files.map((f) => path.dirname(f.dst)))].filter((d) => !isDir(d));
+  const createdDirs = [...new Set(planned.files.map((f) => path.dirname(f.dst)))].filter(
+    (d) => !isDir(d)
+  );
   const journal: Journal = {
     version: 1,
     moveId,
@@ -832,6 +1027,7 @@ async function run(input: MoveInput, planned: Plan, deps: MoveDeps): Promise<str
     steps: planned.files.map((f) => ({ ...f, done: false })),
     stateEntries: planned.stateEntries,
     stateApplied: false,
+    chapters: planned.chapters,
     overrides: planned.overrides,
     overridesApplied: false,
     createdDirs,
@@ -878,7 +1074,10 @@ async function rollBack(journal: Journal, deps: MoveDeps, cause: unknown): Promi
     console.error(`[take-move] ${journal.moveId} could not be put back:`, error);
     journal.state = 'stopped';
     await persist(deps.movesDir, journal).catch(() => undefined);
-    throw new Refused('failed', `The move stopped partway (${why}). Undo it to put the files back.`);
+    throw new Refused(
+      'failed',
+      `The move stopped partway (${why}). Undo it to put the files back.`
+    );
   }
   if (taken) {
     const name = path.basename((cause as { dest?: string }).dest ?? 'a file');
@@ -893,7 +1092,8 @@ async function rollBack(journal: Journal, deps: MoveDeps, cause: unknown): Promi
 
 /** Folders the move made, removed again only when empty (`rmdir` refuses otherwise). */
 async function removeEmpty(dirs: string[]): Promise<void> {
-  for (const dir of [...dirs].sort((a, b) => b.length - a.length)) await rmdir(dir).catch(() => undefined);
+  for (const dir of [...dirs].sort((a, b) => b.length - a.length))
+    await rmdir(dir).catch(() => undefined);
 }
 
 const nothing = (refused?: Refusal): MoveResult => ({
@@ -901,6 +1101,7 @@ const nothing = (refused?: Refusal): MoveResult => ({
   steps: [],
   staysHere: [],
   targetChapters: [],
+  titlesStay: [],
   ...(refused ? { refused } : {}),
 });
 
@@ -908,14 +1109,19 @@ const nothing = (refused?: Refusal): MoveResult => ({
 export async function moveTakes(input: MoveInput, deps: MoveDeps): Promise<MoveResult> {
   try {
     checkInput(input);
-    const { fromDir, toDir } = folders(input.from, input.to, deps);
+    const { fromDir, toDir, ...codes } = folders(input.from, input.to, deps);
+    input = { ...input, ...codes };
     const answer = (planned: Plan, moveId: string | null): MoveResult => ({
       moveId,
       steps: planned.steps,
       staysHere: planned.staysHere,
       targetChapters: planned.targetChapters,
+      titlesStay: planned.titlesStay,
     });
-    const busy = new Refused('busy', 'Takes are already moving in one of these projects; wait for that to finish.');
+    const busy = new Refused(
+      'busy',
+      'Takes are already moving in one of these projects; wait for that to finish.'
+    );
     if (input.dryRun) {
       if (isMoving(fromDir) || isMoving(toDir)) throw busy;
       return answer(await plan(input, fromDir, toDir, deps), null);
@@ -945,32 +1151,40 @@ async function undo(journal: Journal, deps: MoveDeps): Promise<UndoResult> {
   // The dry run: every step must be able to go back, or none does.
   const missing: string[] = [];
   const atTarget: string[] = [];
-  const problems: Array<{ code: 'changed' | 'in-the-way'; line: string; file: string }> = [];
+  const problems: Array<{ code: 'changed' | 'in-the-way'; file: string; video: boolean }> = [];
   for (const step of journal.steps) {
     const how = await howBack(step);
     if (how === 'missing') missing.push(path.relative(journal.toDir, step.dst));
     if (how === 'move' && step.video) atTarget.push(path.basename(step.dst));
     if (typeof how !== 'object') continue;
     const file = path.basename(how.code === 'changed' ? step.dst : step.src);
-    problems.push({
-      code: how.code,
-      file,
-      line:
-        how.code === 'changed'
-          ? `${journal.to} ${file} was renamed or replaced since the move.`
-          : `${journal.from} has a new ${file} where the moved one was.`,
-    });
+    problems.push({ code: how.code, file, video: step.video });
   }
-  if (problems.length)
+  if (problems.length) {
+    const lines = (['changed', 'in-the-way'] as const).flatMap((code) => {
+      const mine = problems.filter((p) => p.code === code);
+      if (!mine.length) return [];
+      const named = mine.find((p) => p.video) ?? mine[0]!;
+      const more = mine.length - 1;
+      const file = `${named.file}${more ? ` (and ${more} more file${more === 1 ? '' : 's'})` : ''}`;
+      return code === 'changed'
+        ? [`${journal.to} ${file} was renamed or replaced since the move.`]
+        : [`${journal.from} has a new ${file} where the moved one was.`];
+    });
     throw new Refused(
       problems[0]!.code,
-      `${problems.map((p) => p.line).join(' ')} Nothing was put back.`,
+      lines.join(' '),
       problems.map((p) => p.file)
     );
+  }
   await guardCuts(to, atTarget);
-  guardTranscribing(atTarget.map((f) => path.join(to.recordings, f)), deps);
+  guardTranscribing(
+    atTarget.map((f) => path.join(to.recordings, f)),
+    deps
+  );
 
   const moved = new Set(journal.steps.map((s) => s.dst));
+  const takesBack = journal.takes.filter((t) => atTarget.includes(t.newName)).map((t) => t.take);
   const leftInTarget = new Set<string>();
   for (const name of atTarget) {
     const take = asTake(name);
@@ -994,7 +1208,10 @@ async function undo(journal: Journal, deps: MoveDeps): Promise<UndoResult> {
       journal.state = 'stopped';
       await persist(deps.movesDir, journal);
       console.error(`[take-move] undo of ${journal.moveId} stopped:`, error);
-      throw new Refused('failed', 'Undo stopped partway; run it again to finish. Nothing was deleted.');
+      throw new Refused(
+        'failed',
+        'Undo stopped partway; run it again to finish. Nothing was deleted.'
+      );
     }
     journal.state = 'undone';
     journal.undoneAt = new Date().toISOString();
@@ -1007,7 +1224,7 @@ async function undo(journal: Journal, deps: MoveDeps): Promise<UndoResult> {
     moveId: journal.moveId,
     from: journal.from,
     to: journal.to,
-    takes: journal.takes.map((t) => t.take),
+    takes: takesBack,
     missing,
     leftInTarget: [...leftInTarget].sort(),
   };
@@ -1018,15 +1235,26 @@ export async function undoMove(moveId: string | undefined, deps: MoveDeps): Prom
   const empty = { moveId: null, takes: [], missing: [], leftInTarget: [] };
   try {
     const all = (await journals(deps.movesDir)).filter((j) => inRoot(j, deps.root));
-    const journal = moveId ? all.find((j) => j.moveId === moveId) : all.find((j) => j.state !== 'undone');
+    const journal = moveId
+      ? all.find((j) => j.moveId === moveId)
+      : all.find((j) => j.state !== 'undone');
     if (!journal || journal.state === 'undone')
       throw new Refused('nothing-to-undo', 'There is no move to undo.');
     const held = holdForMove(journal.fromDir, journal.toDir, () => undo(journal, deps));
     if (!held)
-      throw new Refused('busy', 'Takes are already moving in one of these projects; wait for that to finish.');
+      throw new Refused(
+        'busy',
+        'Takes are already moving in one of these projects; wait for that to finish.'
+      );
     return await held;
   } catch (error) {
-    if (error instanceof Refused) return { ...empty, refused: error.refusal };
+    if (error instanceof Refused) {
+      const { code, line } = error.refusal;
+      // A refusal comes before any file is touched; `failed` is the one that stopped partway.
+      const said =
+        code === 'failed' || code === 'nothing-to-undo' ? line : `${line} Nothing was put back.`;
+      return { ...empty, refused: { ...error.refusal, line: said } };
+    }
     throw error;
   }
 }

@@ -20,6 +20,10 @@ kill shows on screen with Undo. A move is refused, changing nothing, for a take 
 `fli.edit`, FliStudio cut draft or the edit manifest; a held, archived or half-copied project; a take
 still being written or transcribed; another brand or another drive; or a name the target already uses.
 
+A chapter's title goes with it when the whole chapter moves; if a title stays behind, the dialog says so.
+Delete project is refused while takes are moving. If FliHub doesn't answer, the screen says some takes may
+have moved. A refusal can be checked again from the dialog.
+
 Segment changes now also refuse a take used by a `fli.edit` or the FliStudio draft in `.cache/`.
 
 ---

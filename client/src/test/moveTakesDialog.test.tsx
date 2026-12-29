@@ -10,6 +10,8 @@ vi.mock('../hooks/useProjectsApi', () => ({
 }));
 
 import { MoveTakesDialog } from '../components/MoveTakesDialog';
+import { LastMove } from '../components/shared/LastMove';
+import { toast } from 'sonner';
 
 afterEach(() => {
   cleanup();
@@ -37,7 +39,12 @@ describe('MoveTakesDialog', () => {
     const onClose = vi.fn();
     render(
       <QueryClientProvider client={new QueryClient()}>
-        <MoveTakesDialog from="p01-source" takes={['01-1-intro.mov']} onClose={onClose} onMoved={() => {}} />
+        <MoveTakesDialog
+          from="p01-source"
+          takes={['01-1-intro.mov']}
+          onClose={onClose}
+          onMoved={() => {}}
+        />
       </QueryClientProvider>
     );
     fireEvent.click(screen.getByRole('button', { name: 'p02-target' }));
@@ -47,5 +54,93 @@ describe('MoveTakesDialog', () => {
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(sent).toEqual([true, false]);
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+const open = () => {
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <MoveTakesDialog
+        from="p01-source"
+        takes={['01-1-intro.mov']}
+        onClose={() => {}}
+        onMoved={() => {}}
+      />
+    </QueryClientProvider>
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'p02-target' }));
+};
+const ready = {
+  success: true,
+  steps: [{ take: '01-1-intro.mov', newName: '01-1-intro.mov', companions: [] }],
+};
+const answering = (answer: () => unknown) =>
+  vi.stubGlobal('fetch', async () => ({ status: 200, json: async () => answer() }));
+const moveButton = () => screen.findByRole('button', { name: 'Move 1 take to p02' });
+
+describe('when FliHub does not answer', () => {
+  it('Move says so, and that some takes may have moved', async () => {
+    vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
+      if (!(JSON.parse(init.body) as { dryRun?: boolean }).dryRun)
+        throw new TypeError('Failed to fetch');
+      return { status: 200, json: async () => ready };
+    });
+    open();
+    const press = await moveButton();
+    await waitFor(() => expect(press).not.toBeDisabled());
+    fireEvent.click(press);
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain("FliHub didn't answer");
+    expect(alert.textContent).toContain('may have moved');
+    expect(alert.textContent).toContain('Reload');
+  });
+
+  it('the Undo on the recordings screen says so', async () => {
+    const move = {
+      moveId: 'm1',
+      from: 'p01-source',
+      to: 'p02-target',
+      state: 'done',
+      takes: [{ take: 'a' }],
+    };
+    vi.stubGlobal('fetch', async (url: string) => {
+      if (!url.includes('/list')) throw new TypeError('Failed to fetch');
+      return { status: 200, json: async () => ({ success: true, moves: [move] }) };
+    });
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <LastMove project="p01-source" />
+      </QueryClientProvider>
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        expect.stringContaining("FliHub didn't answer"),
+        expect.anything()
+      )
+    );
+  });
+});
+
+describe('a refusal can be cleared without closing the dialog', () => {
+  it.each(['Check again', 'p02-target'])('by pressing %s once its cause is fixed', async (name) => {
+    let fixed = false;
+    answering(() =>
+      fixed ? ready : { success: false, error: '01-1-intro.mov is still being written.' }
+    );
+    open();
+    await screen.findByRole('alert');
+    fixed = true;
+    fireEvent.click(screen.getByRole('button', { name }));
+    await waitFor(async () => expect(await moveButton()).not.toBeDisabled());
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+describe('a chapter title that stays behind', () => {
+  it('is named in the dialog', async () => {
+    answering(() => ({ ...ready, titlesStay: [{ chapter: '01', title: 'Opening' }] }));
+    open();
+    expect(await screen.findByText('Chapter title stays here: 01 “Opening”.')).toBeTruthy();
   });
 });

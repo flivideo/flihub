@@ -5,7 +5,13 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import fs from 'fs-extra';
 import path from 'node:path';
-import { listMoves, markStoppedMoves, moveTakes, undoMove, type MovePoint } from '../utils/takeMove.js';
+import {
+  listMoves,
+  markStoppedMoves,
+  moveTakes,
+  undoMove,
+  type MovePoint,
+} from '../utils/takeMove.js';
 import { applySegmentOp } from '../utils/segmentOps.js';
 import { isBusy, whileBusy } from '../utils/storageBusy.js';
 import { isMoving } from '../utils/projectLock.js';
@@ -42,7 +48,8 @@ const move = (takes: string[], extra: Record<string, unknown> = {}) => ({
 
 /** A1's sitting: two made-up videos recorded into one project, the last take marked safe. */
 function sitting(): string[] {
-  for (const base of ['01-1-intro-a', '02-1-body-a', '03-1-intro-b', '04-1-body-b']) take(w.p1, base);
+  for (const base of ['01-1-intro-a', '02-1-body-a', '03-1-intro-b', '04-1-body-b'])
+    take(w.p1, base);
   put(
     path.join(w.p1, '.flihub-state.json'),
     JSON.stringify({ version: 1, recordings: { '04-1-body-b.mov': { safe: true } } }, null, 2)
@@ -90,7 +97,9 @@ describe('names', () => {
     take(w.p2, '01-1-x');
     take(w.p1, '02-1-a');
     take(w.p1, '03-1-b');
-    const r = await refusal(move(['02-1-a.mov', '03-1-b.mov'], { place: { kind: 'into', chapter: '01' } }));
+    const r = await refusal(
+      move(['02-1-a.mov', '03-1-b.mov'], { place: { kind: 'into', chapter: '01' } })
+    );
     expect(r.code).toBe('invalid');
   });
 
@@ -132,7 +141,12 @@ describe('everything that belongs to a take', () => {
     expect(stateOf(w.p1).recordings).toEqual({});
     expect(contents(w).length).toBe(all + 1); // the target's new state file
     const [entry] = await listMoves(undefined, w.movesDir);
-    expect(entry).toMatchObject({ by: 'agent:test', state: 'done', from: 'p01-source', to: 'p02-target' });
+    expect(entry).toMatchObject({
+      by: 'agent:test',
+      state: 'done',
+      from: 'p01-source',
+      to: 'p02-target',
+    });
   });
 
   it('an image shared with a take that stays, stays', async () => {
@@ -148,7 +162,12 @@ describe('everything that belongs to a take', () => {
     take(w.p1, '03-1-a');
     take(w.p1, '03-2-a');
     const file = path.join(w.p1, '.chapter-overrides.json');
-    const override = { chapter: 3, name: 'a', action: 'skip', createdAt: '2026-01-01T00:00:00.000Z' };
+    const override = {
+      chapter: 3,
+      name: 'a',
+      action: 'skip',
+      createdAt: '2026-01-01T00:00:00.000Z',
+    };
     put(file, JSON.stringify([override], null, 2));
 
     await moveTakes(move(['03-1-a.mov']), deps(w));
@@ -158,7 +177,9 @@ describe('everything that belongs to a take', () => {
     await undoMove(undefined, deps(w));
     await moveTakes(move(['03-1-a.mov', '03-2-a.mov']), deps(w));
     expect(fs.readJsonSync(file)).toEqual([]);
-    expect(fs.readJsonSync(path.join(w.p2, '.chapter-overrides.json'))).toEqual([{ ...override, chapter: 1 }]);
+    expect(fs.readJsonSync(path.join(w.p2, '.chapter-overrides.json'))).toEqual([
+      { ...override, chapter: 1 },
+    ]);
     await undoMove(undefined, deps(w));
     expect(fs.readJsonSync(file)).toEqual([override]);
   });
@@ -193,7 +214,11 @@ describe('refusals leave both projects byte for byte', () => {
     const file = { filename: '03-1-intro-b.mov', sourceHash: 'h', copiedAt: 'x', sourceSize: 1 };
     put(
       path.join(w.p1, '.flihub-state.json'),
-      JSON.stringify({ version: 1, recordings: {}, editManifest: { 'edit-1st': { lastCopied: null, files: [file] } } })
+      JSON.stringify({
+        version: 1,
+        recordings: {},
+        editManifest: { 'edit-1st': { lastCopied: null, files: [file] } },
+      })
     );
     expect((await refusal(move(takes))).code).toBe('in-a-cut');
     fs.removeSync(path.join(w.p1, '.flihub-state.json'));
@@ -203,10 +228,17 @@ describe('refusals leave both projects byte for byte', () => {
 
   it('a segment change refuses a take in a fli.edit too (the one guard)', async () => {
     take(w.p1, '06-1-a');
-    put(path.join(w.p1, 'fli.edit.tour.json'), JSON.stringify({ sources: [{ uri: 'project:hub/recordings/06-1-a.mov' }] }));
+    put(
+      path.join(w.p1, 'fli.edit.tour.json'),
+      JSON.stringify({ sources: [{ uri: 'project:hub/recordings/06-1-a.mov' }] })
+    );
     const before = snapshot(w);
     await expect(
-      applySegmentOp(w.p1, { mode: 'delete', chapter: '06', segment: 1 }, { activeJob: null, queue: [] })
+      applySegmentOp(
+        w.p1,
+        { mode: 'delete', chapter: '06', segment: 1 },
+        { activeJob: null, queue: [] }
+      )
     ).rejects.toThrow('fli.edit.tour.json');
     expect(snapshot(w)).toEqual(before);
   });
@@ -248,12 +280,20 @@ describe('refusals leave both projects byte for byte', () => {
           if (point !== 'start' || i !== 0) return;
           for (const project of [w.p1, w.p2]) {
             const attempt = whileBusy(project, async () => void (ran = true));
-            attempts.push(attempt.then(() => 'ran', (e: Error) => e.message));
+            attempts.push(
+              attempt.then(
+                () => 'ran',
+                (e: Error) => e.message
+              )
+            );
           }
         },
       })
     );
-    expect(await Promise.all(attempts)).toEqual([expect.stringContaining('moving'), expect.stringContaining('moving')]);
+    expect(await Promise.all(attempts)).toEqual([
+      expect.stringContaining('moving'),
+      expect.stringContaining('moving'),
+    ]);
     expect(ran).toBe(false);
     await whileBusy(w.p1, async () => void (ran = true));
     expect(ran).toBe(true);
@@ -291,7 +331,9 @@ describe('refusals leave both projects byte for byte', () => {
     const takes = sitting();
     const other = path.join(w.dir, 'v-other');
     fs.ensureDirSync(path.join(other, 'q01-elsewhere'));
-    expect((await refusal(move(takes, { to: 'q01-elsewhere' }), { otherRoots: [other] })).code).toBe('other-brand');
+    expect(
+      (await refusal(move(takes, { to: 'q01-elsewhere' }), { otherRoots: [other] })).code
+    ).toBe('other-brand');
     expect((await refusal(move(takes, { to: '../v-other/q01-elsewhere' }))).code).toBe('no-target');
     const missing = await refusal(move(takes, { to: 'p09-nothing' }));
     expect(missing.code).toBe('no-target');
@@ -305,7 +347,9 @@ describe('refusals leave both projects byte for byte', () => {
 
   it('other-drive: never a copy', async () => {
     const takes = sitting();
-    const r = await refusal(move(takes), { devOf: (p: string) => (p.includes('p02-target') ? 2 : 1) });
+    const r = await refusal(move(takes), {
+      devOf: (p: string) => (p.includes('p02-target') ? 2 : 1),
+    });
     expect(r.code).toBe('other-drive');
   });
 
@@ -326,7 +370,10 @@ describe('refusals leave both projects byte for byte', () => {
 describe('two at once, and things arriving mid-move', () => {
   it('two presses: one moves, the other is told busy', async () => {
     const takes = sitting();
-    const [a, b] = await Promise.all([moveTakes(move(takes), deps(w)), moveTakes(move(takes), deps(w))]);
+    const [a, b] = await Promise.all([
+      moveTakes(move(takes), deps(w)),
+      moveTakes(move(takes), deps(w)),
+    ]);
     expect([a.refused?.code, b.refused?.code].sort()).toEqual(['busy', undefined]);
     expect(names(w.p2)).toHaveLength(2);
     expect(isMoving(w.p1) || isMoving(w.p2)).toBe(false);
@@ -336,9 +383,11 @@ describe('two at once, and things arriving mid-move', () => {
     const takes = sitting();
     const order: string[] = [];
     const moving = moveTakes(move(takes), deps(w, { settleMs: 30 })).then(() => order.push('move'));
-    const op = applySegmentOp(w.p1, { mode: 'delete', chapter: '01', segment: 1 }, { activeJob: null, queue: [] }).then(
-      () => order.push('segment')
-    );
+    const op = applySegmentOp(
+      w.p1,
+      { mode: 'delete', chapter: '01', segment: 1 },
+      { activeJob: null, queue: [] }
+    ).then(() => order.push('segment'));
     await Promise.all([moving, op]);
     expect(order).toEqual(['move', 'segment']);
   });
@@ -380,7 +429,10 @@ describe('undo', () => {
 
   it('refuses a take renamed in the target, and moves nothing', async () => {
     await moveTakes(move(sitting()), deps(w));
-    fs.renameSync(path.join(rec(w.p2), '01-1-intro-b.mov'), path.join(rec(w.p2), '01-1-better.mov'));
+    fs.renameSync(
+      path.join(rec(w.p2), '01-1-intro-b.mov'),
+      path.join(rec(w.p2), '01-1-better.mov')
+    );
     const before = snapshot(w);
     const r = await undoMove(undefined, deps(w));
     expect(r.refused?.code).toBe('changed');
@@ -401,7 +453,10 @@ describe('undo', () => {
   it('moves a newer transcript back as it is, lists a missing one and what was made since', async () => {
     await moveTakes(move(sitting()), deps(w));
     fs.writeFileSync(path.join(trs(w.p2), '01-1-intro-b.txt.new'), 'better words');
-    fs.renameSync(path.join(trs(w.p2), '01-1-intro-b.txt.new'), path.join(trs(w.p2), '01-1-intro-b.txt'));
+    fs.renameSync(
+      path.join(trs(w.p2), '01-1-intro-b.txt.new'),
+      path.join(trs(w.p2), '01-1-intro-b.txt')
+    );
     fs.removeSync(path.join(trs(w.p2), '01-1-intro-b.srt'));
     put(path.join(trs(w.p2), 'engines', '01-1-intro-b.later.txt'), 'made after');
     const r = await undoMove(undefined, deps(w));
@@ -413,31 +468,41 @@ describe('undo', () => {
 
   it('refuses a take now used in a cut in the target', async () => {
     await moveTakes(move(sitting()), deps(w));
-    put(path.join(w.p2, 'fli.cut.new.json'), JSON.stringify({ medias: [{ filePath: 'hub/recordings/01-1-intro-b.mov' }] }));
+    put(
+      path.join(w.p2, 'fli.cut.new.json'),
+      JSON.stringify({ medias: [{ filePath: 'hub/recordings/01-1-intro-b.mov' }] })
+    );
     const before = snapshot(w);
     expect((await undoMove(undefined, deps(w))).refused?.code).toBe('in-a-cut');
     expect(snapshot(w)).toEqual(before);
   });
 });
 
-describe('a killed move', () => {
-  const child = fileURLToPath(new URL('./helpers.takeMoveKill.ts', import.meta.url));
-  const tsx = fileURLToPath(new URL('../../../node_modules/.bin/tsx', import.meta.url));
+const child = fileURLToPath(new URL('./helpers.takeMoveKill.ts', import.meta.url));
+const tsx = fileURLToPath(new URL('../../../node_modules/.bin/tsx', import.meta.url));
 
-  function killed(job: Record<string, unknown>): void {
-    let signal: string | null = null;
-    try {
-      // under a time limit: a child that hangs must not hang the run
-      execFileSync('perl', ['-e', 'alarm 60; exec @ARGV', tsx, child, JSON.stringify({ world: w, ...job })], {
+/** One move or undo in a process of its own that SIGKILLs itself where the job says. */
+function killedChild(job: Record<string, unknown>): void {
+  let signal: string | null = null;
+  try {
+    // under a time limit: a child that hangs must not hang the run
+    execFileSync(
+      'perl',
+      ['-e', 'alarm 60; exec @ARGV', tsx, child, JSON.stringify({ world: w, ...job })],
+      {
         stdio: 'pipe',
-      });
-    } catch (error) {
-      const e = error as { signal: string | null; status: number | null; stderr?: Buffer };
-      // 137 is how a shell or a wrapper reports a child that died of SIGKILL
-      signal = e.signal ?? (e.status === 137 ? 'SIGKILL' : `exit ${e.status}: ${String(e.stderr)}`);
-    }
-    expect(signal).toBe('SIGKILL');
+      }
+    );
+  } catch (error) {
+    const e = error as { signal: string | null; status: number | null; stderr?: Buffer };
+    // 137 is how a shell or a wrapper reports a child that died of SIGKILL
+    signal = e.signal ?? (e.status === 137 ? 'SIGKILL' : `exit ${e.status}: ${String(e.stderr)}`);
   }
+  expect(signal).toBe('SIGKILL');
+}
+
+describe('a killed move', () => {
+  const killed = killedChild;
 
   const cases: Array<[MovePoint, number]> = [
     ['linked', 0],
@@ -447,23 +512,26 @@ describe('a killed move', () => {
     ['state', 0],
   ];
 
-  it.each(cases)('at %s of step %i: nothing is lost and undo puts every file at its source name', async (point, step) => {
-    const takes = sitting();
-    const before = snapshot(w);
-    killed({ input: move(takes), point, step });
+  it.each(cases)(
+    'at %s of step %i: nothing is lost and undo puts every file at its source name',
+    async (point, step) => {
+      const takes = sitting();
+      const before = snapshot(w);
+      killed({ input: move(takes), point, step });
 
-    await markStoppedMoves(w.movesDir);
-    expect((await listMoves(undefined, w.movesDir))[0]!.state).toBe('stopped');
-    const blocked = await moveTakes(move(['01-1-intro-a.mov']), deps(w));
-    expect(blocked.refused?.code).toBe('stopped-move');
-    expect(blocked.refused?.line).toContain('Undo it first');
+      await markStoppedMoves(w.movesDir);
+      expect((await listMoves(undefined, w.movesDir))[0]!.state).toBe('stopped');
+      const blocked = await moveTakes(move(['01-1-intro-a.mov']), deps(w));
+      expect(blocked.refused?.code).toBe('stopped-move');
+      expect(blocked.refused?.line).toContain('Undo it first');
 
-    const r = await undoMove(undefined, deps(w));
-    expect(r.refused).toBeUndefined();
-    const after = snapshot(w);
-    delete after['p02-target/.flihub-state.json'];
-    expect(after).toEqual(before);
-  });
+      const r = await undoMove(undefined, deps(w));
+      expect(r.refused).toBeUndefined();
+      const after = snapshot(w);
+      delete after['p02-target/.flihub-state.json'];
+      expect(after).toEqual(before);
+    }
+  );
 
   it('a killed undo is finished by pressing Undo again', async () => {
     const takes = sitting();
@@ -475,5 +543,174 @@ describe('a killed move', () => {
     const after = snapshot(w);
     delete after['p02-target/.flihub-state.json'];
     expect(after).toEqual(before);
+  });
+});
+
+// ── Round 2 ──────────────────────────────────────────────────────────────────────────────────────
+
+const titles = (project: string) => {
+  const file = path.join(project, '.flihub-state.json');
+  return fs.existsSync(file) ? (stateOf(project).chapters ?? {}) : {};
+};
+const writeState = (project: string, chapters: Record<string, { title: string }>) =>
+  put(
+    path.join(project, '.flihub-state.json'),
+    JSON.stringify({ version: 1, recordings: {}, chapters }, null, 2)
+  );
+
+describe('the two guards on the only copy', () => {
+  it('a file swapped in under the source name between the two names is not removed', async () => {
+    take(w.p1, '01-1-a');
+    const src = path.join(rec(w.p1), '01-1-a.mov');
+    const dst = path.join(rec(w.p2), '01-1-a.mov');
+    const original = fs.readFileSync(src, 'utf8');
+    let swapped = false;
+    const r = await moveTakes(
+      move(['01-1-a.mov']),
+      deps(w, {
+        hook: (point) => {
+          if (point !== 'linked' || swapped || !fs.existsSync(dst)) return;
+          swapped = true;
+          fs.unlinkSync(src);
+          fs.writeFileSync(src, 'somebody else');
+        },
+      })
+    );
+    expect(swapped).toBe(true);
+    expect(fs.readFileSync(src, 'utf8')).toBe('somebody else');
+    expect(fs.readFileSync(dst, 'utf8')).toBe(original);
+    // both are there, so it must not say everything was put back
+    expect(r.refused?.line).toContain('stopped partway');
+    expect((await listMoves(undefined, w.movesDir))[0]!.state).toBe('stopped');
+  });
+
+  it.each([
+    [
+      'replaced by another file',
+      (file: string) => {
+        const size = fs.statSync(file).size;
+        fs.writeFileSync(`${file}.new`, 'y'.repeat(size));
+        fs.renameSync(`${file}.new`, file);
+      },
+    ],
+    ['grown in place', (file: string) => fs.appendFileSync(file, 'more')],
+  ])('undo refuses a target take %s under the same name', async (_what, change) => {
+    await moveTakes(move(sitting()), deps(w));
+    change(path.join(rec(w.p2), '01-1-intro-b.mov'));
+    const before = snapshot(w);
+    const r = await undoMove(undefined, deps(w));
+    expect(r.refused?.code).toBe('changed');
+    expect(snapshot(w)).toEqual(before);
+  });
+});
+
+describe('chapter titles', () => {
+  it('a whole chapter takes its title, renumbered; a stale title at the new number is not inherited', async () => {
+    take(w.p1, '03-1-a');
+    take(w.p1, '04-1-b');
+    writeState(w.p1, { '03': { title: 'Three' }, '05': { title: 'Five' } });
+    writeState(w.p2, { '01': { title: 'stale one' }, '02': { title: 'stale two' } });
+    const before = snapshot(w);
+    const r = await moveTakes(move(['03-1-a.mov', '04-1-b.mov']), deps(w));
+    expect(r.refused).toBeUndefined();
+    expect(r.titlesStay).toEqual([]);
+    expect(titles(w.p2)).toEqual({ '01': { title: 'Three' } });
+    expect(titles(w.p1)).toEqual({ '05': { title: 'Five' } });
+    await undoMove(undefined, deps(w));
+    expect(snapshot(w)).toEqual(before);
+  });
+
+  it('a part chapter leaves its title, and the dry run says so', async () => {
+    take(w.p1, '03-1-a');
+    take(w.p1, '03-2-a');
+    writeState(w.p1, { '03': { title: 'Three' } });
+    const dry = await moveTakes(move(['03-1-a.mov'], { dryRun: true }), deps(w));
+    expect(dry.titlesStay).toEqual([{ chapter: '03', title: 'Three' }]);
+    await moveTakes(move(['03-1-a.mov']), deps(w));
+    expect(titles(w.p1)).toEqual({ '03': { title: 'Three' } });
+    expect(titles(w.p2)).toEqual({});
+  });
+
+  it('into a chapter that has a title, the target keeps its own and the source title is said to stay', async () => {
+    take(w.p2, '01-1-x');
+    take(w.p1, '03-1-a');
+    writeState(w.p1, { '03': { title: 'Three' } });
+    writeState(w.p2, { '01': { title: 'Theirs' } });
+    const r = await moveTakes(
+      move(['03-1-a.mov'], { place: { kind: 'into', chapter: '01' } }),
+      deps(w)
+    );
+    expect(r.titlesStay).toEqual([{ chapter: '03', title: 'Three' }]);
+    expect(titles(w.p2)).toEqual({ '01': { title: 'Theirs' } });
+    expect(titles(w.p1)).toEqual({ '03': { title: 'Three' } });
+  });
+
+  it('a title edited in the target after the move goes back with the takes', async () => {
+    take(w.p1, '03-1-a');
+    writeState(w.p1, { '03': { title: 'Three' } });
+    await moveTakes(move(['03-1-a.mov']), deps(w));
+    const state = stateOf(w.p2);
+    state.chapters['01'].title = 'Better';
+    put(path.join(w.p2, '.flihub-state.json'), JSON.stringify(state));
+    await undoMove(undefined, deps(w));
+    expect(titles(w.p1)).toEqual({ '03': { title: 'Better' } });
+    expect(titles(w.p2)).toEqual({});
+  });
+
+  it.each([
+    ['linked', 0],
+    ['state', 0],
+    ['done', 1],
+  ] as Array<[MovePoint, number]>)(
+    'killed at %s of step %i, undo restores both projects’ titles',
+    async (point, step) => {
+      const takes = sitting();
+      writeState(w.p1, { '03': { title: 'Three' }, '01': { title: 'One' } });
+      writeState(w.p2, { '01': { title: 'stale' } });
+      const before = snapshot(w);
+      killedChild({ input: move(takes), point, step });
+      const r = await undoMove(undefined, deps(w));
+      expect(r.refused).toBeUndefined();
+      expect(snapshot(w)).toEqual(before);
+    }
+  );
+});
+
+describe('small ones', () => {
+  it('undo after a kill counts only the takes that had moved', async () => {
+    const takes = sitting();
+    // five files a take: stop after the first take's files
+    killedChild({ input: move(takes), point: 'done', step: 4 });
+    const r = await undoMove(undefined, deps(w));
+    expect(r.takes).toEqual(['03-1-intro-b.mov']);
+  });
+
+  it('a refused undo says its sentence once and that nothing was put back', async () => {
+    await moveTakes(move(sitting()), deps(w));
+    take(w.p1, '03-1-intro-b');
+    const r = await undoMove(undefined, deps(w));
+    expect(r.refused!.line.match(/has a new/g)).toHaveLength(1);
+    expect(r.refused!.line).toContain('Nothing was put back.');
+    fs.removeSync(path.join(w.p1, 'hub'));
+    fs.ensureDirSync(rec(w.p1));
+    put(
+      path.join(w.p2, 'fli.cut.new.json'),
+      JSON.stringify({ medias: [{ filePath: 'hub/recordings/01-1-intro-b.mov' }] })
+    );
+    const cut = await undoMove(undefined, deps(w));
+    expect(cut.refused!.line).toContain('Nothing was put back.');
+  });
+
+  const folds = fs.existsSync(fileURLToPath(new URL('./TAKEMOVE.TEST.TS', import.meta.url)));
+  it.skipIf(!folds)('a target named in the wrong case still locks the real folder', async () => {
+    let locked = false;
+    await moveTakes(
+      { ...move(sitting()), to: 'P02-Target' },
+      deps(w, {
+        hook: (point, i) => void (point === 'start' && i === 0 && (locked = isMoving(w.p2))),
+      })
+    );
+    expect(locked).toBe(true);
+    expect((await listMoves(undefined, w.movesDir))[0]!.to).toBe('p02-target');
   });
 });

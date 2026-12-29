@@ -25,6 +25,7 @@ export interface MoveAnswer {
   takes?: string[];
   from?: string;
   to?: string;
+  titlesStay?: Array<{ chapter: string; title: string }>;
 }
 
 export interface Move {
@@ -41,15 +42,29 @@ const PREVIEW_KEY = 'take-move-preview';
 /** `b12` for `b12-sourdough`: how a project is named in a sentence. */
 export const shortCode = (project: string) => project.split('-')[0] || project;
 
+/** No answer to a move or an undo: nobody knows how far it got. */
+const NO_ANSWER = "FliHub didn't answer. Some takes may have moved. Reload to see.";
+
 /** A refusal (409) is an answer, not an exception: it carries the line the screen must show. */
 async function post(endpoint: string, body: unknown): Promise<MoveAnswer> {
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${endpoint}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch {
+    const dryRun = (body as { dryRun?: boolean }).dryRun === true;
+    return {
+      success: false,
+      error: dryRun ? "FliHub didn't answer. Nothing was moved." : NO_ANSWER,
+    };
+  }
   const result = (await response.json().catch(() => null)) as MoveAnswer | null;
-  return result ?? { success: false, error: `The server answered ${response.status} with no detail.` };
+  return (
+    result ?? { success: false, error: `The server answered ${response.status} with no detail.` }
+  );
 }
 
 /** What a move would do, or why not. Changes nothing. */
@@ -84,7 +99,9 @@ export function useMoves(code: string | null) {
     queryKey: [...MOVES_KEY, code],
     enabled: code !== null,
     queryFn: async () => {
-      const response = await fetch(`${API_URL}/api/takes/move/list?code=${encodeURIComponent(code!)}`);
+      const response = await fetch(
+        `${API_URL}/api/takes/move/list?code=${encodeURIComponent(code!)}`
+      );
       return (await response.json()) as { success: boolean; moves?: Move[] };
     },
   });

@@ -79,10 +79,22 @@ export function MoveTakesDialog({
   }, [onClose]);
 
   const last = targetChapters[targetChapters.length - 1];
-  const refusal = move.data && !move.data.success ? move.data.error : preview.data?.success === false ? preview.data.error : null;
+  const refusal =
+    move.data && !move.data.success
+      ? move.data.error
+      : preview.data?.success === false
+        ? preview.data.error
+        : null;
   const steps = preview.data?.success ? (preview.data.steps ?? []) : [];
 
+  /** Ask again: what was refused may have been put right since. */
+  const checkAgain = () => {
+    move.reset();
+    void preview.refetch();
+  };
+
   const pick = (code: string) => {
+    if (code === to) return checkAgain();
     setTo(code);
     setPlace({ kind: 'after' });
     setTargetChapters([]);
@@ -105,14 +117,17 @@ export function MoveTakesDialog({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-label="Move to project"
-        className="w-full max-w-xl max-h-[90vh] overflow-auto rounded-lg bg-surface p-4 shadow-xl"
+        className="flex w-full max-w-xl max-h-[90vh] flex-col rounded-lg bg-surface p-4 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex shrink-0 items-center justify-between mb-3">
           <h2 className="text-sm font-semibold text-warm-primary">
             Move {count(takes.length, 'take')} to project
           </h2>
@@ -129,7 +144,7 @@ export function MoveTakesDialog({
           placeholder="Search projects"
           className="w-full rounded border border-warm-strong bg-surface px-2 py-1 text-sm"
         />
-        <div className="mt-1 max-h-40 overflow-auto rounded border border-warm-strong">
+        <div className="mt-1 max-h-40 shrink-0 overflow-auto rounded border border-warm-strong">
           {projects.map((code) => (
             <button
               key={code}
@@ -142,7 +157,9 @@ export function MoveTakesDialog({
               {code}
             </button>
           ))}
-          {projects.length === 0 && <div className="px-2 py-1 text-xs text-warm-muted">No other project.</div>}
+          {projects.length === 0 && (
+            <div className="px-2 py-1 text-xs text-warm-muted">No other project.</div>
+          )}
         </div>
 
         {to && chapters.length === 1 && last && (
@@ -186,10 +203,12 @@ export function MoveTakesDialog({
         )}
 
         {to && preview.isFetching && (
-          <div className="mt-3 text-xs text-warm-muted">Checking that the takes have finished writing…</div>
+          <div className="mt-3 text-xs text-warm-muted">
+            Checking that the takes have finished writing…
+          </div>
         )}
         {to && !preview.isFetching && steps.length > 0 && (
-          <div className="mt-3 text-xs font-mono text-warm-primary space-y-0.5">
+          <div className="mt-3 min-h-16 overflow-auto text-xs font-mono text-warm-primary space-y-0.5">
             {steps.map((s) => (
               <div key={s.take}>
                 {s.take} → {shortCode(to)} as {s.newName}
@@ -204,10 +223,21 @@ export function MoveTakesDialog({
           </div>
         )}
 
-        <div className="mt-4">
+        {to && !preview.isFetching && !refusal && !!preview.data?.titlesStay?.length && (
+          <div className="mt-2 shrink-0 text-xs text-amber-800">
+            {`Chapter title${preview.data.titlesStay.length === 1 ? ' stays' : 's stay'} here: ${preview.data.titlesStay
+              .map((t) => `${t.chapter} “${t.title}”`)
+              .join(', ')}.`}
+          </div>
+        )}
+
+        <div className="mt-4 shrink-0">
           {to && !preview.isFetching && refusal ? (
             <div role="alert" className="rounded bg-amber-100 px-3 py-2 text-sm text-amber-900">
-              {refusal}
+              {refusal}{' '}
+              <button type="button" onClick={checkAgain} className="font-semibold underline">
+                Check again
+              </button>
             </div>
           ) : (
             <button
