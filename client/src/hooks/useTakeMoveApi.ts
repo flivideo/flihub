@@ -26,6 +26,9 @@ export interface MoveAnswer {
   from?: string;
   to?: string;
   titlesStay?: Array<{ chapter: string; title: string }>;
+  titlesNotRestored?: Array<{ chapter: string; title: string }>;
+  /** FliHub gave no answer at all. */
+  noAnswer?: boolean;
 }
 
 export interface Move {
@@ -43,7 +46,7 @@ const PREVIEW_KEY = 'take-move-preview';
 export const shortCode = (project: string) => project.split('-')[0] || project;
 
 /** No answer to a move or an undo: nobody knows how far it got. */
-const NO_ANSWER = "FliHub didn't answer. Some takes may have moved. Reload to see.";
+export const NO_ANSWER = "FliHub didn't answer. Some takes may have moved. Reload to see.";
 
 /** A refusal (409) is an answer, not an exception: it carries the line the screen must show. */
 async function post(endpoint: string, body: unknown): Promise<MoveAnswer> {
@@ -56,10 +59,8 @@ async function post(endpoint: string, body: unknown): Promise<MoveAnswer> {
     });
   } catch {
     const dryRun = (body as { dryRun?: boolean }).dryRun === true;
-    return {
-      success: false,
-      error: dryRun ? "FliHub didn't answer. Nothing was moved." : NO_ANSWER,
-    };
+    // A dry run that got no answer says nothing about what an earlier move did.
+    return { success: false, noAnswer: true, error: dryRun ? "FliHub didn't answer." : NO_ANSWER };
   }
   const result = (await response.json().catch(() => null)) as MoveAnswer | null;
   return (

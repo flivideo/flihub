@@ -9,7 +9,7 @@ vi.mock('../hooks/useProjectsApi', () => ({
   useProjects: () => ({ data: { projects: [{ code: 'p01-source' }, { code: 'p02-target' }] } }),
 }));
 
-import { MoveTakesDialog } from '../components/MoveTakesDialog';
+import { MoveTakesDialog, reportUndo } from '../components/MoveTakesDialog';
 import { LastMove } from '../components/shared/LastMove';
 import { toast } from 'sonner';
 
@@ -142,5 +142,55 @@ describe('a chapter title that stays behind', () => {
     answering(() => ({ ...ready, titlesStay: [{ chapter: '01', title: 'Opening' }] }));
     open();
     expect(await screen.findByText('Chapter title stays here: 01 “Opening”.')).toBeTruthy();
+  });
+});
+
+describe('a move that got no answer', () => {
+  it('keeps saying some takes may have moved until FliHub answers', async () => {
+    let down = false;
+    let asked = 0;
+    vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
+      if (!(JSON.parse(init.body) as { dryRun?: boolean }).dryRun) down = true;
+      if (down) throw new TypeError('Failed to fetch');
+      asked++;
+      return { status: 200, json: async () => ready };
+    });
+    open();
+    const press = await moveButton();
+    await waitFor(() => expect(press).not.toBeDisabled());
+    fireEvent.click(press);
+    await screen.findByRole('alert');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain("didn't answer."));
+    await waitFor(() => expect(screen.queryByText(/Checking that/)).toBeNull());
+    const still = screen.getByRole('alert').textContent!;
+    expect(still).toContain('may have moved');
+    expect(still).not.toContain('Nothing was moved');
+
+    down = false;
+    const before = asked;
+    fireEvent.click(screen.getByRole('button', { name: 'Check again' }));
+    await waitFor(() => expect(asked).toBeGreaterThan(before));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(await moveButton()).not.toBeDisabled();
+  });
+
+  it('a question with no answer says only that', async () => {
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    open();
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toBe("FliHub didn't answer. Check again");
+  });
+});
+
+describe('an undo that left a newer title', () => {
+  it('names the older one that was not put back', () => {
+    reportUndo({ success: true, takes: ['a'], titlesNotRestored: [{ chapter: '02', title: 'Old two' }] });
+    expect(toast.success).toHaveBeenCalledWith('Put 1 take back.', {
+      description: 'Title typed since kept; not put back: 02 “Old two”.',
+    });
   });
 });

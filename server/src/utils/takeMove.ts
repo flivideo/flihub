@@ -119,6 +119,8 @@ export interface UndoResult {
   missing: string[];
   /** Files made in the target for a moved take since the move; they stay there. */
   leftInTarget: string[];
+  /** Older chapter titles not put back, because one typed since the move is there now. */
+  titlesNotRestored: MoveResult['titlesStay'];
   refused?: Refusal;
 }
 
@@ -881,7 +883,7 @@ function putRows<T>(
 }
 
 /** The entries go back as they are now; before the move's state writes finished, as they were. */
-async function restoreState(journal: Journal): Promise<void> {
+async function restoreState(journal: Journal): Promise<MoveResult['titlesStay']> {
   const source = await readProjectState(journal.fromDir, journal.fromSet);
   const target = await readProjectState(journal.toDir, journal.toSet);
   const into = { ...target, recordings: { ...target.recordings } };
@@ -899,14 +901,18 @@ async function restoreState(journal: Journal): Promise<void> {
   }
   const chapterMoves = journal.chapters ?? [];
   const now = (c: ChapterMove) => (journal.stateApplied ? target.chapters?.[c.to] : undefined);
-  const outChapters = putRows(
-    source.chapters,
-    chapterMoves.map((c) => ({
-      key: c.from,
-      at: c.index,
-      value: journal.stateApplied ? (c.entry || c.whole ? now(c) : undefined) : c.entry,
-    }))
-  );
+  // A title the source has now, other than the one coming back, was typed since the move: it stays.
+  const notRestored: MoveResult['titlesStay'] = [];
+  const coming = chapterMoves.map((c) => {
+    let value = journal.stateApplied ? (c.entry || c.whole ? now(c) : undefined) : c.entry;
+    const typed = source.chapters?.[c.from]?.title;
+    if (value?.title && typed && typed !== value.title) {
+      notRestored.push({ chapter: c.from, title: value.title });
+      value = undefined;
+    }
+    return { key: c.from, at: c.index, value };
+  });
+  const outChapters = putRows(source.chapters, coming);
   const intoChapters = putRows(
     target.chapters,
     chapterMoves.map((c) => ({ key: c.to, at: c.targetIndex, value: c.targetBefore })),
@@ -919,6 +925,7 @@ async function restoreState(journal: Journal): Promise<void> {
     chapters: outChapters,
   });
   await writeIfChanged(journal.toDir, journal.toSet, target, into);
+  return notRestored.sort((a, b) => a.chapter.localeCompare(b.chapter));
 }
 
 const overrideFiles = (journal: Journal) => ({
@@ -1194,6 +1201,7 @@ async function undo(journal: Journal, deps: MoveDeps): Promise<UndoResult> {
     }
   }
 
+  let titlesNotRestored: MoveResult['titlesStay'] = [];
   inFlight.add(journal.moveId);
   try {
     // `running` while files go back, so a kill here is found and Undo finishes it.
@@ -1201,7 +1209,7 @@ async function undo(journal: Journal, deps: MoveDeps): Promise<UndoResult> {
     await persist(deps.movesDir, journal);
     try {
       await putBack(journal, deps);
-      await restoreState(journal);
+      titlesNotRestored = await restoreState(journal);
       await restoreOverrides(journal);
       await removeEmpty(journal.createdDirs);
     } catch (error) {
@@ -1227,12 +1235,13 @@ async function undo(journal: Journal, deps: MoveDeps): Promise<UndoResult> {
     takes: takesBack,
     missing,
     leftInTarget: [...leftInTarget].sort(),
+    titlesNotRestored,
   };
 }
 
 /** `take.move.undo`: the move named, or the newest that is not undone. All or nothing. */
 export async function undoMove(moveId: string | undefined, deps: MoveDeps): Promise<UndoResult> {
-  const empty = { moveId: null, takes: [], missing: [], leftInTarget: [] };
+  const empty = { moveId: null, takes: [], missing: [], leftInTarget: [], titlesNotRestored: [] };
   try {
     const all = (await journals(deps.movesDir)).filter((j) => inRoot(j, deps.root));
     const journal = moveId

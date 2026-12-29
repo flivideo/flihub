@@ -714,3 +714,47 @@ describe('small ones', () => {
     expect((await listMoves(undefined, w.movesDir))[0]!.to).toBe('p02-target');
   });
 });
+
+// ── Round 3 ──────────────────────────────────────────────────────────────────────────────────────
+
+describe('undo never calls a take put back while another file holds its name', () => {
+  it('a companion gone from the target, its source name since taken', async () => {
+    await moveTakes(move(sitting()), deps(w));
+    fs.removeSync(path.join(trs(w.p2), '01-1-intro-b.srt'));
+    put(path.join(trs(w.p1), '03-1-intro-b.srt'), 'somebody else');
+    const before = snapshot(w);
+    const r = await undoMove(undefined, deps(w));
+    expect(r.refused?.code).toBe('in-the-way');
+    expect(snapshot(w)).toEqual(before);
+  });
+});
+
+describe('undo keeps a chapter title typed since the move', () => {
+  async function movedThenRetitled(typed: string | null) {
+    take(w.p1, '02-1-ttl');
+    writeState(w.p1, { '02': { title: 'TTL old two' } });
+    await moveTakes(move(['02-1-ttl.mov']), deps(w));
+    if (typed === null) return;
+    take(w.p1, '02-5-new');
+    const state = stateOf(w.p1);
+    state.chapters = { '02': { title: typed } };
+    put(path.join(w.p1, '.flihub-state.json'), JSON.stringify(state));
+  }
+
+  it('keeps it, puts the takes back and names the older title', async () => {
+    await movedThenRetitled('TTL typed since');
+    const r = await undoMove(undefined, deps(w));
+    expect(r.refused).toBeUndefined();
+    expect(names(w.p1)).toEqual(['02-1-ttl.mov', '02-5-new.mov']);
+    expect(titles(w.p1)).toEqual({ '02': { title: 'TTL typed since' } });
+    expect(titles(w.p2)).toEqual({});
+    expect(r.titlesNotRestored).toEqual([{ chapter: '02', title: 'TTL old two' }]);
+  });
+
+  it('with none typed, the old title comes back and nothing is named', async () => {
+    await movedThenRetitled(null);
+    const r = await undoMove(undefined, deps(w));
+    expect(titles(w.p1)).toEqual({ '02': { title: 'TTL old two' } });
+    expect(r.titlesNotRestored).toEqual([]);
+  });
+});

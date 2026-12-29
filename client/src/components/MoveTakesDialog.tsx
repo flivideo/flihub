@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useProjects } from '../hooks/useProjectsApi';
 import {
+  NO_ANSWER,
   shortCode,
   useMovePreview,
   useMoveTakes,
@@ -34,6 +35,13 @@ export function reportUndo(result: MoveAnswer) {
     ...(result.leftInTarget?.length
       ? [`Left in ${shortCode(result.to!)}: ${result.leftInTarget.join(', ')}`]
       : []),
+    ...(result.titlesNotRestored?.length
+      ? [
+          `Title typed since kept; not put back: ${result.titlesNotRestored
+            .map((t) => `${t.chapter} “${t.title}”`)
+            .join(', ')}.`,
+        ]
+      : []),
   ];
   toast.success(`Put ${count(result.takes?.length ?? 0, 'take')} back.`, {
     description: notes.join('\n') || undefined,
@@ -55,6 +63,8 @@ export function MoveTakesDialog({
   const [search, setSearch] = useState('');
   const [to, setTo] = useState<string | null>(null);
   const [place, setPlace] = useState<MovePlace>({ kind: 'after' });
+  // A move got no answer: said until FliHub answers again, whatever is asked in between.
+  const [unsure, setUnsure] = useState(false);
   const move = useMoveTakes();
   const undo = useUndoMove();
 
@@ -71,6 +81,10 @@ export function MoveTakesDialog({
   useEffect(() => {
     if (preview.data?.success) setTargetChapters(preview.data.targetChapters ?? []);
   }, [preview.data]);
+
+  useEffect(() => {
+    if (preview.data && !preview.data.noAnswer) setUnsure(false);
+  }, [preview.data, preview.dataUpdatedAt]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -104,6 +118,7 @@ export function MoveTakesDialog({
   const run = async () => {
     if (!to) return;
     const result = await move.mutateAsync({ from, to, takes, place });
+    if (result.noAnswer) setUnsure(true);
     if (!result.success) return;
     onMoved();
     onClose();
@@ -232,9 +247,9 @@ export function MoveTakesDialog({
         )}
 
         <div className="mt-4 shrink-0">
-          {to && !preview.isFetching && refusal ? (
+          {to && (unsure || (!preview.isFetching && refusal)) ? (
             <div role="alert" className="rounded bg-amber-100 px-3 py-2 text-sm text-amber-900">
-              {refusal}{' '}
+              {unsure ? NO_ANSWER : refusal}{' '}
               <button type="button" onClick={checkAgain} className="font-semibold underline">
                 Check again
               </button>
