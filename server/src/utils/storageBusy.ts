@@ -3,8 +3,12 @@
 import { realpathSync } from 'fs';
 import path from 'path';
 import type { Response } from 'express';
+import { AppError } from '../middleware/errorHandler.js';
+import { isMoving } from './projectLock.js';
 
 export const BUSY_MESSAGE = 'This project is being copied to the T7; try again in a moment.';
+
+export const MOVING_MESSAGE = 'Takes are moving in or out of this project; try again in a moment.';
 
 export class ProjectBusyError extends Error {
   constructor() {
@@ -37,6 +41,8 @@ export const isBusy = (projectDir: string) => busy.has(folderKey(projectDir));
  * on the same project take turns, so two buttons at once never work on the same files.
  */
 export async function whileBusy<T>(projectDir: string, job: () => Promise<T>): Promise<T> {
+  // The other half of the move's own check: both look and mark with no gap.
+  if (isMoving(projectDir)) throw new AppError(MOVING_MESSAGE, 409);
   const key = folderKey(projectDir);
   busy.set(key, (busy.get(key) ?? 0) + 1);
   const mine = (queue.get(key) ?? Promise.resolve())

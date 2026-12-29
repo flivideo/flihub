@@ -18,6 +18,8 @@ export interface BatchToolbarProps {
   onRemoveTag: (tag: string) => void;
   onSplitHere: () => void;
   onDeselectAll: () => void;
+  /** Move the ticked takes to another project of the brand. */
+  onMoveToProject?: () => void;
   availableTags?: string[];
   /** Tags present in the current selection, for the remove-tag popover */
   selectedTags?: string[];
@@ -34,6 +36,7 @@ export function BatchToolbar({
   onRemoveTag,
   onSplitHere,
   onDeselectAll,
+  onMoveToProject,
   selectedTags = [],
 }: BatchToolbarProps) {
   const [activePopover, setActivePopover] = useState<PopoverType>(null);
@@ -110,19 +113,21 @@ export function BatchToolbar({
 
   return (
     <div className="sticky top-0 z-50 bg-blue-800 text-white rounded-lg shadow-lg px-4 py-2 mb-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-3">
           {/* Selection info */}
-          <span className="text-sm font-medium">
+          <span className="whitespace-nowrap text-sm font-medium">
             {selectedCount} file{selectedCount !== 1 ? 's' : ''} selected
           </span>
-          <span className="text-xs text-blue-200">{selectedChapterInfo}</span>
+          <span className="min-w-0 truncate text-xs text-blue-200" title={selectedChapterInfo}>
+            {selectedChapterInfo}
+          </span>
 
           {/* Action buttons */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               onClick={() => openPopover(activePopover === 'rename' ? null : 'rename')}
-              className={`text-xs px-3 py-1 rounded font-medium transition-colors ${
+              className={`whitespace-nowrap text-xs px-2 py-1 rounded font-medium transition-colors ${
                 activePopover === 'rename'
                   ? 'bg-surface text-blue-800'
                   : 'bg-blue-600 hover:bg-blue-500 text-white'
@@ -132,7 +137,7 @@ export function BatchToolbar({
             </button>
             <button
               onClick={() => openPopover(activePopover === 'moveChapter' ? null : 'moveChapter')}
-              className={`text-xs px-3 py-1 rounded font-medium transition-colors ${
+              className={`whitespace-nowrap text-xs px-2 py-1 rounded font-medium transition-colors ${
                 activePopover === 'moveChapter'
                   ? 'bg-surface text-blue-800'
                   : 'bg-blue-600 hover:bg-blue-500 text-white'
@@ -142,7 +147,7 @@ export function BatchToolbar({
             </button>
             <button
               onClick={() => openPopover(activePopover === 'addTag' ? null : 'addTag')}
-              className={`text-xs px-3 py-1 rounded font-medium transition-colors ${
+              className={`whitespace-nowrap text-xs px-2 py-1 rounded font-medium transition-colors ${
                 activePopover === 'addTag'
                   ? 'bg-surface text-blue-800'
                   : 'bg-blue-600 hover:bg-blue-500 text-white'
@@ -153,7 +158,7 @@ export function BatchToolbar({
             {selectedTags.length > 0 && (
               <button
                 onClick={() => openPopover(activePopover === 'removeTag' ? null : 'removeTag')}
-                className={`text-xs px-3 py-1 rounded font-medium transition-colors ${
+                className={`whitespace-nowrap text-xs px-2 py-1 rounded font-medium transition-colors ${
                   activePopover === 'removeTag'
                     ? 'bg-surface text-blue-800'
                     : 'bg-blue-600 hover:bg-blue-500 text-white'
@@ -164,17 +169,27 @@ export function BatchToolbar({
             )}
             <button
               onClick={onSplitHere}
-              className="text-xs px-3 py-1 rounded font-medium bg-amber-600 hover:bg-amber-500 text-white transition-colors"
+              className="whitespace-nowrap text-xs px-2 py-1 rounded font-medium bg-amber-600 hover:bg-amber-500 text-white transition-colors"
             >
               &#9986; Split Here
             </button>
+            {onMoveToProject && (
+              <button
+                onClick={onMoveToProject}
+                title={`Move ${selectedCount} take${selectedCount !== 1 ? 's' : ''} to project…`}
+                aria-label={`Move ${selectedCount} take${selectedCount !== 1 ? 's' : ''} to project…`}
+                className="whitespace-nowrap text-xs px-2 py-1 rounded font-medium bg-blue-600 hover:bg-blue-500 text-white transition-colors"
+              >
+                To project…
+              </button>
+            )}
           </div>
         </div>
 
         {/* Deselect all */}
         <button
           onClick={onDeselectAll}
-          className="text-xs px-3 py-1 rounded font-medium bg-red-600 hover:bg-red-500 text-white transition-colors"
+          className="whitespace-nowrap text-xs px-2 py-1 rounded font-medium bg-red-600 hover:bg-red-500 text-white transition-colors"
         >
           Deselect All
         </button>
@@ -200,7 +215,7 @@ export function BatchToolbar({
             />
             <button
               onClick={handleRenameSubmit}
-              className="text-xs px-3 py-1 rounded font-medium bg-surface text-blue-800 hover:bg-surface-hover transition-colors"
+              className="whitespace-nowrap text-xs px-2 py-1 rounded font-medium bg-surface text-blue-800 hover:bg-surface-hover transition-colors"
             >
               Preview Changes
             </button>
@@ -211,9 +226,7 @@ export function BatchToolbar({
               Cancel
             </button>
           </div>
-          {inputError && (
-            <div className="text-xs text-red-300 mt-1">{inputError}</div>
-          )}
+          {inputError && <div className="text-xs text-red-300 mt-1">{inputError}</div>}
         </div>
       )}
 
@@ -236,7 +249,7 @@ export function BatchToolbar({
             />
             <button
               onClick={handleMoveChapterSubmit}
-              className="text-xs px-3 py-1 rounded font-medium bg-surface text-blue-800 hover:bg-surface-hover transition-colors"
+              className="whitespace-nowrap text-xs px-2 py-1 rounded font-medium bg-surface text-blue-800 hover:bg-surface-hover transition-colors"
             >
               Apply
             </button>
@@ -247,9 +260,7 @@ export function BatchToolbar({
               Cancel
             </button>
           </div>
-          {inputError && (
-            <div className="text-xs text-red-300 mt-1">{inputError}</div>
-          )}
+          {inputError && <div className="text-xs text-red-300 mt-1">{inputError}</div>}
         </div>
       )}
 
@@ -272,7 +283,7 @@ export function BatchToolbar({
             />
             <button
               onClick={handleAddTagSubmit}
-              className="text-xs px-3 py-1 rounded font-medium bg-surface text-blue-800 hover:bg-surface-hover transition-colors"
+              className="whitespace-nowrap text-xs px-2 py-1 rounded font-medium bg-surface text-blue-800 hover:bg-surface-hover transition-colors"
             >
               Apply
             </button>
@@ -283,9 +294,7 @@ export function BatchToolbar({
               Cancel
             </button>
           </div>
-          {inputError && (
-            <div className="text-xs text-red-300 mt-1">{inputError}</div>
-          )}
+          {inputError && <div className="text-xs text-red-300 mt-1">{inputError}</div>}
         </div>
       )}
 

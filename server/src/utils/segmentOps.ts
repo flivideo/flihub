@@ -28,14 +28,13 @@ import {
 import type { ProjectState, RecordingState, TranscriptionJob } from '../../../shared/types.js';
 import { readProjectState, setRecordingPlaceholder, writeProjectState } from './projectState.js';
 import { checkTranscriptionQueue } from './renameRecording.js';
+import { cutReferences, referencedBy } from './cutGuard.js';
+import { serialized } from './projectLock.js';
 import { ENGINE_COPIES_DIR, engineCopiesFor } from './transcriptFiles.js';
 
 export const JOURNAL_FILE = '.flihub-segment-journal.json';
 const TRANSCRIPT_EXTENSIONS = ['.txt', '.srt', '.json', '.vtt', '.tsv'];
 const RECORDING = /^(\d{2})-(\d+)-(.+)\.(mov|mp4)$/i;
-/** Files that may point at a take by path (assessment §1, "What gets orphaned"). */
-const CUT_FILE = /^fli\.cut\..+\.json$|^fli\.studio\.cut-draft\.json$/;
-
 export type SegmentOpInput =
   | {
       mode: 'replace';
@@ -124,7 +123,7 @@ export interface SegmentOpDeps {
   now?: () => Date;
 }
 
-interface Take {
+export interface Take {
   filename: string;
   chapter: string;
   segment: number;
@@ -155,7 +154,7 @@ async function chapterTakes(paths: ProjectPaths, chapter: string): Promise<Take[
 }
 
 /** Every file that belongs to a take, as [absolute path, name relative to its folder] pairs that exist on disk. */
-async function artifactsOf(paths: ProjectPaths, t: Take): Promise<string[]> {
+export async function artifactsOf(paths: ProjectPaths, t: Take): Promise<string[]> {
   const b = base(t.filename);
   const candidates = [
     path.join(paths.recordings, t.filename),
@@ -190,44 +189,6 @@ function renamedArtifact(paths: ProjectPaths, file: string, from: Take, segment:
   }
   const oldBase = base(from.filename);
   return path.join(dir, base(withSegment(from, segment)) + name.slice(oldBase.length));
-}
-
-/** Project-relative and absolute paths of every take a FliCut cut or the FliStudio cut draft mentions, by file. */
-async function cutReferences(
-  project: string
-): Promise<Array<{ cut: string; strings: Set<string> }>> {
-  const names = await fs.readdir(project).catch(() => [] as string[]);
-  const out: Array<{ cut: string; strings: Set<string> }> = [];
-  for (const cut of names.filter((n) => CUT_FILE.test(n))) {
-    const strings = new Set<string>();
-    try {
-      const walk = (v: unknown): void => {
-        if (typeof v === 'string') strings.add(v);
-        else if (Array.isArray(v)) v.forEach(walk);
-        else if (v && typeof v === 'object') Object.values(v).forEach(walk);
-      };
-      walk(JSON.parse(await fs.readFile(path.join(project, cut), 'utf8')));
-    } catch {
-      // An unreadable cut can't be proved safe: treat it as referencing everything.
-      strings.add('*');
-    }
-    out.push({ cut, strings });
-  }
-  return out;
-}
-
-function referencedBy(
-  cuts: Array<{ cut: string; strings: Set<string> }>,
-  paths: ProjectPaths,
-  filename: string
-): string | null {
-  const abs = path.join(paths.recordings, filename);
-  const rel = path.relative(paths.project, abs).split(path.sep).join('/');
-  for (const { cut, strings } of cuts) {
-    if (strings.has('*') || strings.has(abs) || strings.has(rel)) return cut;
-    for (const s of strings) if (s.endsWith(`/${filename}`) || s === filename) return cut;
-  }
-  return null;
 }
 
 // ── Journal ────────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -549,17 +510,6 @@ async function runSteps(steps: Step[]): Promise<void> {
   }
 }
 
-/** One operation (or undo) at a time per project: a double-click must not interleave two renumbers. */
-const running = new Map<string, Promise<unknown>>();
-function serialized<T>(project: string, work: () => Promise<T>): Promise<T> {
-  const key = path.resolve(project);
-  const next = (running.get(key) ?? Promise.resolve()).catch(() => undefined).then(work);
-  running.set(key, next);
-  return next.finally(() => {
-    if (running.get(key) === next) running.delete(key);
-  });
-}
-
 /** True when the state holds an entry (or edit-manifest file) this change renames or drops. */
 function touchesState(
   state: ProjectState,
@@ -633,7 +583,7 @@ async function guardTakes(
         detail: `${filename} is being transcribed; wait for it to finish.`,
       });
     }
-    const cut = referencedBy(cuts, paths, filename);
+    const cut = referencedBy(cuts, paths.project, paths.recordings, filename);
     if (cut) {
       blockers.push({
         kind: 'referenced',

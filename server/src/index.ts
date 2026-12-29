@@ -32,6 +32,8 @@ import { createVideoRoutes } from './routes/video.js';
 import { createEditRoutes } from './routes/edit.js';
 import { createManageRoutes } from './routes/manage.js';
 import { createSegmentRoutes } from './routes/segments.js';
+import { createTakeMoveRoutes } from './routes/takeMove.js';
+import { markStoppedMoves } from './utils/takeMove.js';
 import { createPoemWuiRoutes } from './routes/poem-wui.js';
 import { createStateRoutes } from './routes/state.js';
 import { createDeveloperRoutes } from './routes/developer.js';
@@ -385,6 +387,10 @@ app.use(
   '/api/segments',
   createSegmentRoutes(() => currentConfig, io, queueTranscription, getActiveJob, getQueue)
 );
+
+// Move takes to another project, with undo (utils/takeMove.ts); a move a kill cut short is marked for Undo
+app.use('/api/takes', createTakeMoveRoutes(() => currentConfig, io, getActiveJob, getQueue));
+void markStoppedMoves().catch((err) => console.error('[take-move] could not check for stopped moves:', err));
 
 // FR-144: Setup POEM WUI routes
 const poemWuiRoutes = createPoemWuiRoutes(() => currentConfig);

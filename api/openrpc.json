@@ -4090,6 +4090,119 @@
       ]
     },
     {
+      "name": "take.move",
+      "summary": "Move takes to another project, with undo.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "dryRun",
+          "required": false,
+          "description": "true: answer what would move and what stays, and change nothing.",
+          "schema": {
+            "type": "boolean"
+          }
+        },
+        {
+          "name": "from",
+          "required": true,
+          "description": "Project folder name the takes are in.",
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "place",
+          "required": false,
+          "description": "{ kind: 'after' } (new chapters after the last; the default) or { kind: 'into', chapter: '01' }.",
+          "schema": {
+            "type": "object"
+          }
+        },
+        {
+          "name": "takes",
+          "required": true,
+          "description": "Recording file names to move.",
+          "schema": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "name": "to",
+          "required": true,
+          "description": "Project folder name of the same brand to move them to.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {},
+        "x-shape": "value"
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-routes": [
+        "POST /api/takes/move"
+      ]
+    },
+    {
+      "name": "take.move.list",
+      "summary": "The moves on disk, newest first.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "code",
+          "required": false,
+          "description": "Only the moves of this project.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {},
+        "x-shape": "value"
+      },
+      "x-side-effects": "read-only",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-routes": [
+        "GET /api/takes/move/list"
+      ]
+    },
+    {
+      "name": "take.move.undo",
+      "summary": "Put a move back, all or nothing.",
+      "paramStructure": "by-name",
+      "params": [
+        {
+          "name": "moveId",
+          "required": false,
+          "description": "Id of the move; the newest when left out.",
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {},
+        "x-shape": "value"
+      },
+      "x-side-effects": "reversible-write",
+      "x-human-only": false,
+      "x-permission": "agent",
+      "x-routes": [
+        "POST /api/takes/move/undo"
+      ]
+    },
+    {
       "name": "take.promote",
       "summary": "File a take into the project under a name.",
       "paramStructure": "by-name",

@@ -321,6 +321,25 @@ export const ROUTES: readonly (Route | NotVerb)[] = [
     },
   }),
 
+  // Moving takes to another project of the brand
+  write('POST', '/api/takes/move', 'take.move', 'Move takes to another project, with undo.', {
+    inputs: {
+      from: need(str('Project folder name the takes are in.')),
+      to: need(str('Project folder name of the same brand to move them to.')),
+      takes: need(list('Recording file names to move.')),
+      place: obj(
+        "{ kind: 'after' } (new chapters after the last; the default) or { kind: 'into', chapter: '01' }."
+      ),
+      dryRun: bool('true: answer what would move and what stays, and change nothing.'),
+    },
+  }),
+  write('POST', '/api/takes/move/undo', 'take.move.undo', 'Put a move back, all or nothing.', {
+    inputs: { moveId: str('Id of the move; the newest when left out.') },
+  }),
+  read('GET', '/api/takes/move/list', 'take.move.list', 'The moves on disk, newest first.', {
+    inputs: { code: str('Only the moves of this project.') },
+  }),
+
   // Segments
   write(
     'POST',

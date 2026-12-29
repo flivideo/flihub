@@ -6,6 +6,28 @@ Track what was implemented, fixed, or changed and when.
 
 ---
 
+## Takes can move to another project, with undo (2026-12-29)
+
+On Recordings, a take's row has **Move to project…**, and ticked takes have **Move N takes to project…**
+(shift-click ticks a run). The dialog shows each new name before anything happens. Takes go in as new
+chapters after the target's last, or, when they come from one chapter, into a chapter as the next take.
+Transcripts, images and the take's marks go with it. By command: `take.move`, `take.move.undo`,
+`take.move.list`.
+
+A file is moved by giving it its new name and then dropping the old one: never a copy, never a delete,
+never onto an existing file. The plan is written to `~/.flihub/moves/` first, so a move cut short by a
+kill shows on screen with Undo. A move is refused, changing nothing, for a take used by a `fli.cut`,
+`fli.edit`, FliStudio cut draft or the edit manifest; a held, archived or half-copied project; a take
+still being written or transcribed; another brand or another drive; or a name the target already uses.
+
+A chapter's title goes with it when the whole chapter moves; if a title stays behind, the dialog says so.
+Delete project is refused while takes are moving. If FliHub doesn't answer, the screen says some takes may
+have moved. A refusal can be checked again from the dialog.
+
+Segment changes now also refuse a take used by a `fli.edit` or the FliStudio draft in `.cache/`.
+
+---
+
 ## A project may be on this Mac and on PUBLISHED at once, and every stopped job can be finished (2026-12-29)
 
 After Unarchive a project no longer shows as Degraded: Storage says the archive copy is kept, and Archive again

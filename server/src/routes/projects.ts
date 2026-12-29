@@ -30,16 +30,14 @@ import type {
   TranscriptSyncResponse,
   DiskSizeData,
 } from '../../../shared/types.js';
+import { AppError } from '../middleware/errorHandler.js';
+import { whileBusy } from '../utils/storageBusy.js';
 
 // B062: In-memory disk size cache — lost on server restart by design
 const diskSizeCache = new Map<string, DiskSizeData>();
 
 // B064: Exported mutator so hold routes can update hold metadata without importing the full cache
-export function updateDiskCacheHoldData(
-  code: string,
-  heldAt: string,
-  holdingPath: string
-): void {
+export function updateDiskCacheHoldData(code: string, heldAt: string, holdingPath: string): void {
   const existing = diskSizeCache.get(code);
   if (existing) {
     diskSizeCache.set(code, { ...existing, heldAt, holdingPath });
@@ -460,10 +458,14 @@ export function createProjectRoutes(
         o.chapter === overrideRequest.chapter && o.name === overrideRequest.name;
 
       // The new override replaces the saved one, so a reason left out would drop the saved note.
-      if (typeof overrideRequest.reason !== 'string' && overrides.some((o) => isThis(o) && o.reason)) {
+      if (
+        typeof overrideRequest.reason !== 'string' &&
+        overrides.some((o) => isThis(o) && o.reason)
+      ) {
         res.status(400).json({
           success: false,
-          error: "Missing input: reason. This override has a saved note: send it again, or reason: '' to clear it.",
+          error:
+            "Missing input: reason. This override has a saved note: send it again, or reason: '' to clear it.",
         });
         return;
       }
@@ -725,7 +727,9 @@ export function createProjectRoutes(
 
     // FR-152: Guard 1 — confirmation code must match exactly
     if (confirmationCode !== code) {
-      res.status(400).json({ success: false, error: 'Confirmation code does not match project code' });
+      res
+        .status(400)
+        .json({ success: false, error: 'Confirmation code does not match project code' });
       return;
     }
 
@@ -758,7 +762,8 @@ export function createProjectRoutes(
     }
 
     try {
-      await fs.remove(projectDir);
+      // Refused while takes move in or out; marked busy so no move starts under the delete.
+      await whileBusy(projectDir, () => fs.remove(projectDir));
       // FR-152: Invalidate disk cache entry after deletion
       diskSizeCache.delete(code);
       // FR-152: Notify clients that the project list has changed
@@ -766,6 +771,10 @@ export function createProjectRoutes(
       console.log(`[FR-152] Permanently deleted project: ${projectDir}`);
       res.json({ success: true, deleted: projectDir });
     } catch (error) {
+      if (error instanceof AppError) {
+        res.status(error.statusCode).json({ success: false, error: error.message });
+        return;
+      }
       console.error(`[FR-152] Failed to delete project ${code}:`, error);
       res.status(500).json({ success: false, error: 'Failed to delete project directory' });
     }
