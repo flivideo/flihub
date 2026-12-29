@@ -311,6 +311,23 @@ describe('StoragePanel — what is left to finish, in words', () => {
     expect(screen.getByTestId('action-hold')).toBeDisabled();
   });
 
+  it('the Archive question says the HOLDING copy goes too, only when there is one', () => {
+    const question = (heldTotal: number) => {
+      const tree = buildTree('active');
+      mockTreeReturn({ ...tree, sizes: { ...tree.sizes, heldTotal } });
+      const { unmount } = renderPanel();
+      fireEvent.click(screen.getByTestId('action-archive'));
+      const words = screen.getByRole('dialog', { name: 'Archive proj?' }).textContent;
+      unmount();
+      return words;
+    };
+    expect(question(2_800_000_000)).toContain(
+      "Then proj's folder on this Mac and its copy on T7 HOLDING are deleted."
+    );
+    expect(question(0)).toContain("Then proj's folder on this Mac is deleted.");
+    expect(question(0)).not.toContain('HOLDING');
+  });
+
   it.each([
     ['active', 'action-archive', 'Archive proj?', "Then proj's folder on this Mac is deleted."],
     [

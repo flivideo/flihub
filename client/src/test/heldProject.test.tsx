@@ -95,7 +95,7 @@ describe('what the Storage buttons say will happen', () => {
   };
 
   it('Archive names the project and says its Mac folder is deleted', () => {
-    tree.mockReturnValue(storage('active', 30));
+    tree.mockReturnValue(storage('active', 0));
     expect(confirm('action-archive')).toMatch(
       /^Archive (\S+)\?\1: .* every file checked\. Then \1's folder on this Mac is deleted\./
     );

@@ -459,3 +459,61 @@ describe('locks', () => {
     }
   }, 60_000);
 });
+
+// A Delete local or Delete holding that stopped halfway, then every button.
+describe.each(['local', 'holding'] as const)('Delete %s stopped halfway', (side) => {
+  const del = (what: 'local' | 'holding') =>
+    request(server).delete(`/p/${CODE}/${what}`).send({ confirmCode: CODE });
+  const presses: Record<string, () => request.Test> = {
+    'delete local': () => del('local'),
+    'delete holding': () => del('holding'),
+    hold: () => post('hold'),
+    'restore-held': () => post('restore-held'),
+    'hold/restore': () =>
+      request(server).post(`/p/${CODE}/hold/restore`).send({ confirmCode: CODE }),
+    archive: () => post('archive'),
+    'held-archive': () => post('held-archive'),
+    unarchive: () => post('unarchive'),
+    'batch-offload': () => batch('batch-offload'),
+    'batch-delete-local': () => batch('batch-delete-local'),
+  };
+
+  async function halfway() {
+    project();
+    await ok(batch('batch-offload'));
+    wholeAt(local);
+    wholeAt(held);
+    fs.rmSync(path.join(side === 'local' ? local : held, TAKE));
+  }
+  /** Every file at its own path, with its own words, in at least one copy. */
+  const nothingLost = () => {
+    for (const [file, body] of [
+      [TAKE, 'first take'],
+      [SECOND, 'second take'],
+      ['notes.md', 'notes'],
+    ]) {
+      const kept = [local, held, archived].some((r) => there(r, file) && text(r, file) === body);
+      expect([file, kept]).toEqual([file, true]);
+    }
+  };
+
+  it.each(Object.keys(presses))('then %s: nothing is lost, never Degraded', async (name) => {
+    await halfway();
+    await presses[name]();
+    nothingLost();
+    expect((await tree()).degraded).toBeUndefined();
+  });
+
+  it.each(Object.keys(presses))('then %s twice, then Archive: one whole copy', async (name) => {
+    await halfway();
+    await presses[name]();
+    await presses[name]();
+    // The Archive button the screen shows: a held project has its own.
+    await post((await tree()).state === 'held' ? 'held-archive' : 'archive');
+    nothingLost();
+    expect((await tree()).degraded).toBeUndefined();
+    wholeAt(archived);
+    expect(there(local)).toBe(false);
+    expect(there(held)).toBe(false);
+  });
+});

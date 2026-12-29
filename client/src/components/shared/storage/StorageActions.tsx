@@ -179,7 +179,7 @@ export function StorageActions(props: StorageActionsProps) {
             {popover === 'archive' && (
               <ConfirmPopover
                 title={`Archive ${projectCode}?`}
-                body={`${projectCode}: ${formatBytes(localBytes)} will be copied to T7 PUBLISHED and every file checked. Then ${projectCode}'s folder on this Mac is deleted.`}
+                body={`${projectCode}: ${formatBytes(localBytes)} will be copied to T7 PUBLISHED and every file checked. Then ${projectCode}'s folder on this Mac ${heldBytes > 0 ? 'and its copy on T7 HOLDING are' : 'is'} deleted.`}
                 confirmLabel="Archive"
                 confirmTestId="confirm-archive"
                 cancelTestId="cancel-archive"
