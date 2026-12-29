@@ -17,6 +17,8 @@ import type { StorageState } from '../../../../../shared/types';
 import { formatBytes } from '../../../utils/formatBytes';
 
 export interface StorageActionsProps {
+  /** The panel's project: what the buttons act on, and what the questions name. */
+  projectCode: string;
   state: StorageState;
   heavyBytes: number;
   heldBytes: number;
@@ -30,12 +32,13 @@ export interface StorageActionsProps {
   onArchive: () => void;
   /** Held → Archive chain: restore first, then archive on success. */
   onHeldArchive: () => void;
+  /** T7 PUBLISHED has a copy, or this Mac's folder is half removed: there is nothing to Hold. */
+  noHold?: boolean;
+  /** Archived, with a held copy left on T7: Archive finishes it. */
+  heldLeftover?: boolean;
 }
 
 type PopoverName = 'archive' | 'held-archive' | null;
-
-const OLDER_KEPT =
-  'Any file on HOLDING that differs from this Mac is kept in the archive under -held-older.';
 
 function disabledReason(opts: {
   ssdMounted: boolean;
@@ -64,6 +67,7 @@ export function StorageActions(props: StorageActionsProps) {
   }, [popover]);
 
   const {
+    projectCode,
     state,
     heavyBytes,
     heldBytes,
@@ -75,11 +79,42 @@ export function StorageActions(props: StorageActionsProps) {
     onHeldArchive,
   } = props;
 
-  if (state === 'archived') {
+  if (state === 'archived' && !props.heldLeftover) {
     // No primary-area actions for archived; Unarchive lives at panel bottom.
     return (
       <div ref={wrapperRef} data-testid="storage-actions-archived" className="text-sm text-warm-muted italic">
         Project is archived. See Unarchive link below.
+      </div>
+    );
+  }
+
+  if (state === 'archived') {
+    return (
+      <div ref={wrapperRef} className="relative flex flex-col items-start">
+        <button
+          type="button"
+          data-testid="action-archive"
+          disabled={!props.ssdMounted || props.degraded || pendingAction !== null}
+          onClick={() => setPopover('archive')}
+          className="px-3 py-1.5 text-sm font-medium rounded-md border border-red-300 bg-surface-muted hover:bg-red-50 text-red-700 transition-colors disabled:opacity-50"
+        >
+          {pendingAction === 'archive' ? 'Copying and checking every file…' : 'Archive'}
+        </button>
+        {popover === 'archive' && (
+          <ConfirmPopover
+            title={`Archive ${projectCode}?`}
+            body={`${projectCode}: every file in the held copy (${formatBytes(heldBytes)}) is checked against the archive on T7 PUBLISHED. Then the held copy is removed.`}
+            confirmLabel="Archive"
+            confirmTestId="confirm-archive"
+            cancelTestId="cancel-archive"
+            danger
+            onConfirm={() => {
+              setPopover(null);
+              onArchive();
+            }}
+            onCancel={() => setPopover(null)}
+          />
+        )}
       </div>
     );
   }
@@ -103,7 +138,7 @@ export function StorageActions(props: StorageActionsProps) {
             <button
               type="button"
               data-testid="action-hold"
-              disabled={Boolean(holdReason) || pendingAction !== null || heavyBytes === 0}
+              disabled={Boolean(holdReason) || props.noHold || pendingAction !== null || heavyBytes === 0}
               onClick={onHold}
               className="px-3 py-1.5 text-sm font-medium rounded-md border border-warm bg-surface-muted hover:bg-warm text-warm-primary transition-colors disabled:opacity-50"
             >
@@ -143,12 +178,8 @@ export function StorageActions(props: StorageActionsProps) {
             )}
             {popover === 'archive' && (
               <ConfirmPopover
-                title="Archive project?"
-                body={`${formatBytes(localBytes)} will be copied to T7 PUBLISHED and every file checked. Then ${
-                  heldBytes > 0
-                    ? `the local folder and the copy on T7 HOLDING are deleted. ${OLDER_KEPT}`
-                    : 'the local folder is deleted.'
-                }`}
+                title={`Archive ${projectCode}?`}
+                body={`${projectCode}: ${formatBytes(localBytes)} will be copied to T7 PUBLISHED and every file checked. Then ${projectCode}'s folder on this Mac ${heldBytes > 0 ? 'and its copy on T7 HOLDING are' : 'is'} deleted.`}
                 confirmLabel="Archive"
                 confirmTestId="confirm-archive"
                 cancelTestId="cancel-archive"
@@ -198,8 +229,8 @@ export function StorageActions(props: StorageActionsProps) {
             )}
             {popover === 'held-archive' && (
               <ConfirmPopover
-                title="Archive from held?"
-                body={`This will bring back everything held on T7 (${formatBytes(heldBytes)}), then archive the whole project (${formatBytes(localBytes + heldBytes)}) to T7 PUBLISHED and check every file. Then both the local folder and the held copy are removed. ${OLDER_KEPT}`}
+                title={`Archive ${projectCode} from held?`}
+                body={`${projectCode}: this will bring back everything held on T7 (${formatBytes(heldBytes)}), then archive the whole project (${formatBytes(localBytes + heldBytes)}) to T7 PUBLISHED and check every file. Then ${projectCode}'s folder on this Mac and its held copy are removed.`}
                 confirmLabel="Restore, then Archive"
                 confirmTestId="confirm-held-archive"
                 cancelTestId="cancel-held-archive"

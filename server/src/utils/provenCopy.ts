@@ -13,6 +13,18 @@ const FILES_AT_A_TIME = 4;
 export const NO_FILES = 'there are no files in it';
 /** Where a file that a copy would have written over is kept, in the project or in its held copy. */
 export const HELD_OLDER = '-held-older';
+/** The same for the archive copy: what Archive replaces or removes there is moved here. */
+export const ARCHIVE_OLDER = '-archive-older';
+
+// Notes FliHub leaves at the top of a project copy while a job on it is unfinished. They are never copied
+// and no proof lists them.
+/** In the archive copy: an Archive has started and its proof has not passed. */
+export const ARCHIVING = '.flihub-archiving';
+/** In this Mac's folder: an Unarchive has started and its proof has not passed. */
+export const UNARCHIVING = '.flihub-unarchiving';
+/** In this Mac's folder: everything was proved to be in the archive and the folder is being removed. */
+export const REMOVING = '.flihub-removing';
+export const MARKERS = [ARCHIVING, UNARCHIVING, REMOVING];
 
 // ---------------------------------------------------------------------------
 // Is the drive there?
@@ -88,7 +100,7 @@ export async function listFiles(root: string): Promise<Listing> {
         await walk(rel);
         continue;
       }
-      if (isMacFile(entry.name)) continue;
+      if (isMacFile(entry.name) || (!dir && MARKERS.includes(entry.name))) continue;
       try {
         const full = path.join(root, rel);
         const seen = await lookAt(full);
@@ -113,6 +125,15 @@ export async function listFiles(root: string): Promise<Listing> {
 export async function hasNoFiles(dir: string): Promise<boolean> {
   const { entries, unreadable } = await listFiles(dir);
   return entries.size === 0 && unreadable.length === 0;
+}
+
+/** Nothing to copy: the folder is not there, or has no files in it. */
+export async function nothingIn(dir: string): Promise<boolean> {
+  const there = await fs.stat(dir).then(
+    (st) => st.isDirectory(),
+    () => false
+  );
+  return !there || (await hasNoFiles(dir));
 }
 
 // ---------------------------------------------------------------------------
@@ -140,8 +161,8 @@ export interface CopyProof {
 export interface ProofOptions {
   /** Files that only `to` has are fine under this folder. */
   extraUnder?: string;
-  /** A file not the same at its own path in `to` may be the same under this folder. */
-  elsewhere?: string;
+  /** A file not the same at its own path in `to` may be the same under one of these folders. */
+  elsewhere?: string | string[];
 }
 
 async function fingerprint(file: string): Promise<string> {
@@ -220,7 +241,7 @@ async function prove(
         proof.files++;
         proof.bytes += entry.size;
       }
-      const found = [rel, ...(elsewhere ? [path.join(elsewhere, rel)] : [])].flatMap((key) => {
+      const found = [rel, ...[elsewhere ?? []].flat().map((dir) => path.join(dir, rel))].flatMap((key) => {
         const other = copy.entries.get(key);
         return other ? [{ key, other }] : [];
       });
@@ -325,14 +346,27 @@ export async function removeTree(
   check: (rel: string) => Promise<void> = async () => {},
   inside = ''
 ): Promise<void> {
+  let note = false;
   for (const entry of await io.readdir(dir, { withFileTypes: true })) {
+    // The note that says this folder is being removed goes last, so a removal cut short still says so.
+    if (!inside && entry.name === REMOVING) {
+      note = true;
+      continue;
+    }
     const rel = path.join(inside, entry.name);
     if (entry.isDirectory()) {
       await removeTree(path.join(dir, entry.name), io, check, rel);
       continue;
     }
-    if (!isMacFile(entry.name)) await check(rel);
+    if (!isMacFile(entry.name) && !(!inside && MARKERS.includes(entry.name))) await check(rel);
     await removeName((file) => io.unlink(file), dir, entry.name);
+  }
+  if (note) {
+    // Only when nothing else is left: a file that arrived meanwhile keeps the note with it.
+    const left = await io.readdir(dir, { withFileTypes: true });
+    if (left.every((e) => e.name === REMOVING || isMacFile(e.name))) {
+      await removeName((file) => io.unlink(file), dir, REMOVING);
+    }
   }
   await removeName((folder) => io.rmdir(folder), path.dirname(dir), path.basename(dir));
 }
@@ -468,4 +502,45 @@ export function whyNot(proof: CopyProof, from: string, to: string): string {
   ]
     .filter(Boolean)
     .join('; ');
+}
+
+// ---------------------------------------------------------------------------
+// What was there is still there
+// ---------------------------------------------------------------------------
+
+/** What each file and link under `root` holds now, to be asked about after a copy into it. */
+export async function fingerprints(
+  root: string
+): Promise<{ held: Map<string, string>; unreadable: string[] }> {
+  const { entries, unreadable } = await listFiles(root);
+  const held = new Map<string, string>();
+  const next = entries.values();
+  await Promise.all(
+    Array.from({ length: FILES_AT_A_TIME }, async () => {
+      for (const entry of next) {
+        try {
+          held.set(entry.path, entry.link ?? (await fingerprint(path.join(root, entry.path))));
+        } catch {
+          unreadable.push(entry.path);
+        }
+      }
+    })
+  );
+  return { held, unreadable };
+}
+
+/** The files of `before` that are no longer in `root`, at their own path or under `aside`. */
+export async function notKept(
+  before: Map<string, string>,
+  root: string,
+  aside: string
+): Promise<string[]> {
+  const now = await fingerprints(root);
+  const byKey = new Map([...now.held].map(([file, print]) => [file.normalize('NFC'), print]));
+  return [...before]
+    .filter(([file, print]) =>
+      [file, path.join(aside, file)].every((at) => byKey.get(at.normalize('NFC')) !== print)
+    )
+    .map(([file]) => file)
+    .sort();
 }

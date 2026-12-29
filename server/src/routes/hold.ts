@@ -11,8 +11,11 @@ import {
   restoreFromHolding,
   deleteLocalProject,
   deleteHoldingProject,
+  archivedAlready,
+  notOnThisMac,
 } from '../utils/holdUtils.js';
-import { HELD_OLDER, proveCopy, whyNot } from '../utils/provenCopy.js';
+import { HELD_OLDER, UNARCHIVING, hasNoFiles, nothingIn, proveCopy, whyNot } from '../utils/provenCopy.js';
+import { hasMarker } from '../utils/copyMarkers.js';
 import { whileBusy } from '../utils/storageBusy.js';
 import { updateDiskCacheHoldData, invalidateDiskCacheEntry } from './projects.js';
 import {
@@ -416,6 +419,21 @@ export function createHoldRoutes(getConfig: () => Config): Router {
     return { state: row.state, localBytes: row.localBytes, heldBytes: row.heldBytes };
   }
 
+  /** Why a batch job may not touch a project, read when its turn comes and not when it was asked for. */
+  async function cannotTouch(code: string, config: Config): Promise<string | null> {
+    const projectDir = resolveProjectDir(config, code);
+    if (await nothingIn(projectDir)) return notOnThisMac(code);
+    if (await hasMarker(projectDir, UNARCHIVING)) {
+      return "This Mac's copy is incomplete. Unarchive again to finish it.";
+    }
+    if (config.publishedPath) {
+      const copy = path.join(expandPath(config.publishedPath), code);
+      const there = await fs.access(copy).then(() => true, () => false);
+      if (there && !(await hasNoFiles(copy))) return archivedAlready(code);
+    }
+    return null;
+  }
+
   // WU3: POST /batch-offload — body { projects: string[] }
   // Only projects in `local` state are accepted; others recorded as failures.
   router.post('/batch-offload', async (req: Request, res: Response) => {
@@ -445,6 +463,12 @@ export function createHoldRoutes(getConfig: () => Config): Router {
       }
       await whileBusy(resolveProjectDir(config, code), async () => {
       try {
+        const no = await cannotTouch(code, config);
+        if (no) {
+          results.push({ projectCode: code, ok: false, error: no });
+          return;
+        }
+
         // WU3: Allowlist gate — only offload projects currently in `local` state.
         const current = await computeCurrentState(code, config);
         if (current.state !== 'local') {
@@ -518,6 +542,12 @@ export function createHoldRoutes(getConfig: () => Config): Router {
       }
       await whileBusy(resolveProjectDir(config, code), async () => {
       try {
+        const no = await cannotTouch(code, config);
+        if (no) {
+          results.push({ projectCode: code, ok: false, error: no });
+          return;
+        }
+
         // WU3: Allowlist gate — only delete-local when both copies exist.
         const current = await computeCurrentState(code, config);
         if (current.state !== 'held-local') {

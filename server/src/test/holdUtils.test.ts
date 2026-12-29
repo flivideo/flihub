@@ -608,6 +608,8 @@ describe('holdExcludeArgs — rsync exclude patterns', () => {
     expect(holdExcludeArgs()).toEqual([
       '--include', '.DS_Store/', '--include', '._*/',
       '--exclude', '.DS_Store', '--exclude', '._*',
+      '--exclude', '/.flihub-archiving', '--exclude', '/.flihub-unarchiving',
+      '--exclude', '/.flihub-removing',
     ]);
   });
 

@@ -168,8 +168,7 @@ function App() {
     if (tool === 'storage' && opts?.projectCode) {
       const targetCode = opts.projectCode;
       const switching = switchQueueRef.current.then(async () => {
-        const known = queryClient.getQueryData<Config>(QUERY_KEYS.config);
-        if (known?.activeProject === targetCode) return;
+        // Always asked: another window may have switched the server since this one last looked.
         const now = await updateConfig.mutateAsync({ activeProject: targetCode });
         if (now.activeProject !== targetCode) throw new Error('Project did not change');
         // Before the tool shows, or it would show the old project until the refetch.

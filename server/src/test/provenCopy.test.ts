@@ -219,13 +219,13 @@ describe('the losses of 28 Dec, through the real routes', () => {
   it('a copy that fails halfway deletes nothing', async () => {
     put(local, 'recordings/01.mov', 'take one');
     put(local, 'notes.md', 'notes');
-    // A folder where a file has to go: rsync copies the rest and fails on this one.
-    fs.mkdirSync(path.join(archived, 'notes.md', 'in-the-way'), { recursive: true });
+    // A file that can't be read: rsync copies the rest and fails on this one.
+    fs.chmodSync(path.join(local, 'notes.md'), 0o000);
     const res = await request(app()).post(`/p/${CODE}/archive`).send({});
     openUp(temp);
     expect(res.status).toBe(500);
-    expect(res.body.error).toContain('1 file is not on the T7 (notes.md)');
-    expect(res.body.error).toContain('partial copy is left');
+    expect(res.body.error).toContain("couldn't be read (notes.md)");
+    expect(res.body.error).toContain('marked incomplete; Archive again to finish it.');
     expect(there(archived, 'recordings/01.mov')).toBe(true);
     expect(text(local, 'recordings/01.mov')).toBe('take one');
     expect(text(local, 'notes.md')).toBe('notes');
