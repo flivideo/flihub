@@ -392,9 +392,11 @@ export function EditableFileRow({
         {onMove && (
           <button
             onClick={() => onMove(recording.filename)}
-            className="text-xs text-warm-muted hover:text-blue-600 px-2 py-0.5 hover:bg-blue-100 rounded transition-colors"
+            title="Move to project…"
+            aria-label="Move to project…"
+            className="whitespace-nowrap text-xs text-warm-muted hover:text-blue-600 px-2 py-0.5 hover:bg-blue-100 rounded transition-colors"
           >
-            Move to project…
+            Move…
           </button>
         )}
         {transcriptionBadge}

@@ -174,7 +174,7 @@ export function BatchToolbar({
             {onMoveToProject && (
               <button
                 onClick={onMoveToProject}
-                className="text-xs px-3 py-1 rounded font-medium bg-blue-600 hover:bg-blue-500 text-white transition-colors"
+                className="whitespace-nowrap text-xs px-3 py-1 rounded font-medium bg-blue-600 hover:bg-blue-500 text-white transition-colors"
               >
                 Move {selectedCount} take{selectedCount !== 1 ? 's' : ''} to project…
               </button>
