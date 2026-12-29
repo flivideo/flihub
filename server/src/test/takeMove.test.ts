@@ -1,4 +1,4 @@
-// Move takes to another project (take.move / .undo / .list): David's recordings, so every case here checks the
+// Move takes to another project (take.move / .undo / .list): these are the only copies, so every case here checks the
 // files themselves, by name, size and hash. Real temp folders only.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { execFileSync } from 'node:child_process';
