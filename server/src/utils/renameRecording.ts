@@ -6,6 +6,7 @@ import type { ProjectState, TranscriptionJob } from '../../../shared/types.js';
 import { readProjectState, writeProjectState } from './projectState.js';
 import { ENGINE_COPIES_DIR, engineCopiesFor } from './transcriptFiles.js';
 import { recordTakeRename } from './transcriptFollow.js';
+import { serialized } from './projectLock.js';
 
 /**
  * Check if a recording is currently being transcribed
@@ -321,7 +322,20 @@ export async function regenerateDerivableFiles(
  *          pass 2) follows the take to its new name instead of landing under the old one
  *          (2026-10-12, utils/transcriptFollow.ts). A take being transcribed is no longer blocked.
  */
-export async function renameRecording(
+export function renameRecording(
+  oldFilename: string,
+  newFilename: string,
+  paths: ProjectPaths,
+  activeJob: TranscriptionJob | null,
+  queue: TranscriptionJob[]
+): Promise<{ success: boolean; error?: string }> {
+  // waits its turn behind a move or a segment change on this project
+  return serialized(paths.project, () =>
+    renameNow(oldFilename, newFilename, paths, activeJob, queue)
+  );
+}
+
+async function renameNow(
   oldFilename: string,
   newFilename: string,
   paths: ProjectPaths,

@@ -19,7 +19,10 @@ import { validateChapter, validateLabel, extractTagsFromName } from '../../../..
 export interface EditableFileRowProps {
   recording: RecordingFile;
   isSelected: boolean;
-  onToggleSelect: (filename: string) => void;
+  /** `range`: the box was shift-clicked, so every take since the last one ticked is meant. */
+  onToggleSelect: (filename: string, range?: boolean) => void;
+  /** Move this take to another project of the brand. */
+  onMove?: (filename: string) => void;
   onInlineRename: (filename: string, field: 'chapter' | 'name', newValue: string) => void;
   onTagRemove: (filename: string, tag: string) => void;
   /** Add a tag after recording (2026-10-12, David: "visually edit tags"). Options: suggested first. */
@@ -57,6 +60,7 @@ export function EditableFileRow({
   onRestore,
   onUnpark,
   onDelete,
+  onMove,
   transcriptionBadge,
   pendingChange,
   disabled,
@@ -166,7 +170,9 @@ export function EditableFileRow({
         <input
           type="checkbox"
           checked={isSelected}
-          onChange={() => onToggleSelect(recording.filename)}
+          onChange={(e) =>
+            onToggleSelect(recording.filename, (e.nativeEvent as MouseEvent).shiftKey === true)
+          }
           className={`w-3.5 h-3.5 rounded border-warm-strong focus:ring-blue-500 cursor-pointer transition-opacity ${
             isSelected ? 'opacity-100 text-blue-600' : 'opacity-15 group-hover:opacity-60'
           }`}
@@ -413,6 +419,14 @@ export function EditableFileRow({
             >
               &#8594; Park
             </button>
+            {onMove && (
+              <button
+                onClick={() => onMove(recording.filename)}
+                className="text-xs text-warm-muted hover:text-blue-600 px-2 py-0.5 hover:bg-blue-100 rounded transition-colors"
+              >
+                Move to project…
+              </button>
+            )}
             {/* FR-156: Trash — confirms first, moves to -trash/ (recoverable) */}
             <button
               onClick={() => onDelete(recording.filename)}

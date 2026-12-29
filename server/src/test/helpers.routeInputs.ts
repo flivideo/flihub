@@ -27,6 +27,7 @@ export const MOUNTS: Record<string, string> = {
   'routes/state.ts': '/api',
   'routes/storage.ts': '/api/projects',
   'routes/system.ts': '/api/system',
+  'routes/takeMove.ts': '/api/takes',
   'routes/thumbs.ts': '/api/thumbs',
   'routes/transcriptions.ts': '/api/transcriptions',
   'routes/video.ts': '/api/video',

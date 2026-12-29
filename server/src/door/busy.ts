@@ -25,6 +25,8 @@ export interface BusyItem {
 export const LONG_VERBS: Readonly<Record<string, string>> = {
   'take.promote': 'filing a take into the project',
   'segment.apply': 'renumbering takes',
+  'take.move': 'moving takes to another project',
+  'take.move.undo': 'putting moved takes back',
   'storage.hold': 'copying a project to the holding drive',
   'storage.restore': 'copying held files back from the holding drive',
   'storage.archive': 'copying a project to the archive',

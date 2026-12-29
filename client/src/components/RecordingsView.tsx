@@ -48,6 +48,8 @@ import {
 import { LoadingSpinner, ErrorMessage, AspectWarningChip, SoundHoleChip } from './shared';
 import { SegmentControls } from './shared/SegmentControls';
 import { SegmentUndoButton, useRecordingDelete } from './shared/RecordingDelete';
+import { MoveTakesDialog } from './MoveTakesDialog';
+import { LastMove } from './shared/LastMove';
 import { segmentsInChapter } from '../utils/segmentLanding';
 import { API_URL } from '../config';
 import { NoRecordingsState } from './shared/NoRecordingsState';
@@ -887,11 +889,22 @@ export function RecordingsView() {
     );
   };
 
-  // B047: Selection handlers
-  const toggleSelect = useCallback((filename: string) => {
+  // Takes waiting for the "Move to project" dialog; null while it is closed
+  const [moving, setMoving] = useState<string[] | null>(null);
+  const lastTicked = useRef<string | null>(null);
+  const shownNames = useRef<string[]>([]);
+
+  // B047: Selection handlers. Shift-click ticks the whole run since the last box pressed.
+  const toggleSelect = useCallback((filename: string, range?: boolean) => {
+    const names = shownNames.current;
+    const a = names.indexOf(lastTicked.current ?? '');
+    const b = names.indexOf(filename);
+    lastTicked.current = filename;
     setSelectedFiles((prev) => {
       const next = new Set(prev);
-      if (next.has(filename)) next.delete(filename);
+      if (range && a >= 0 && b >= 0) {
+        names.slice(Math.min(a, b), Math.max(a, b) + 1).forEach((n) => next.add(n));
+      } else if (next.has(filename)) next.delete(filename);
       else next.add(filename);
       return next;
     });
@@ -1264,6 +1277,10 @@ export function RecordingsView() {
       return true;
     });
   }, [data?.recordings, showSafe, showParked]);
+  // The order a shift-click runs through
+  useEffect(() => {
+    shownNames.current = filteredRecordings.map((r) => r.filename);
+  }, [filteredRecordings]);
 
   // FR-41: Group recordings and calculate cumulative timing
   const chaptersWithTiming = useMemo(() => {
@@ -1374,8 +1391,12 @@ export function RecordingsView() {
   }
 
   if (!data?.recordings || data.recordings.length === 0) {
+    // Every take may just have moved out: Undo must still be on screen.
     return (
-      <NoRecordingsState />
+      <>
+        <LastMove project={data?.project?.code ?? null} />
+        <NoRecordingsState />
+      </>
     );
   }
 
@@ -1390,6 +1411,8 @@ export function RecordingsView() {
 
   return (
     <div>
+      <LastMove project={projectCode} />
+
       {/* Row 1 — Stats */}
       <div className="flex items-center gap-2 mb-1 text-xs text-warm-muted flex-wrap">
         <span className="text-warm-secondary font-medium">
@@ -1482,6 +1505,7 @@ export function RecordingsView() {
           onRemoveTag={handleBatchRemoveTag}
           onSplitHere={handleSplitHere}
           onDeselectAll={deselectAll}
+          onMoveToProject={projectCode ? () => setMoving([...selectedFiles]) : undefined}
           selectedTags={selectedTags}
         />
       )}
@@ -1636,6 +1660,7 @@ export function RecordingsView() {
                     onRestore={handleRestore}
                     onUnpark={handleUnpark}
                     onDelete={(filename) => recordingDelete.requestDelete(filename, allFilenames)}
+                    onMove={projectCode ? (filename) => setMoving([filename]) : undefined}
                     transcriptionBadge={
                       <>
                         {file.aspectWarning && (
@@ -1711,6 +1736,15 @@ export function RecordingsView() {
 
       {/* D07-UAT-1 / FR-156: Delete confirmation — lists exactly what the server will do */}
       {recordingDelete.dialog}
+
+      {moving && projectCode && (
+        <MoveTakesDialog
+          from={projectCode}
+          takes={moving}
+          onClose={() => setMoving(null)}
+          onMoved={deselectAll}
+        />
+      )}
 
       {/* FR-131: Rename Chapter Label Modal removed - use Manage panel */}
 

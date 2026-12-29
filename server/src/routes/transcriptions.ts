@@ -13,6 +13,7 @@ import type {
 import { getProjectPaths, pathsForRecording, projectDirFromRecordingPath } from '../../../shared/paths.js';
 import { isRecordingFile, stripRecordingExtension, RECORDING_EXTENSIONS } from '../../../shared/naming.js';
 import { expandPath, queryString } from '../utils/pathUtils.js';
+import { combineChapterTranscript } from '../utils/chapterCombine.js';
 import { getVideoDuration } from '../utils/videoDuration.js';
 import { appendTelemetryEntry } from '../utils/telemetry.js';
 import { isTranscriptFresh, readTranscriptInfo } from '../utils/transcriptFiles.js';
@@ -833,48 +834,22 @@ export function createTranscriptionRoutes(
         return;
       }
 
-      // Find all transcript files for this chapter
-      const files = await fs.readdir(transcriptsDir);
-      // Match files like "07-1-intro.txt" but not "07-chapter.txt"
-      const chapterPattern = new RegExp(`^${chapter}-(\\d+)-(.+)\\.txt$`);
-      const transcriptFiles = files
-        .filter((f) => chapterPattern.test(f))
-        .sort((a, b) => {
-          // Sort by sequence number
-          const seqA = parseInt(a.match(chapterPattern)?.[1] || '0', 10);
-          const seqB = parseInt(b.match(chapterPattern)?.[1] || '0', 10);
-          return seqA - seqB;
-        });
-
-      if (transcriptFiles.length === 0) {
+      const combined = await combineChapterTranscript(transcriptsDir, chapter);
+      if (!combined) {
         res.status(404).json({ success: false, error: 'No transcripts found for this chapter' });
         return;
       }
 
-      // Build combined content - just content with blank lines between
-      const parts: string[] = [];
-      for (const filename of transcriptFiles) {
-        const filePath = path.join(transcriptsDir, filename);
-        const content = await fs.readFile(filePath, 'utf-8');
-        parts.push(content.trim());
-      }
-
-      const combinedContent = parts.join('\n\n');
-      const combinedPath = path.join(transcriptsDir, `${chapter}-chapter.txt`);
-
-      // Write combined file
-      await fs.writeFile(combinedPath, combinedContent, 'utf-8');
-
       console.log(
-        `Created combined transcript: ${chapter}-chapter.txt (${transcriptFiles.length} files)`
+        `Created combined transcript: ${combined.filename} (${combined.files.length} files)`
       );
 
       res.json({
         success: true,
-        filename: `${chapter}-chapter.txt`,
-        path: combinedPath,
-        fileCount: transcriptFiles.length,
-        files: transcriptFiles,
+        filename: combined.filename,
+        path: combined.path,
+        fileCount: combined.files.length,
+        files: combined.files,
       });
     } catch (error) {
       console.error('Error combining chapter transcripts:', error);

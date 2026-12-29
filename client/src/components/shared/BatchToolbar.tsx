@@ -18,6 +18,8 @@ export interface BatchToolbarProps {
   onRemoveTag: (tag: string) => void;
   onSplitHere: () => void;
   onDeselectAll: () => void;
+  /** Move the ticked takes to another project of the brand. */
+  onMoveToProject?: () => void;
   availableTags?: string[];
   /** Tags present in the current selection, for the remove-tag popover */
   selectedTags?: string[];
@@ -34,6 +36,7 @@ export function BatchToolbar({
   onRemoveTag,
   onSplitHere,
   onDeselectAll,
+  onMoveToProject,
   selectedTags = [],
 }: BatchToolbarProps) {
   const [activePopover, setActivePopover] = useState<PopoverType>(null);
@@ -168,6 +171,14 @@ export function BatchToolbar({
             >
               &#9986; Split Here
             </button>
+            {onMoveToProject && (
+              <button
+                onClick={onMoveToProject}
+                className="text-xs px-3 py-1 rounded font-medium bg-blue-600 hover:bg-blue-500 text-white transition-colors"
+              >
+                Move {selectedCount} take{selectedCount !== 1 ? 's' : ''} to project…
+              </button>
+            )}
           </div>
         </div>
 

@@ -1,0 +1,87 @@
+// Move takes to another project, and undo (server: routes/takeMove.ts). The screen calls only take.move,
+// take.move.undo and take.move.list.
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { API_URL } from '../config';
+
+export type MovePlace = { kind: 'after' } | { kind: 'into'; chapter: string };
+
+export interface MoveRequest {
+  from: string;
+  to: string;
+  takes: string[];
+  place?: MovePlace;
+  dryRun?: boolean;
+}
+
+export interface MoveAnswer {
+  success: boolean;
+  error?: string;
+  moveId?: string | null;
+  steps?: Array<{ take: string; newName: string; companions: string[] }>;
+  staysHere?: string[];
+  targetChapters?: string[];
+  missing?: string[];
+  leftInTarget?: string[];
+  takes?: string[];
+  from?: string;
+  to?: string;
+}
+
+export interface Move {
+  moveId: string;
+  from: string;
+  to: string;
+  state: 'running' | 'done' | 'undone' | 'stopped';
+  takes: Array<{ take: string; newName: string }>;
+}
+
+export const MOVES_KEY = ['take-moves'] as const;
+
+/** `b12` for `b12-sourdough`: how a project is named in a sentence. */
+export const shortCode = (project: string) => project.split('-')[0] || project;
+
+/** A refusal (409) is an answer, not an exception: it carries the line the screen must show. */
+async function post(endpoint: string, body: unknown): Promise<MoveAnswer> {
+  const response = await fetch(`${API_URL}${endpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const result = (await response.json().catch(() => null)) as MoveAnswer | null;
+  return result ?? { success: false, error: `The server answered ${response.status} with no detail.` };
+}
+
+/** What a move would do, or why not. Changes nothing. */
+export function useMovePreview(request: MoveRequest | null) {
+  return useQuery({
+    queryKey: ['take-move-preview', request],
+    queryFn: () => post('/api/takes/move', { ...request, dryRun: true }),
+    enabled: request !== null,
+    gcTime: 0,
+    staleTime: Infinity,
+    refetchOnWindowFocus: false,
+  });
+}
+
+function useMoveMutation<T>(endpoint: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: T) => post(endpoint, body),
+    // Takes, their transcripts and both projects' counts may all have changed.
+    onSettled: () => queryClient.invalidateQueries(),
+  });
+}
+
+export const useMoveTakes = () => useMoveMutation<MoveRequest>('/api/takes/move');
+export const useUndoMove = () => useMoveMutation<{ moveId?: string }>('/api/takes/move/undo');
+
+export function useMoves(code: string | null) {
+  return useQuery({
+    queryKey: [...MOVES_KEY, code],
+    enabled: code !== null,
+    queryFn: async () => {
+      const response = await fetch(`${API_URL}/api/takes/move/list?code=${encodeURIComponent(code!)}`);
+      return (await response.json()) as { success: boolean; moves?: Move[] };
+    },
+  });
+}
