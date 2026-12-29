@@ -10,11 +10,15 @@ import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // Counts the copies running at once, for the lock test.
-const copies = vi.hoisted(() => ({ now: 0, most: 0, then: null as null | (() => void) }));
+const copies = vi.hoisted(() => ({ now: 0, most: 0, then: null as null | (() => void), fail: false }));
 vi.mock('child_process', async (original) => {
   const actual = await original<typeof import('child_process')>();
   const spawn = ((cmd: string, args: string[]) => {
-    const proc = actual.spawn(cmd, args);
+    // A copy that does all its work and then reports that it failed.
+    const proc =
+      cmd === 'rsync' && copies.fail
+        ? actual.spawn('sh', ['-c', 'rsync "$@"; exit 23', 'rsync', ...args])
+        : actual.spawn(cmd, args);
     if (cmd === 'rsync') {
       copies.most = Math.max(copies.most, ++copies.now);
       proc.on('close', () => {
@@ -78,6 +82,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  copies.fail = false;
   server.close();
   fs.rmSync(temp, { recursive: true, force: true });
 });
@@ -283,6 +288,16 @@ describe('Archive again, with edits and removals in many folders', () => {
       await ok(post('archive'));
     }
   }, 60_000);
+});
+
+describe('a copy that fails', () => {
+  it('deletes nothing here, even when every file got across', async () => {
+    project();
+    copies.fail = true;
+    await refused(post('archive'), 'the copy failed');
+    wholeAt(archived);
+    wholeAt(local);
+  });
 });
 
 describe('an empty project folder', () => {
