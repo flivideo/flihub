@@ -31,6 +31,7 @@ import {
   useHeldArchiveProject,
 } from '../../hooks/useStorageApi';
 import { useConfig } from '../../hooks/useApi';
+import type { StorageTreeResponse } from '../../../../shared/types';
 import { formatBytes } from '../../utils/formatBytes';
 import {
   StorageStateHeader,
@@ -46,6 +47,23 @@ export interface StoragePanelProps {
    * but accepted so callers can pass it without TS errors and future changes
    * can surface it without a prop-churn. */
   brand?: string;
+}
+
+function copyLine(tree: StorageTreeResponse, code: string): string | null {
+  if (tree.macCopy === 'partial') {
+    return `This Mac's copy of ${code} is only partly there: an Archive stopped while removing it. The archive copy on T7 is whole. Press Archive to finish.`;
+  }
+  if (tree.unarchiveIncomplete) {
+    return "This Mac's copy is incomplete. Unarchive again to finish it.";
+  }
+  if (tree.heldLeftover) return 'A held copy is still on T7 HOLDING. Archive again to finish.';
+  if (tree.archiveCopy === 'incomplete') {
+    return 'The archive copy on T7 is incomplete. Archive again to finish it.';
+  }
+  if (tree.archiveCopy === 'kept') {
+    return 'Archive copy on T7 kept. Archive again to update it and free this Mac.';
+  }
+  return null;
 }
 
 export function StoragePanel({ projectCode }: StoragePanelProps) {
@@ -164,8 +182,18 @@ export function StoragePanel({ projectCode }: StoragePanelProps) {
         </div>
       )}
 
+      {/* What is left to finish, or what else has a copy. Read from the tree; nothing is decided here. */}
+      {copyLine(tree, projectCode) && (
+        <p data-testid="storage-copy-line" className="text-xs text-warm-muted">
+          {copyLine(tree, projectCode)}
+        </p>
+      )}
+
       {/* Action buttons */}
       <StorageActions
+        projectCode={projectCode}
+        noHold={Boolean(tree.archiveCopy || tree.macCopy)}
+        heldLeftover={tree.heldLeftover}
         state={tree.state}
         heavyBytes={tree.sizes.heavyTotal}
         heldBytes={tree.sizes.heldTotal}
@@ -208,7 +236,7 @@ export function StoragePanel({ projectCode }: StoragePanelProps) {
           <button
             type="button"
             data-testid="action-unarchive"
-            disabled={!tree.ssdMounted || tree.degraded || pendingAction !== null}
+            disabled={!tree.ssdMounted || tree.degraded || tree.heldLeftover || pendingAction !== null}
             onClick={() => setUnarchivePopoverOpen(true)}
             className="text-sm text-warm-primary underline underline-offset-2 hover:text-warm-secondary disabled:opacity-50"
           >

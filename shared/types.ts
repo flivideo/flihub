@@ -231,6 +231,14 @@ export interface StorageTreeResponse {
   ssdMounted: boolean;
   degraded?: boolean;
   error?: string;
+  /** This Mac has the project and T7 PUBLISHED has a copy of it too; `incomplete` until it is proved. */
+  archiveCopy?: 'kept' | 'incomplete';
+  /** An Unarchive did not finish: this Mac's folder does not have everything yet. */
+  unarchiveIncomplete?: boolean;
+  /** Archived, and the held copy on T7 HOLDING is still there. */
+  heldLeftover?: boolean;
+  /** An Archive stopped while removing this Mac's folder: only part of it is left. */
+  macCopy?: 'partial';
 }
 
 // storage-panel WU1: Shape returned by all mutation endpoints

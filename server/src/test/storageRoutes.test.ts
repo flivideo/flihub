@@ -525,8 +525,8 @@ describe('storage-panel WU1', () => {
   // Post-review patches (Wave A → Wave B hardening)
   // ---------------------------------------------------------------------
 
-  describe('P1: archive refuses when PUBLISHED destination has real content', () => {
-    it('returns 409 when publishedDir already has files (either via degraded guard or P1 guard)', async () => {
+  describe('P1: archive never removes what the archive copy already has', () => {
+    it('keeps the local folder and the old file when the copy does not move it aside', async () => {
       makeActiveProject('a1');
       // Pre-plant content in the published destination
       const pub = nodePath.join(publishedRoot, 'a1');
@@ -534,12 +534,11 @@ describe('storage-panel WU1', () => {
       nodeFs.writeFileSync(nodePath.join(pub, 'recordings', 'leftover.mov'), Buffer.alloc(32, 1));
       const app = createApp();
       const res = await request(app).post('/api/projects/a1/archive').send({});
-      // Both-present triggers `degraded` in getStorageTree, which the P8
-      // guard catches first. Either error message is acceptable — the key
-      // invariant is 409 + local preserved.
-      expect(res.status).toBe(409);
+      // This file's rsync is a stand-in that moves nothing aside, so the proof finds the extra file.
+      expect(res.status).toBe(500);
       expect(res.body.success).toBe(false);
-      expect(res.body.error).toMatch(/PUBLISHED destination already has content|degraded/i);
+      expect(res.body.error).toContain('recordings/leftover.mov');
+      expect(nodeFs.existsSync(nodePath.join(pub, 'recordings', 'leftover.mov'))).toBe(true);
       // Local must NOT be deleted
       expect(nodeFs.existsSync(nodePath.join(projectsRoot, 'a1'))).toBe(true);
     });
@@ -887,15 +886,15 @@ describe('storage-panel WU1', () => {
   });
 
   describe('P5 (review): refused mutations do NOT append activity entries', () => {
-    it('archive degraded: no log entry', async () => {
-      // Both local + published → degraded.
+    it('archive refusal: no log entry', async () => {
+      // The stand-in rsync leaves the extra file on the drive, so the proof refuses.
       makeActiveProject('a1');
       const pub = nodePath.join(publishedRoot, 'a1');
       nodeFs.mkdirSync(nodePath.join(pub, 'recordings'), { recursive: true });
       nodeFs.writeFileSync(nodePath.join(pub, 'recordings', 'x.mov'), Buffer.alloc(16, 1));
       const app = createApp();
       const res = await request(app).post('/api/projects/a1/archive').send({});
-      expect(res.status).toBe(409);
+      expect(res.status).toBe(500);
       const entries = await readStorageActivity({ logPath: app.__logPath });
       expect(entries.length).toBe(0);
     });
