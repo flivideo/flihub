@@ -29,7 +29,7 @@ async function buildApp(queue: {
   app.use(
     '/api',
     createDoorRouter({
-      events: { record: () => ({ principal: 'cli', ids: { trace: 't' } }), failed: () => {} },
+      events: { record: () => ({ principal: 'cli', ids: { trace: 't' } }) },
       identity: { gitSha: 'abc1234', startedAt: '2026-11-19T00:00:00.000Z', port: 0 },
       context: async () => null,
       busy: () => [...busy.now(), ...transcriptionBusy(queue.active, queue.queued)],
