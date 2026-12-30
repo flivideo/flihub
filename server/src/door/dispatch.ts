@@ -147,7 +147,7 @@ interface RestBody {
   message?: unknown;
 }
 
-const FAILURE_BY_STATUS: Record<number, string> = {
+export const FAILURE_BY_STATUS: Record<number, string> = {
   400: 'invalid-input',
   401: 'unauthorized',
   403: 'forbidden',

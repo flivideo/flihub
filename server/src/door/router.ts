@@ -7,7 +7,7 @@ import { FAILURE_CODES, flihubDescribe, flihubStatus, type DoorIdentity } from '
 
 export interface DoorDeps {
   /** The call recorder, for the calls the door answers itself. A verb run through its route is recorded there. */
-  events: Pick<FlihubEvents, 'record' | 'failed'>;
+  events: Pick<FlihubEvents, 'record'>;
   identity: DoorIdentity;
   /** The brand + project FliHub is pointed at, or null. */
   context: () => Promise<{ brand: string; project: string } | null>;
@@ -48,7 +48,7 @@ export function createDoorRouter(deps: DoorDeps): Router {
       if (!('missing' in request)) {
         return runRoute(req.app as Express, request, req.headers);
       }
-      deps.events.failed(deps.events.record(method, params, req));
+      deps.events.record(method, params, req).done?.({ ok: false, error: 'invalid-input' });
       return {
         ok: false,
         error: {
@@ -61,7 +61,7 @@ export function createDoorRouter(deps: DoorDeps): Router {
     const recorded = deps.events.record(method, params, req);
     try {
       if (!answers) {
-        deps.events.failed(recorded);
+        recorded.done?.({ ok: false, error: 'unknown-capability' });
         return {
           ok: false,
           error: {
@@ -70,9 +70,11 @@ export function createDoorRouter(deps: DoorDeps): Router {
           },
         };
       }
-      return { ok: true, value: await answers() };
+      const value = await answers();
+      recorded.done?.({ ok: true });
+      return { ok: true, value };
     } catch (error) {
-      deps.events.failed(recorded);
+      recorded.done?.({ ok: false, error: 'internal' });
       throw error;
     }
   };

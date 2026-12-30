@@ -14,3 +14,7 @@ status: moved verbatim from docs/AGENT-NOTES.md (topo-04, 13 Dec 2026)
 - `installFrontDoor` (`events/seam.ts`) must stay ahead of every router. Don't add middleware that refuses before it.
 - A call to another Fli app spreads `forwardHeaders()` into its headers.
 
+- A call's event is written when it **answers**, with `ok` and `ms` (fli-core `observer.timed`); `error` is a code,
+  never the route's message. A route that answers with a job id is timed to that answer, not to the job's end. A
+  call that never answers, or one cut off by a restart, leaves no event. An answer already streaming when the
+  caller leaves is recorded. A front-door refusal is recorded at once, with no `ms`.

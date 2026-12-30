@@ -2,8 +2,9 @@
  * The one place every FliHub call passes (plan §4 FliHub): it decides who is calling and records the
  * call through fli-core's shared observer, before anything parses, refuses or handles it. It refuses
  * three things, in the door's JSON-RPC shape: a wrong token, a caller name that is not a name or
- * claims a person without the token, and a person-only (★) verb from anyone but a person. Recording
- * is queued and can never slow or fail a call.
+ * claims a person without the token, and a person-only (★) verb from anyone but a person. A call is
+ * recorded when it answers, with how it ended and how long it took; recording is queued and can never
+ * slow or fail a call. A call that never answers leaves no event.
  *
  * Also carries the call's trace to the apps FliHub calls while serving it (`forwardHeaders`).
  */
@@ -28,11 +29,13 @@ import {
   newControlToken,
   principalKind,
   readCallIds,
+  type CallOutcome,
   type PrincipalDecision,
   type Refusal,
   type ToolEvent,
 } from '@flivideo/core';
 import { FAILURE_CODES } from '../door/describe.js';
+import { FAILURE_BY_STATUS } from '../door/dispatch.js';
 import { isLoopbackOrigin, refuseForeignOrigin } from '../utils/loopback.js';
 import { STARRED_VERBS, flihubManifest, manifestText } from './manifest.js';
 import { ROUTES, isVerbRoute, type Route } from './routeTable.js';
@@ -70,6 +73,8 @@ const personOnly = (verb: string, principal: string): Refusal => ({
 export interface CallContext {
   principal: string;
   ids: ReturnType<typeof readCallIds>;
+  /** Writes the call's event: how it ended. Only the first call counts; a refusal has none. */
+  done?: (outcome: CallOutcome) => void;
 }
 
 const calls = new AsyncLocalStorage<CallContext>();
@@ -117,30 +122,45 @@ const specificity = (path: string): string =>
 export interface FlihubEvents {
   /** This run's token: a caller that sends it may claim to be a person. */
   token: string;
-  /** Record one call. Returns who made it and its ids. */
+  /** Start one call: `done` on what it returns writes the event, timed from here. */
   record(verb: string, input: unknown, req: Request): CallContext;
   /** Record a call that is refused before it reaches its handler: never counted as a read. */
   refused(verb: string, input: unknown, req: Request): CallContext;
-  /** A recorded call was then refused or threw: it is sent as a change, on its own. */
-  failed(call: CallContext): void;
-  /** Records the call a request is, then runs the rest of the request under it. */
+  /** Starts the call a request is, then runs the rest of the request under it. */
   middleware: RequestHandler;
   flush(): Promise<boolean>;
 }
 
+/** How an answer ended: an error status, or FliHub's `{ success: false }` under a 200. */
+function outcomeOf(status: number, saidNo: boolean): CallOutcome {
+  if (status >= 400) {
+    return {
+      ok: false,
+      error: FAILURE_BY_STATUS[status] ?? (status >= 500 ? 'internal' : 'refused'),
+    };
+  }
+  return saidNo ? { ok: false, error: 'refused' } : { ok: true };
+}
+
 /**
- * Calls `report` when a REST route answers with a failure: an error status (a thrown handler ends
- * there too), or FliHub's `{ success: false }` under a 200.
+ * Calls `report` once the route has answered (a thrown handler ends there too). A caller that leaves
+ * first does not end the call: the event waits for the handler, unless the answer had already begun.
  */
-function onFailedAnswer(res: Response, report: () => void): void {
+function onAnswer(res: Response, report: (outcome: CallOutcome) => void): void {
   let saidNo = false;
   const json = res.json.bind(res);
   res.json = (body?: unknown) => {
     if ((body as { success?: unknown } | null | undefined)?.success === false) saidNo = true;
     return json(body);
   };
-  res.once('finish', () => {
-    if (saidNo || res.statusCode >= 400) report();
+  const answered = () => report(outcomeOf(res.statusCode, saidNo));
+  const end = res.end.bind(res) as (...args: unknown[]) => Response;
+  res.end = ((...args: unknown[]) => {
+    answered();
+    return end(...args);
+  }) as Response['end'];
+  res.once('close', () => {
+    if (res.headersSent) answered();
   });
 }
 
@@ -155,15 +175,32 @@ export function createFlihubEvents(
     ...(options.rollUpMs === undefined ? {} : { rollUpMs: options.rollUpMs }),
   });
 
-  const note = (how: 'called' | 'refused') => (verb: string, input: unknown, req: Request) => {
+  const callerOf = (req: Request): string => {
     const caller = identifyCaller(req.headers, token);
-    const principal = caller.ok ? caller.principal : UNNAMED;
-    const ids = observer[how](verb, input, principal, inboundIds(req.headers));
-    return { principal, ids };
+    return caller.ok ? caller.principal : UNNAMED;
   };
-  const record = note('called');
-  const refused = note('refused');
-  const failed = (call: CallContext) => observer.failed(call.ids);
+  const record = (verb: string, input: unknown, req: Request): CallContext => {
+    const call: CallContext = { principal: callerOf(req), ids: { trace: '' } };
+    // `run` is entered at once, so `ids` and `done` are set before this returns.
+    void observer
+      .timed(
+        verb,
+        input,
+        call.principal,
+        inboundIds(req.headers),
+        (ids) => {
+          call.ids = ids;
+          return new Promise<CallOutcome>((resolve) => (call.done = resolve));
+        },
+        (outcome) => outcome
+      )
+      .catch(() => {});
+    return call;
+  };
+  const refused = (verb: string, input: unknown, req: Request): CallContext => {
+    const principal = callerOf(req);
+    return { principal, ids: observer.refused(verb, input, principal, inboundIds(req.headers)) };
+  };
 
   // Express does the matching, so the table reads paths exactly as the handlers do.
   const table = Router();
@@ -192,7 +229,7 @@ export function createFlihubEvents(
           } else {
             const call = record(route.verb, input, req);
             res.locals.call = call;
-            onFailedAnswer(res, () => failed(call));
+            onAnswer(res, (outcome) => call.done?.(outcome));
           }
         } else if (!local || !caller.ok) {
           // Refused before the door sees it: record what it asked for here.
@@ -228,7 +265,7 @@ export function createFlihubEvents(
     });
   };
 
-  return { token, record, refused, failed, middleware, flush: () => observer.flush() };
+  return { token, record, refused, middleware, flush: () => observer.flush() };
 }
 
 /** Where FliHub's screen is served from (Vite, loopback). */
